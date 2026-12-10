@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source "../../../templates";
+@source "../../../template-parts";
+@source "../../../inc";
+@source "../../../functions.php";
+@source "../js";
+
+@font-face {
+  font-family: "Onest Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../fonts/onest-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --color-brand-50: #eef7fe;
+  --color-brand-100: #d9ecfc;
+  --color-brand-200: #bbdcfa;
+  --color-brand-300: #8cc6f6;
+  --color-brand-400: #55a8ee;
+  --color-brand-500: #1d8fe1;
+  --color-brand-600: #1274bf;
+  --color-brand-700: #115d9a;
+
+  --color-fairway-50: #effaf0;
+  --color-fairway-100: #d8f1da;
+  --color-fairway-200: #b4e3b9;
+  --color-fairway-300: #84cf8c;
+  --color-fairway-400: #56b95f;
+  --color-fairway-500: #3fae49;
+  --color-fairway-600: #2f8d39;
+  --color-fairway-700: #27712f;
+
+  --color-ink: #0b1b2b;
+  --color-mist: #eef5fb;
+  --color-surface: #ffffff;
+  --color-edge: #ffffff;
+
+  --animate-rise: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade: fade 0.2s ease-out both;
+  --animate-sheen: sheen 1.6s ease-in-out infinite;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes sheen {
+    0%, 100% { opacity: 0.55; }
+    50% { opacity: 1; }
+  }
+}
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; }
+  body { font-feature-settings: "tnum" 1, "cv11" 1; overscroll-behavior-y: none; }
+  button, [role="button"], a { touch-action: manipulation; }
+}
+
+/* Dark mode: the same tokens, remapped once. Templates need no dark: classes. */
+.dark {
+  --color-ink: #e8f0f8; --color-mist: #08121d; --color-surface: #101c2a; --color-edge: #2a3d54;
+  --color-slate-50: #0d1824; --color-slate-100: #152335; --color-slate-200: #223449; --color-slate-300: #31475f;
+  --color-slate-400: #7088a1; --color-slate-500: #93a8be; --color-slate-600: #b3c3d4; --color-slate-700: #cdd8e4;
+  --color-brand-50: #0f2840; --color-brand-100: #143753; --color-brand-200: #1b4a72; --color-brand-600: #6cb8f5; --color-brand-700: #8cc6f6;
+  --color-fairway-50: #102a19; --color-fairway-100: #173a23; --color-fairway-200: #1f5030; --color-fairway-600: #6fd07a; --color-fairway-700: #8ddc96;
+  --color-amber-50: #2b2110; --color-amber-200: #5a431a; --color-amber-600: #f2b84b; --color-amber-700: #f5c46a; --color-amber-800: #f8d28a;
+  --color-rose-50: #2f1519; --color-rose-100: #3d1b21; --color-rose-200: #5e2830; --color-rose-600: #ff8d99; --color-rose-700: #ff9fa8;
+  --color-violet-50: #211a33; --color-violet-700: #c4b5fd; --color-violet-800: #d6cbfe;
+  color-scheme: dark;
+}

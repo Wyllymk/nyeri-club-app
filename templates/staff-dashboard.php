@@ -1,0 +1,59 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+get_header();
+get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'staff', 'title' => 'Dashboard', 'subtitle' => 'Today at the club' ) );
+?>
+<div x-data="dashboardPage" class="grid gap-5">
+	<div class="flex items-center justify-between gap-3">
+		<p class="text-lg font-semibold text-slate-600" x-text="todayLabel"></p>
+		<div class="flex gap-2">
+			<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="<?php ngc( 'primary', 'sm' ); ?>"><?php ngi( 'plus', 'size-4' ); ?>New booking</a>
+		</div>
+	</div>
+
+	<div x-show="loading" class="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden="true">
+		<?php for ( $i = 0; $i < 4; $i++ ) { ngt_skel( 'h-28' ); } ?>
+	</div>
+
+	<div x-show="!loading" x-cloak class="<?php ngc( 'cloak' ); ?> grid gap-5">
+		<p x-show="data.closed" class="rounded-2xl bg-amber-50 p-4 text-sm font-semibold text-amber-800">The course is closed today.</p>
+		<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+			<template x-for="c in cards" :key="c.label">
+				<div class="<?php ngc( 'card' ); ?> p-4 sm:p-5">
+					<span class="grid size-10 place-items-center rounded-2xl" :class="c.tone"><svg class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + c.icon"/></svg></span>
+					<div class="mt-3 text-3xl font-bold tracking-tight" x-text="c.value"></div>
+					<div class="text-sm font-medium text-slate-500" x-text="c.label"></div>
+				</div>
+			</template>
+		</div>
+
+		<div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+			<section class="<?php ngc( 'card_pad' ); ?>">
+				<div class="mb-3 flex items-center justify-between"><h2 class="text-lg font-bold">Next tee times</h2><a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="text-sm font-semibold text-brand-600">Open tee sheet</a></div>
+				<ul class="grid gap-2">
+					<template x-for="n in data.next" :key="n.time + n.nine + n.players.length">
+						<li class="flex items-center gap-4 rounded-2xl bg-surface/70 p-3">
+							<span class="w-20 text-center text-lg font-bold" x-text="clock(n.time).t + ' ' + clock(n.time).p"></span>
+							<span class="min-w-0 flex-1 truncate text-sm font-medium text-slate-600" x-text="names(n)"></span>
+							<span class="<?php ngc( 'pill' ); ?>" :class="n.nine === 'back' ? 'bg-fairway-50 text-fairway-700' : 'bg-brand-50 text-brand-700'" x-text="n.nine === 'back' ? 'Back 9' : 'Front 9'"></span>
+						</li>
+					</template>
+					<li x-show="!data.next.length" class="rounded-2xl bg-surface/70 p-4 text-center text-sm text-slate-500">No more bookings today.</li>
+				</ul>
+			</section>
+
+			<section class="<?php ngc( 'card_pad' ); ?> grid content-start gap-3">
+				<h2 class="text-lg font-bold">Quick actions</h2>
+				<a href="<?php echo esc_url( home_url( '/members?new=1' ) ); ?>" class="<?php ngc( 'soft' ); ?> justify-start"><?php ngi( 'user-plus' ); ?>Add a member</a>
+				<a href="<?php echo esc_url( home_url( '/reciprocal?new=1' ) ); ?>" class="<?php ngc( 'soft' ); ?> justify-start"><?php ngi( 'handshake' ); ?>Add a reciprocal visitor</a>
+				<a href="<?php echo esc_url( home_url( '/settings' ) ); ?>" class="<?php ngc( 'soft' ); ?> justify-start"><?php ngi( 'settings' ); ?>Slot times and rules</a>
+				<div x-show="data.sms_failed > 0" x-cloak class="<?php ngc( 'cloak' ); ?> rounded-2xl bg-rose-50 p-3.5 text-sm font-semibold text-rose-700">
+					<span x-text="data.sms_failed"></span> messages failed in the last day. <a class="underline" href="<?php echo esc_url( home_url( '/sms-logs?status=failed' ) ); ?>">Check the logs</a>
+				</div>
+			</section>
+		</div>
+	</div>
+</div>
+<?php
+get_template_part( 'template-parts/layout/staff-close', null, array( 'active' => 'staff' ) );
+get_footer();

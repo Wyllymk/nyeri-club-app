@@ -1,0 +1,140 @@
+<?php
+/**
+ * Nyeri Club theme. Markup and interface only. All rules and data live in the plugin.
+ */
+defined( 'ABSPATH' ) || exit;
+
+define( 'NGT_VERSION', '2.0.0' );
+
+require_once get_theme_file_path( 'inc/classes.php' );
+
+add_action(
+	'after_setup_theme',
+	static function () {
+		add_theme_support( 'title-tag' );
+		add_theme_support( 'html5', array( 'script', 'style' ) );
+	}
+);
+
+/** Plugin must be active. Show a plain notice otherwise. */
+add_action(
+	'template_redirect',
+	static function () {
+		if ( ! class_exists( 'NGB\\Plugin' ) && ! is_admin() ) {
+			wp_die( 'Activate the Nyeri Club App plugin to use this theme.', 'Plugin missing', array( 'response' => 503 ) );
+		}
+	},
+	1
+);
+
+add_action(
+	'wp_enqueue_scripts',
+	static function () {
+		$css = get_theme_file_path( 'assets/dist/app.css' );
+		$js  = get_theme_file_path( 'assets/dist/app.js' );
+		wp_enqueue_style( 'ngt-app', get_theme_file_uri( 'assets/dist/app.css' ), array(), file_exists( $css ) ? (string) filemtime( $css ) : NGT_VERSION );
+		wp_enqueue_script( 'ngt-theme', get_theme_file_uri( 'assets/dist/theme-init.js' ), array(), NGT_VERSION . ( file_exists( $js ) ? filemtime( $js ) : '' ), array( 'in_footer' => false ) );
+		wp_enqueue_script( 'ngt-app', get_theme_file_uri( 'assets/dist/app.js' ), array(), file_exists( $js ) ? (string) filemtime( $js ) : NGT_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+
+		// Nothing else loads on the front end.
+		wp_dequeue_style( 'wp-block-library' );
+		wp_dequeue_style( 'wp-block-library-theme' );
+		wp_dequeue_style( 'global-styles' );
+		wp_dequeue_style( 'classic-theme-styles' );
+	},
+	100
+);
+
+add_action(
+	'init',
+	static function () {
+		remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+		remove_action( 'wp_print_styles', 'print_emoji_styles' );
+		remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
+		remove_action( 'wp_head', 'wp_oembed_add_host_js' );
+		remove_action( 'wp_head', 'rsd_link' );
+		remove_action( 'wp_head', 'wlwmanifest_link' );
+		remove_action( 'wp_head', 'wp_shortlink_wp_head' );
+		remove_action( 'wp_head', 'rest_output_link_wp_head' );
+		remove_action( 'template_redirect', 'rest_output_link_header', 11 );
+	}
+);
+
+add_filter( 'wp_robots', static fn( $r ) => array( 'noindex' => true, 'nofollow' => true ) );
+
+/** Preload the one font file. */
+add_action(
+	'wp_head',
+	static function () {
+		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( get_theme_file_uri( 'assets/fonts/onest-latin-wght-normal.woff2' ) ) );
+	},
+	1
+);
+
+/** Boot data as inert JSON so the strict content security policy stays intact. */
+function ngt_boot_json(): void {
+	if ( ! class_exists( 'NGB\\Frontend\\Router' ) ) {
+		return;
+	}
+	$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
+	echo '<script type="application/json" id="ngb-boot">' . wp_json_encode( NGB\Frontend\Router::boot_data(), $flags ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+}
+
+/** Logo image used in headers. */
+function ngt_logo( string $class = 'size-10' ): void {
+	printf(
+		'<img src="%s" alt="%s" width="64" height="64" class="%s rounded-full object-contain" decoding="async">',
+		esc_url( NGB\Core\Branding::logo_url() ),
+		esc_attr( NGB\Core\Settings::get( 'display.club_name', 'Nyeri Club' ) ),
+		esc_attr( $class )
+	);
+}
+
+/** Round avatar: the person's picture, or their initial. */
+function ngt_avatar( WP_User $u, string $class = 'size-10' ): void {
+	$url = NGB\Core\Branding::avatar_url( $u->ID );
+	if ( $url ) {
+		printf( '<img src="%s" alt="" class="%s rounded-full object-cover" width="64" height="64" decoding="async">', esc_url( $url ), esc_attr( $class ) );
+		return;
+	}
+	printf( '<span class="%s grid place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700">%s</span>', esc_attr( $class ), esc_html( mb_strtoupper( mb_substr( $u->first_name ?: $u->display_name, 0, 1 ) ) ) );
+}
+
+/** One skeleton block. Matches the content layout so nothing jumps when data arrives. */
+function ngt_skel( string $class ): void {
+	printf( '<div class="%s %s"></div>', esc_attr( ngt( 'skel' ) ), esc_attr( $class ) );
+}
+
+/**
+ * Opens a page in the right frame for whoever is looking: staff get the side menu and bottom bar,
+ * members get a slim header, visitors get the logo. Close it with ngt_page_close().
+ */
+function ngt_page_open( string $active, string $title, string $sub = '' ): void {
+	$GLOBALS['ngt_mode'] = 'guest';
+	if ( is_user_logged_in() ) {
+		$GLOBALS['ngt_mode'] = NGB\Core\Roles::is_staff( wp_get_current_user() ) ? 'staff' : 'member';
+	}
+	get_template_part( 'template-parts/layout/' . $GLOBALS['ngt_mode'] . '-open', null, array( 'active' => $active, 'title' => $title, 'subtitle' => $sub ) );
+}
+
+function ngt_page_close( string $active ): void {
+	get_template_part( 'template-parts/layout/' . ( $GLOBALS['ngt_mode'] ?? 'guest' ) . '-close', null, array( 'active' => $active ) );
+}
+
+// WordPress prints a few inline style tags of its own. The strict content security policy refuses them,
+// and this theme draws everything from one compiled stylesheet, so they never load.
+add_action(
+	'init',
+	static function () {
+		remove_action( 'wp_head', 'wp_print_auto_sizes_contain_css_fix', 1 );
+		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_global_styles' );
+		remove_action( 'wp_enqueue_scripts', 'wp_enqueue_classic_theme_styles' );
+		remove_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
+		remove_action( 'wp_body_open', 'wp_global_styles_render_svg_filters' );
+		remove_action( 'wp_head', 'wp_print_font_faces', 50 );
+		remove_action( 'wp_head', 'wp_print_font_faces_from_style_variations', 50 );
+		add_filter( 'wp_img_tag_add_auto_sizes', '__return_false' );
+		add_filter( 'should_load_separate_core_block_assets', '__return_true' );
+	},
+	20
+);
