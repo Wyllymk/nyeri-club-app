@@ -4,9 +4,11 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NGT_VERSION', '2.0.0' );
+define( 'NGT_VERSION', '2.1.0' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
+require_once get_theme_file_path( 'inc/updater.php' );
+NCA_Theme_Updater::init();
 
 add_action(
 	'after_setup_theme',

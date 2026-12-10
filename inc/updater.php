@@ -1,0 +1,187 @@
+<?php
+/**
+ * Updates from GitHub releases.
+ *
+ * The repo is private, so WordPress cannot download the release asset itself.
+ * This site fetches the zip with a token and streams it to the updater. The
+ * zip is built by GitHub Actions on a tag and named nyeri-club-app.zip.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+final class NCA_Theme_Updater {
+	const REPO  = 'Wyllymk/nyeri-club-app';
+	const SLUG  = 'nyeri-club-app';
+	const ASSET = 'nyeri-club-app.zip';
+	const CACHE = 'nca_release_theme';
+
+	public static function init(): void {
+		add_filter( 'pre_set_site_transient_update_themes', array( __CLASS__, 'check' ) );
+		add_filter( 'themes_api', array( __CLASS__, 'info' ), 10, 3 );
+		add_action( 'init', array( __CLASS__, 'serve' ), 1 );
+	}
+
+	public static function repo(): string {
+		return defined( 'NCA_GITHUB_REPO' ) && NCA_GITHUB_REPO ? (string) NCA_GITHUB_REPO : self::REPO;
+	}
+
+	public static function token(): string {
+		if ( defined( 'NCA_GITHUB_TOKEN' ) ) {
+			return (string) NCA_GITHUB_TOKEN;
+		}
+		return defined( 'NGB_GITHUB_TOKEN' ) ? (string) NGB_GITHUB_TOKEN : '';
+	}
+
+	public static function headers( bool $asset = false ): array {
+		$h = array(
+			'Accept'     => $asset ? 'application/octet-stream' : 'application/vnd.github+json',
+			'User-Agent' => 'nyeri-club-app/' . NGT_VERSION,
+		);
+		$t = self::token();
+		if ( '' !== $t ) {
+			$h['Authorization'] = 'Bearer ' . $t;
+		}
+		return $h;
+	}
+
+	public static function release( bool $fresh = false ): ?array {
+		if ( ! $fresh ) {
+			$hit = get_transient( self::CACHE );
+			if ( is_array( $hit ) && isset( $hit['version'] ) ) {
+				return $hit;
+			}
+		}
+		$res = wp_remote_get(
+			'https://api.github.com/repos/' . self::repo() . '/releases/latest',
+			array( 'timeout' => 15, 'headers' => self::headers() )
+		);
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			set_transient( self::CACHE, array( 'error' => 1 ), 15 * MINUTE_IN_SECONDS );
+			return null;
+		}
+		$body = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+		if ( ! is_array( $body ) || empty( $body['tag_name'] ) ) {
+			return null;
+		}
+		$out = array(
+			'version' => ltrim( (string) $body['tag_name'], 'vV' ),
+			'notes'   => (string) ( $body['body'] ?? '' ),
+			'url'     => (string) ( $body['html_url'] ?? '' ),
+			'date'    => (string) ( $body['published_at'] ?? '' ),
+			'asset'   => '',
+		);
+		foreach ( (array) ( $body['assets'] ?? array() ) as $asset ) {
+			if ( self::ASSET === ( $asset['name'] ?? '' ) && ! empty( $asset['url'] ) ) {
+				$out['asset'] = (string) $asset['url'];
+				break;
+			}
+		}
+		set_transient( self::CACHE, $out, 6 * HOUR_IN_SECONDS );
+		return $out;
+	}
+
+	public static function key( string $version ): string {
+		return wp_hash( 'nca-upgrade|theme|' . $version );
+	}
+
+	public static function package_url( string $version ): string {
+		return add_query_arg(
+			array(
+				'ngt_update' => 'theme',
+				'v'          => rawurlencode( $version ),
+				'key'        => self::key( $version ),
+			),
+			home_url( '/' )
+		);
+	}
+
+	public static function check( $transient ) {
+		if ( ! is_object( $transient ) || empty( $transient->checked ) ) {
+			return $transient;
+		}
+		$rel = self::release();
+		if ( ! $rel || empty( $rel['asset'] ) || ! version_compare( NGT_VERSION, $rel['version'], '<' ) ) {
+			return $transient;
+		}
+		$transient->response[ self::SLUG ] = array(
+			'theme'       => self::SLUG,
+			'new_version' => $rel['version'],
+			'url'         => $rel['url'],
+			'package'     => self::package_url( $rel['version'] ),
+			'requires'    => '6.4',
+			'requires_php' => '8.0',
+		);
+		return $transient;
+	}
+
+	public static function info( $result, string $action, $args ) {
+		if ( 'theme_information' !== $action || ! is_object( $args ) || self::SLUG !== ( $args->slug ?? '' ) ) {
+			return $result;
+		}
+		$rel = self::release();
+		if ( ! $rel ) {
+			return $result;
+		}
+		return (object) array(
+			'name'          => 'Nyeri Club App',
+			'slug'          => self::SLUG,
+			'version'       => $rel['version'],
+			'author'        => '<a href="https://app.nyericlub.co.ke">Wilson Mbuthia</a>',
+			'homepage'      => 'https://app.nyericlub.co.ke',
+			'download_link' => self::package_url( $rel['version'] ),
+			'last_updated'  => $rel['date'],
+			'requires'      => '6.4',
+			'requires_php'  => '8.0',
+			'sections'      => array(
+				'description' => 'The Nyeri Club app interface for members, the gate desk and club admins.',
+				'changelog'   => '' !== $rel['notes'] ? wpautop( $rel['notes'] ) : 'See the releases page.',
+			),
+		);
+	}
+
+	/** Streams a release zip to the updater. The token stays on the server. */
+	public static function serve(): void {
+		if ( ! isset( $_GET['ngt_update'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		if ( 'theme' !== sanitize_key( wp_unslash( $_GET['ngt_update'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		nocache_headers();
+
+		$v   = isset( $_GET['v'] ) ? (string) wp_unslash( $_GET['v'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$key = isset( $_GET['key'] ) ? (string) wp_unslash( $_GET['key'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+
+		$hit = 'nca_t_' . md5( 'update:' . ( $_SERVER['REMOTE_ADDR'] ?? '' ) ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$n   = (int) get_transient( $hit );
+		if ( $n >= 30 ) {
+			status_header( 429 );
+			exit( 'Too many requests' );
+		}
+		set_transient( $hit, $n + 1, 600 );
+
+		if ( '' === $v || ! hash_equals( self::key( $v ), $key ) ) {
+			status_header( 403 );
+			exit( 'Forbidden' );
+		}
+
+		$rel = self::release();
+		if ( ! $rel || empty( $rel['asset'] ) || version_compare( $rel['version'], $v, '<' ) ) {
+			status_header( 404 );
+			exit( 'Not found' );
+		}
+
+		$res = wp_remote_get( $rel['asset'], array( 'timeout' => 120, 'headers' => self::headers( true ) ) );
+		if ( is_wp_error( $res ) || 200 !== (int) wp_remote_retrieve_response_code( $res ) ) {
+			status_header( 502 );
+			exit( 'Upstream error' );
+		}
+
+		$body = (string) wp_remote_retrieve_body( $res );
+		header( 'Content-Type: application/zip' );
+		header( 'Content-Disposition: attachment; filename="' . self::ASSET . '"' );
+		header( 'Content-Length: ' . strlen( $body ) );
+		echo $body; // phpcs:ignore WordPress.Security.EscapeOutput
+		exit;
+	}
+}

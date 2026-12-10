@@ -1,0 +1,86 @@
+# Nyeri Club App — theme
+
+The interface for the Nyeri Club app: light, fast, and installable as a PWA.
+
+It draws every screen for every role in one design: sign in, book a tee time,
+my bookings, my guests, the tee sheet, the gate desk, members, suppliers,
+accommodation, reports, audit log and settings.
+
+The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
+
+- **Version:** 2.1.0
+- **Requires:** WordPress 6.4+, PHP 8.0+
+- **Repo:** https://github.com/Wyllymk/nyeri-club-app
+
+## Build
+
+```bash
+npm install
+npm run build      # Tailwind + esbuild + manifest + service worker into assets/dist
+npm run dev        # Tailwind in watch mode
+```
+
+`assets/dist/` is committed, because the site serves it as is.
+
+## Install
+
+1. Put the folder `nyeri-club-app` in `wp-content/themes/`.
+2. Activate it in **Appearance → Themes**.
+3. Activate the plugin `nyeri-club-plugin`.
+
+## Updates
+
+The theme updates itself from GitHub releases. The repo is private, so the site needs a token:
+
+```php
+// wp-config.php
+define( 'NCA_GITHUB_TOKEN', 'github_pat_...' );
+```
+
+The token stays on the server. The theme asks this site for the zip, and this site fetches
+it from GitHub with the token. The link is signed and tied to a version.
+
+Clear the check by deleting the transient `nca_release_theme`.
+
+## Release a new version
+
+1. Change the version in `style.css` (`Version:`) and in `functions.php` (`NGT_VERSION`).
+2. Add the change to the changelog below.
+3. Commit and push.
+4. Tag it: `git tag v2.1.1 && git push origin v2.1.1`.
+5. GitHub Actions builds the assets and `nyeri-club-app.zip`, then makes the release.
+
+## Structure
+
+```
+style.css                   theme header
+functions.php               setup, asset loading, page frame helpers
+inc/classes.php             the class set every screen uses
+inc/updater.php             updates from GitHub releases
+templates/                  one file per route
+template-parts/layout/      guest, member and staff frames
+assets/src/css/app.css      Tailwind source
+assets/src/js/              Alpine components, one per screen
+assets/dist/                built CSS, JS, service worker
+```
+
+## Checks
+
+```bash
+npm ci
+npm run build
+```
+
+CI runs this on every push and fails if the build does not finish.
+
+## Changelog
+
+### 2.1.0 — 10 December 2026
+
+- Add self-updates from GitHub releases, with a signed download link for the private repo.
+- Add CI (asset build) and a release workflow.
+- Add this README.
+
+### 2.0.0 — 10 December 2026
+
+- First version of the Nyeri Club App theme: the booking interface with a new name and folder.
