@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.5.0
+- **Version:** 2.6.0
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,13 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.6.0 — 11 December 2026
+
+- The service worker matches cached files without the version query, so a cached file is used on
+  the first try. It still stores no signed in page and no API data.
+- Offline check: the worker is active, scope `/`, and the cache holds the stylesheet, scripts,
+  font and icon.
 
 ### 2.5.0 — 11 December 2026
 

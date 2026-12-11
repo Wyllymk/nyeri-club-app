@@ -11,7 +11,7 @@ self.addEventListener('fetch', (e) => {
   if (r.mode === 'navigate') { e.respondWith(fetch(r).catch(() => new Response(OFFLINE, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }))); return; }
   if (u.href.startsWith(BASE)) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(r);
+      const hit = await c.match(r, { ignoreSearch: true });
       const net = fetch(r).then((res) => { if (res.ok) c.put(r, res.clone()); return res; }).catch(() => hit);
       return hit || net;
     }));
