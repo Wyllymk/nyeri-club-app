@@ -27,8 +27,8 @@ function nca_util( string $key ): string {
 			'pill'        => 'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold',
 			'skel'        => 'animate-sheen rounded-2xl bg-slate-200/70',
 			'backdrop'    => 'fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-sm sm:items-center sm:p-6',
-			'sheet'       => 'motion-safe:animate-rise max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] border border-white/70 bg-white/85 p-5 shadow-[0_-20px_70px_-20px_rgba(8,58,42,0.45)] backdrop-blur-2xl sm:max-w-lg sm:rounded-[28px] sm:p-6',
-			'sheet_wide'  => 'motion-safe:animate-rise max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] border border-white/70 bg-white/85 p-5 shadow-[0_-20px_70px_-20px_rgba(8,58,42,0.45)] backdrop-blur-2xl sm:max-w-2xl sm:rounded-[28px] sm:p-6',
+			'sheet'       => 'nca-sheet motion-safe:animate-rise max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] p-5 sm:max-w-lg sm:rounded-[28px] sm:p-6',
+			'sheet_wide'  => 'nca-sheet motion-safe:animate-rise max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] p-5 sm:max-w-2xl sm:rounded-[28px] sm:p-6',
 			'icon_btn'    => 'inline-flex size-11 items-center justify-center rounded-2xl border border-white/70 bg-white/55 text-slate-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] backdrop-blur-xl transition hover:bg-white/80 active:scale-95',
 			'cloak'       => '[&[x-cloak]]:hidden',
 			'link'        => 'font-semibold text-brand-600 hover:underline',
@@ -51,17 +51,37 @@ function nca_icon( string $name, string $size = 'size-5' ): void {
 	);
 }
 
+/** Menu items, each with the capability that shows it. */
 function nca_nav(): array {
-	return array(
-		array( 'slug' => 'staff', 'label' => 'Dashboard', 'url' => '/dashboard', 'icon' => 'layout-dashboard', 'main' => true ),
-		array( 'slug' => 'staff-tee-sheet', 'label' => 'Tee sheet', 'url' => '/tee-sheet', 'icon' => 'calendar-days', 'main' => true ),
-		array( 'slug' => 'staff-members', 'label' => 'Members', 'url' => '/members', 'icon' => 'users', 'main' => true ),
-		array( 'slug' => 'staff-reciprocal', 'label' => 'Reciprocal', 'url' => '/reciprocal', 'icon' => 'handshake', 'main' => false ),
-		array( 'slug' => 'staff-staff', 'label' => 'Staff', 'url' => '/team', 'icon' => 'shield-check', 'main' => false ),
-		array( 'slug' => 'staff-settings', 'label' => 'Settings', 'url' => '/settings', 'icon' => 'settings', 'main' => false ),
-		array( 'slug' => 'staff-sms-logs', 'label' => 'SMS logs', 'url' => '/sms-logs', 'icon' => 'message-square-text', 'main' => false ),
-		array( 'slug' => 'staff-audit-logs', 'label' => 'Audit logs', 'url' => '/audit-logs', 'icon' => 'scroll-text', 'main' => false ),
-		array( 'slug' => 'book', 'label' => 'Book for myself', 'url' => '/book', 'icon' => 'flag', 'main' => false ),
-		array( 'slug' => 'help', 'label' => 'Help', 'url' => '/help', 'icon' => 'life-buoy', 'main' => false ),
+	$items = array(
+		array( 'slug' => 'staff', 'label' => 'Dashboard', 'url' => '/dashboard', 'icon' => 'layout-dashboard', 'caps' => array( 'nca_book_for_others' ) ),
+		array( 'slug' => 'staff-visitors', 'label' => 'Front desk', 'url' => '/visitors', 'icon' => 'door-open', 'caps' => array( 'nca_desk_signin', 'nca_view_visitors', 'nca_view_sheet' ) ),
+		array( 'slug' => 'staff-tee-sheet', 'label' => 'Tee sheet', 'url' => '/tee-sheet', 'icon' => 'calendar-days', 'caps' => array( 'nca_view_sheet', 'nca_book' ) ),
+		array( 'slug' => 'staff-guests', 'label' => 'Guests', 'url' => '/guests', 'icon' => 'users', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
+		array( 'slug' => 'staff-suppliers', 'label' => 'Suppliers', 'url' => '/suppliers', 'icon' => 'truck', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
+		array( 'slug' => 'staff-accommodation', 'label' => 'Accommodation', 'url' => '/accommodation', 'icon' => 'bed', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
+		array( 'slug' => 'staff-clubs', 'label' => 'Clubs', 'url' => '/clubs', 'icon' => 'building-2', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
+		array( 'slug' => 'staff-members', 'label' => 'Members', 'url' => '/members', 'icon' => 'user-round', 'caps' => array( 'nca_manage_members' ) ),
+		array( 'slug' => 'staff-reciprocal', 'label' => 'Reciprocal golf', 'url' => '/reciprocal', 'icon' => 'handshake', 'caps' => array( 'nca_manage_members' ) ),
+		array( 'slug' => 'staff-reports', 'label' => 'Reports', 'url' => '/reports', 'icon' => 'chart-column', 'caps' => array( 'nca_view_reports' ) ),
+		array( 'slug' => 'staff-staff', 'label' => 'Team', 'url' => '/team', 'icon' => 'shield-check', 'caps' => array( 'nca_manage_staff', 'nca_manage_members' ) ),
+		array( 'slug' => 'staff-settings', 'label' => 'Settings', 'url' => '/settings', 'icon' => 'settings', 'caps' => array( 'nca_manage_settings' ) ),
+		array( 'slug' => 'staff-sms-logs', 'label' => 'Message logs', 'url' => '/sms-logs', 'icon' => 'message-square-text', 'caps' => array( 'nca_view_logs' ) ),
+		array( 'slug' => 'staff-audit-logs', 'label' => 'Audit log', 'url' => '/audit-logs', 'icon' => 'scroll-text', 'caps' => array( 'nca_view_logs' ) ),
+		array( 'slug' => 'book', 'label' => 'Book for myself', 'url' => '/book', 'icon' => 'flag', 'caps' => array( 'nca_book' ) ),
+		array( 'slug' => 'help', 'label' => 'Help', 'url' => '/help', 'icon' => 'life-buoy', 'caps' => array( 'read' ) ),
+	);
+	return array_values(
+		array_filter(
+			$items,
+			static function ( $i ) {
+				foreach ( $i['caps'] as $cap ) {
+					if ( current_user_can( $cap ) ) {
+						return true;
+					}
+				}
+				return false;
+			}
+		)
 	);
 }

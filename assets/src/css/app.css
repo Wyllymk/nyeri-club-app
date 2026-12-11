@@ -102,6 +102,25 @@
     backdrop-filter: blur(22px) saturate(165%);
   }
 
+  /* A sheet is more solid than a card: forms and long text need a calm background. */
+  .nca-sheet {
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.96), rgba(248, 252, 250, 0.92));
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow:
+      0 -20px 70px -20px rgba(8, 58, 42, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(30px) saturate(150%);
+    backdrop-filter: blur(30px) saturate(150%);
+  }
+
+  .dark .nca-sheet {
+    background: linear-gradient(165deg, rgba(18, 42, 32, 0.97), rgba(9, 24, 18, 0.96));
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow:
+      0 -20px 70px -20px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  }
+
   .nca-glass-deep {
     background: linear-gradient(145deg, rgba(11, 74, 53, 0.86), rgba(8, 58, 42, 0.72));
     border: 1px solid rgba(255, 255, 255, 0.16);

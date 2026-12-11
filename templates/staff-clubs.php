@@ -1,0 +1,152 @@
+<?php
+defined( 'ABSPATH' ) || exit;
+$can_manage = current_user_can( 'nca_manage_reciprocal' );
+get_header();
+get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'staff-clubs', 'title' => 'Clubs', 'subtitle' => 'Reciprocating clubs and their members' ) );
+?>
+<div x-data="clubBook" class="grid gap-5">
+	<div class="flex flex-wrap items-center gap-2">
+		<label class="relative min-w-[12rem] flex-1">
+			<span class="sr-only">Search clubs</span>
+			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
+			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Club or country" x-model="q" @input.debounce.300ms="reload">
+		</label>
+		<?php if ( $can_manage ) : ?>
+			<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="createClub"><?php nca_icon( 'plus' ); ?>Add club</button>
+		<?php endif; ?>
+	</div>
+
+	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 5 ) ); ?></div>
+	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
+
+	<ul x-show="!loading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5 lg:grid-cols-2">
+		<template x-for="c in clubs" :key="c.id">
+			<li>
+				<button type="button" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left" @click="openClub(c)">
+					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700" x-text="initials(c)"></span>
+					<span class="min-w-0 flex-1">
+						<span class="block truncate text-[15px] font-bold" x-text="c.name"></span>
+						<span class="block truncate text-sm text-slate-500" x-text="(c.country || 'Club') + ' · ' + c.members + (c.members === 1 ? ' member' : ' members')"></span>
+					</span>
+					<span class="<?php nca_class( 'pill' ); ?>" :class="c.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'" x-text="c.status"></span>
+					<span class="text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
+				</button>
+			</li>
+		</template>
+	</ul>
+	<div x-show="!loading && !clubs.length && !error" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center">
+		<p class="font-semibold">No clubs yet</p>
+		<p class="mt-1 text-sm text-slate-500">Add a club and its members once, then book their visits in seconds.</p>
+	</div>
+
+	<section class="<?php nca_class( 'card_pad' ); ?>">
+		<div class="mb-3 flex items-center justify-between gap-3">
+			<h2 class="text-lg font-bold">Reciprocal visits</h2>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="loadVisits"><?php nca_icon( 'refresh-cw', 'size-4' ); ?>Load latest</button>
+		</div>
+		<ul class="grid gap-1.5">
+			<template x-for="v in visits" :key="v.id">
+				<li class="flex flex-wrap items-center gap-3 rounded-2xl bg-surface/80 p-3">
+					<span class="min-w-0 flex-1">
+						<span class="block truncate text-sm font-bold" x-text="v.name"></span>
+						<span class="block truncate text-xs text-slate-500" x-text="v.club + ' · ' + v.date"></span>
+					</span>
+					<span class="text-xs font-medium text-slate-500" x-show="v.in" x-text="'In ' + time(v.in)"></span>
+					<span class="<?php nca_class( 'pill' ); ?>" :class="v.out ? 'bg-slate-100 text-slate-500' : v.in ? 'bg-fairway-50 text-fairway-700' : 'bg-amber-50 text-amber-700'" x-text="v.out ? 'Signed out' : v.in ? 'Inside' : 'Expected'"></span>
+					<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="!v.out" @click="punch(v)" x-text="v.in ? 'Sign out' : 'Sign in'"></button>
+				</li>
+			</template>
+			<li x-show="!visits.length" class="rounded-2xl bg-surface/70 p-4 text-center text-sm text-slate-500">No reciprocal visits loaded.</li>
+		</ul>
+	</section>
+
+	<div x-show="drawer.open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close">
+		<div class="<?php nca_class( 'sheet_wide' ); ?>" role="dialog" x-trap.noscroll.inert="drawer.open" aria-modal="true" aria-label="Club">
+			<div class="mb-4 flex items-start justify-between gap-3">
+				<div>
+					<h2 class="text-xl font-bold tracking-tight" x-text="drawer.mode === 'create' ? 'Add club' : drawer.mode === 'edit' ? 'Edit club' : (drawer.record.name || 'Club')"></h2>
+					<p class="mt-1 text-sm text-slate-500" x-show="drawer.mode === 'view' && active" x-text="active ? active.country + ' · ' + active.members + (active.members === 1 ? ' member' : ' members') : ''"></p>
+				</div>
+				<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
+			</div>
+
+			<!-- Club view -->
+			<div x-show="drawer.mode === 'view'" class="grid gap-4">
+				<div class="flex flex-wrap items-center gap-2">
+					<span class="<?php nca_class( 'pill' ); ?>" :class="drawer.record.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'" x-text="drawer.record.status"></span>
+					<span class="<?php nca_class( 'pill' ); ?> bg-brand-50 text-brand-700" x-show="drawer.record.active">Reciprocating</span>
+					<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="editClub" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'pencil', 'size-4' ); ?>Edit club</button>
+				</div>
+				<dl class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
+					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Email</dt><dd class="text-sm font-semibold" x-text="drawer.record.email || 'None'"></dd></div>
+					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Phone</dt><dd class="text-sm font-semibold" x-text="drawer.record.phone || 'None'"></dd></div>
+					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Website</dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="drawer.record.website || 'None'"></dd></div>
+					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Address</dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="drawer.record.address || 'None'"></dd></div>
+				</dl>
+
+				<div>
+					<div class="mb-2 flex items-center justify-between gap-2">
+						<h3 class="text-sm font-bold">Members</h3>
+						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="newMember" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'user-plus', 'size-4' ); ?>Add member</button>
+					</div>
+					<ul class="grid gap-1.5">
+						<template x-for="m in members" :key="m.id">
+							<li class="flex flex-wrap items-center gap-2 rounded-xl bg-surface/80 px-3.5 py-2.5">
+								<span class="min-w-0 flex-1">
+									<span class="block truncate text-sm font-bold" x-text="m.name"></span>
+									<span class="block truncate text-xs text-slate-500" x-text="(m.member_number ? '#' + m.member_number + ' · ' : '') + m.id_number"></span>
+								</span>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="visit(m)">Book today</button>
+								<button type="button" class="<?php nca_class( 'icon_btn', 'sm' ); ?> !size-9" @click="editMember(m)" aria-label="Edit member"><?php nca_icon( 'pencil', 'size-4' ); ?></button>
+								<button type="button" class="inline-flex size-9 items-center justify-center rounded-2xl text-rose-600 hover:bg-rose-50" @click="removeMember(m)" aria-label="Delete member" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'trash-2', 'size-4' ); ?></button>
+							</li>
+						</template>
+						<li x-show="!members.length" class="rounded-xl bg-surface/70 p-3 text-sm text-slate-500">No members yet. Add the people from this club.</li>
+					</ul>
+				</div>
+			</div>
+
+			<!-- Club form -->
+			<div x-show="drawer.mode === 'create' || drawer.mode === 'edit'" class="grid gap-4">
+				<div class="grid gap-4 sm:grid-cols-2">
+					<template x-for="f in fields" :key="f.key">
+						<div :class="f.wide ? 'sm:col-span-2' : ''">
+							<label class="<?php nca_class( 'label' ); ?>" x-text="f.label"></label>
+							<textarea x-show="f.area" class="<?php nca_class( 'input' ); ?> min-h-20 py-3" x-model="drawer.form[f.key]"></textarea>
+							<label x-show="!f.area && f.check" class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3">
+								<span class="text-sm font-semibold">Reciprocating</span>
+								<input type="checkbox" class="size-5 accent-brand-500" x-model="drawer.form[f.key]">
+							</label>
+							<input x-show="!f.area && !f.check" :type="f.type || 'text'" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" autocomplete="off">
+							<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors[f.key]" x-text="drawer.errors[f.key]"></p>
+						</div>
+					</template>
+				</div>
+				<div class="grid grid-cols-2 gap-2.5">
+					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="drawer.mode === 'create' ? close() : (drawer.mode = 'view')">Cancel</button>
+					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="saveClub" :disabled="drawer.saving"><?php nca_icon( 'check' ); ?>Save club</button>
+				</div>
+			</div>
+
+			<!-- Member form -->
+			<div x-show="drawer.mode === 'member-new' || drawer.mode === 'member-edit'" class="grid gap-4">
+				<div class="grid gap-4 sm:grid-cols-2">
+					<template x-for="f in memberFields" :key="f.key">
+						<div>
+							<label class="<?php nca_class( 'label' ); ?>" x-text="f.label"></label>
+							<input :type="f.type || 'text'" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" autocomplete="off">
+							<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors[f.key]" x-text="drawer.errors[f.key]"></p>
+						</div>
+					</template>
+				</div>
+				<div class="grid grid-cols-2 gap-2.5">
+					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="drawer.mode = 'view'">Cancel</button>
+					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="saveMember" :disabled="drawer.saving"><?php nca_icon( 'check' ); ?>Save member</button>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+<?php
+get_template_part( 'template-parts/layout/staff-close', null, array( 'active' => 'staff-clubs' ) );
+get_footer();

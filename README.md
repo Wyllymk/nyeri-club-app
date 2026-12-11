@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.2.0
+- **Version:** 2.3.0
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,21 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.3.0 — 11 December 2026
+
+- New screens, all in the same glass language: the gate desk (`/visitors`), guests (`/guests`),
+  suppliers (`/suppliers`), accommodation (`/accommodation`), reciprocating clubs (`/clubs`)
+  and visitor reports (`/reports`).
+- The gate desk shows who is expected, who is inside and who is late, with sign in and sign out
+  on each row.
+- Guests, suppliers and clubs share one directory layout (`template-parts/visitor-directory.php`):
+  a search field, a status filter, a list and a side sheet for the record.
+- Reports show visit counts per kind and a CSV export.
+- The side menu is now filtered by capability, so each role sees only the pages it may open.
+- The phone bottom bar shows the first three menu items as tabs and puts the rest under **More**.
+- New `.nca-sheet` panel: solid, readable, light and dark, used by every dialog.
+- The strict content security policy stays intact: WordPress background prefetch rules are off.
 
 ### 2.2.0 — 11 December 2026
 

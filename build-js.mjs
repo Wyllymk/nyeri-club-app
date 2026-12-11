@@ -20,7 +20,8 @@ const icons = [
   'user-round', 'phone', 'mail', 'key-round', 'smartphone', 'download', 'flag', 'ellipsis', 'pencil', 'ban',
   'eye', 'bell', 'calendar', 'info', 'triangle-alert', 'circle-check', 'mountain', 'sun', 'sunrise',
   'trash-2', 'send', 'refresh-cw', 'eye-off', 'arrow-right', 'link', 'user-plus', 'save', 'wifi-off',
-  'circle-user', 'ticket', 'sparkles', 'filter', 'moon', 'monitor', 'upload', 'camera', 'wallet', 'calendar-x', 'book-open', 'life-buoy', 'file-spreadsheet', 'external-link', 'shield', 'image'
+  'circle-user', 'ticket', 'sparkles', 'filter', 'moon', 'monitor', 'upload', 'camera', 'wallet', 'calendar-x', 'book-open', 'life-buoy', 'file-spreadsheet', 'external-link', 'shield', 'image',
+  'truck', 'bed', 'hotel', 'badge-check', 'log-in', 'building-2', 'clipboard-list', 'door-open', 'user-check', 'arrow-left', 'calendar-check', 'chart-column', 'arrow-right-left', 'footprints'
 ];
 let out = '<?php defined( \'ABSPATH\' ) || exit; ?>\n<svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">\n';
 for (const name of icons) {

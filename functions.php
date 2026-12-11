@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.2.0' );
+define( 'NCA_THEME_VERSION', '2.3.0' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
@@ -63,6 +63,8 @@ add_action(
 );
 
 add_filter( 'wp_robots', static fn( $r ) => array( 'noindex' => true, 'nofollow' => true ) );
+// WordPress prints background prefetch rules inline. The strict policy refuses inline script.
+add_filter( 'wp_speculation_rules_configuration', '__return_null' );
 
 /** Preload the one font file. */
 add_action(

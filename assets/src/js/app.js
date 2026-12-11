@@ -12,6 +12,7 @@ import { dataList, personModal, importModal } from './components/lists.js';
 import settingsPage from './components/settings.js';
 import logsPage from './components/logs.js';
 import helpPage from './components/help.js';
+import { visitorDesk, directory, clubBook, stayBook, reportsPage } from './components/visitors.js';
 
 window.Alpine = Alpine;
 Alpine.plugin(focus);
@@ -46,6 +47,11 @@ Alpine.data('importModal', importModal);
 Alpine.data('settingsPage', settingsPage);
 Alpine.data('logsPage', logsPage);
 Alpine.data('helpPage', helpPage);
+Alpine.data('visitorDesk', visitorDesk);
+Alpine.data('directory', directory);
+Alpine.data('clubBook', clubBook);
+Alpine.data('stayBook', stayBook);
+Alpine.data('reportsPage', reportsPage);
 
 Alpine.start();
 
