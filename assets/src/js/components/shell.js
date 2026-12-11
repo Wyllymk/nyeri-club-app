@@ -8,7 +8,7 @@ export default function shell() {
   return {
     more: false,
     busy: false,
-    openProfile() { this.more = false; window.dispatchEvent(new CustomEvent('ngb-profile')); },
+    openProfile() { this.more = false; window.dispatchEvent(new CustomEvent('nca-profile')); },
     async logout() {
       this.busy = true;
       try { const r = await api('auth/logout', { method: 'POST' }); location.assign(r.redirect); }
@@ -29,7 +29,7 @@ export function profileModal() {
     get initial() { return (this.me.name || '?').charAt(0).toUpperCase(); },
     async show() {
       this.open = true; this.loading = true; this.error = ''; this.errors = {};
-      this.canInstall = !!window.__ngbInstall;
+      this.canInstall = !!window.__ncaInstall;
       this.isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.matchMedia('(display-mode: standalone)').matches;
       try {
         const m = this.me = await api('me');
@@ -56,6 +56,6 @@ export function profileModal() {
       e.target.value = '';
     },
     async dropAvatar() { try { await api('me/avatar', { method: 'DELETE' }); this.avatar = ''; toast('Picture removed'); } catch (er) { this.error = er.message; } },
-    async install() { const p = window.__ngbInstall; if (!p) return; p.prompt(); await p.userChoice; window.__ngbInstall = null; this.canInstall = false; },
+    async install() { const p = window.__ncaInstall; if (!p) return; p.prompt(); await p.userChoice; window.__ncaInstall = null; this.canInstall = false; },
   };
 }

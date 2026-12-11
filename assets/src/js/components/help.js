@@ -1,6 +1,6 @@
 // Help centre. Content comes from the server as JSON, already limited to the guides this role may read.
 export default function helpPage() {
-  const data = JSON.parse(document.getElementById('ngb-help').textContent);
+  const data = JSON.parse(document.getElementById('nca-help').textContent);
   return {
     data, aud: data.guides[0].id, q: '', open: {},
     get multi() { return data.guides.length > 1; },

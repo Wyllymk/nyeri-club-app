@@ -1,9 +1,9 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 get_header();
-ngt_page_open( 'privacy', 'Privacy policy' );
-$club = NGB\Core\Settings::get( 'display.club_name', 'Nyeri Club' );
-$tel  = NGB\Core\Settings::get( 'display.support_phone', '' );
+nca_page_open( 'privacy', 'Privacy policy' );
+$club = NCA\Core\Settings::get( 'display.club_name', 'Nyeri Club' );
+$tel  = NCA\Core\Settings::get( 'display.support_phone', '' );
 get_template_part(
 	'template-parts/doc-page',
 	null,
@@ -42,5 +42,5 @@ get_template_part(
 		),
 	)
 );
-ngt_page_close( 'privacy' );
+nca_page_close( 'privacy' );
 get_footer();

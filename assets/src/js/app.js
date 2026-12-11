@@ -27,10 +27,10 @@ Alpine.store('toast', {
 
 Alpine.data('toasts', toasts);
 Alpine.data('themeToggle', () => ({
-  mode: window.ngbTheme.get(),
+  mode: window.ncaTheme.get(),
   get icon() { return { light: 'sun', dark: 'moon', system: 'monitor' }[this.mode]; },
   get label() { return { light: 'Light', dark: 'Dark', system: 'Auto' }[this.mode]; },
-  next() { this.mode = { light: 'dark', dark: 'system', system: 'light' }[this.mode]; window.ngbTheme.set(this.mode); },
+  next() { this.mode = { light: 'dark', dark: 'system', system: 'light' }[this.mode]; window.ncaTheme.set(this.mode); },
 }));
 Alpine.data('shell', shell);
 Alpine.data('profileModal', profileModal);
@@ -50,7 +50,7 @@ Alpine.data('helpPage', helpPage);
 Alpine.start();
 
 // Installable app.
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__ngbInstall = e; });
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__ncaInstall = e; });
 if ('serviceWorker' in navigator && BOOT.page !== undefined) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register(BOOT.sw || '/?ngb_asset=sw', { scope: '/' }).catch(() => {}); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register(BOOT.sw || '/?nca_asset=sw', { scope: '/' }).catch(() => {}); });
 }

@@ -128,7 +128,7 @@ export default function bookPage() {
         this.picked = null; this.conflict = null;
         this.load(false); this.loadMine();
       } catch (e) {
-        if (e.code === 'ngb_back9_conflict') this.conflict = { message: e.message, suggestions: (e.data && e.data.suggestions) || [] };
+        if (e.code === 'nca_back9_conflict') this.conflict = { message: e.message, suggestions: (e.data && e.data.suggestions) || [] };
         else { this.formError = e.message; if (e.status === 409) this.load(false); }
       }
       this.saving = false;

@@ -1,69 +1,106 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 get_header();
-$s     = NGB\Core\Settings::public_view();
+$s     = NCA\Core\Settings::public_view();
 $phone = $s['support_phone'];
 ?>
-<main x-data="loginPage" class="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-8 pt-[calc(env(safe-area-inset-top)+2rem)]">
-	<div class="mb-6 flex flex-col items-center text-center">
-		<?php ngt_logo( 'size-24 shadow-[0_16px_40px_-12px_rgba(17,93,154,0.5)]' ); ?>
-		<h1 class="mt-4 text-2xl font-bold tracking-tight"><?php echo esc_html( $s['club_name'] ); ?></h1>
-		<p class="text-slate-600">Sign in to book your tee time</p>
-	</div>
+<main x-data="loginPage" class="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-2 px-4 pb-8 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+	<div class="grid w-full max-w-4xl items-stretch gap-5 lg:grid-cols-[1.05fr_1fr]">
 
-	<div class="<?php ngc( 'card_pad' ); ?>">
-		<div x-show="showTabs" class="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100/90 p-1" role="tablist">
-			<button type="button" role="tab" :aria-selected="tab === 'password'" @click="setTab('password')" :class="tab === 'password' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-11 rounded-xl text-sm font-semibold transition">Password</button>
-			<button type="button" role="tab" :aria-selected="tab === 'link'" @click="setTab('link')" :class="tab === 'link' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-11 rounded-xl text-sm font-semibold transition">Link or code</button>
-		</div>
+		<section class="nca-glass-deep relative hidden overflow-hidden rounded-[30px] p-8 text-white lg:flex lg:flex-col lg:justify-between">
+			<div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-gold-300/25 blur-3xl" aria-hidden="true"></div>
+			<div class="pointer-events-none absolute -bottom-24 -left-10 size-72 rounded-full bg-brand-300/25 blur-3xl" aria-hidden="true"></div>
 
-		<div class="mt-4 grid gap-4">
-			<div>
-				<label class="<?php ngc( 'label' ); ?>" for="lg-id">Email, member number or username</label>
-				<input id="lg-id" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" class="<?php ngc( 'input' ); ?>" x-model="identifier" placeholder="you@example.com" @keydown.enter="submit">
+			<div class="relative">
+				<div class="flex items-center gap-3">
+					<span class="grid size-14 place-items-center rounded-2xl bg-white/12 ring-1 ring-white/25 backdrop-blur-md"><?php nca_logo( 'size-11' ); ?></span>
+					<span class="text-sm font-semibold uppercase tracking-[0.22em] text-gold-200"><?php echo esc_html( $s['club_name'] ); ?></span>
+				</div>
+				<h1 class="mt-10 text-[42px] font-bold leading-[1.05] tracking-tight">
+					The club,<br><span class="text-gold-200">in one place.</span>
+				</h1>
+				<div class="mt-5 h-0.5 w-14 rounded-full bg-gradient-to-r from-gold-300 to-transparent"></div>
+				<p class="mt-5 max-w-sm text-[15px] leading-relaxed text-white/75">Tee times, your guests, the gate desk and the office. One account, one calm place to work.</p>
 			</div>
 
-			<div x-ref="cf" x-show="turnstileOn" x-cloak class="<?php ngc( 'cloak' ); ?> min-h-[65px]"></div>
+			<ul class="relative mt-10 grid gap-3 text-sm text-white/80">
+				<li class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15"><?php nca_icon( 'flag', 'size-4' ); ?></span>Book and move your tee time</li>
+				<li class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15"><?php nca_icon( 'user-plus', 'size-4' ); ?></span>Register your guests before you arrive</li>
+				<li class="flex items-center gap-3"><span class="grid size-9 place-items-center rounded-xl bg-white/10 ring-1 ring-white/15"><?php nca_icon( 'shield-check', 'size-4' ); ?></span>Private to the club and its members</li>
+			</ul>
+		</section>
 
-			<div x-show="tab === 'password'" class="grid gap-4">
-				<div>
-					<label class="<?php ngc( 'label' ); ?>" for="lg-pw">Password</label>
-					<div class="relative">
-						<input id="lg-pw" :type="show ? 'text' : 'password'" autocomplete="current-password" class="<?php ngc( 'input' ); ?> pr-14" x-model="password" @keydown.enter="submit">
-						<button type="button" class="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" @click="show = !show" :aria-label="show ? 'Hide password' : 'Show password'">
-							<span x-show="!show"><?php ngi( 'eye' ); ?></span><span x-show="show" x-cloak class="<?php ngc( 'cloak' ); ?>"><?php ngi( 'eye-off' ); ?></span>
-						</button>
-					</div>
-				</div>
-				<label class="flex items-center gap-3 text-sm font-medium text-slate-600"><input type="checkbox" class="size-5 accent-brand-500" x-model="remember">Keep me signed in</label>
-				<button type="button" class="<?php ngc( 'primary' ); ?> w-full" @click="submit" :disabled="busy"><span x-text="busy ? 'Signing in' : 'Sign in'"></span></button>
+		<section class="<?php nca_class( 'card_pad' ); ?> relative overflow-hidden !p-6 sm:!p-8">
+			<div class="pointer-events-none absolute -right-12 -top-16 size-44 rounded-full bg-brand-200/40 blur-3xl" aria-hidden="true"></div>
+
+			<div class="relative flex flex-col items-center text-center lg:hidden">
+				<?php nca_logo( 'size-20 drop-shadow-[0_14px_26px_rgba(15,97,69,0.35)]' ); ?>
+				<h1 class="mt-3 text-2xl font-bold tracking-tight"><?php echo esc_html( $s['club_name'] ); ?></h1>
+				<p class="text-sm text-slate-600">Sign in to book your tee time</p>
 			</div>
 
-			<div x-show="tab === 'link'" x-cloak class="<?php ngc( 'cloak' ); ?> grid gap-3">
-				<div x-show="!sent" class="grid gap-2.5">
-					<button type="button" class="<?php ngc( 'primary' ); ?> w-full" @click="send('email')" :disabled="busy"><?php ngi( 'mail' ); ?>Email me a link</button>
-					<button type="button" class="<?php ngc( 'soft' ); ?> w-full" @click="send('sms')" :disabled="busy" x-show="smsOn"><?php ngi( 'smartphone' ); ?>Text me a code</button>
+			<div class="relative mt-5 hidden lg:block">
+				<p class="text-[13px] font-semibold uppercase tracking-[0.18em] text-brand-600">Welcome back</p>
+				<h2 class="mt-1 text-[28px] font-bold tracking-tight">Sign in</h2>
+				<div class="nca-rule mt-3"></div>
+				<p class="mt-3 text-sm text-slate-500">Use the club account the office gave you.</p>
+			</div>
+
+			<div class="relative mt-5">
+				<div x-show="showTabs" class="nca-seg grid-cols-2" role="tablist">
+					<button type="button" role="tab" :aria-selected="tab === 'password'" @click="setTab('password')">Password</button>
+					<button type="button" role="tab" :aria-selected="tab === 'link'" @click="setTab('link')">Link or code</button>
 				</div>
-				<div x-show="sent" x-cloak class="<?php ngc( 'cloak' ); ?> grid gap-3">
-					<p class="rounded-2xl bg-fairway-50 p-3.5 text-sm font-medium text-fairway-700" x-text="notice"></p>
+
+				<div class="mt-4 grid gap-4">
 					<div>
-						<label class="<?php ngc( 'label' ); ?>" for="lg-code">Six digit code</label>
-						<input id="lg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="<?php ngc( 'input' ); ?> text-center text-2xl font-bold tracking-[0.5em]" x-model="code" @keydown.enter="verifyCode" placeholder="000000">
+						<label class="<?php nca_class( 'label' ); ?>" for="lg-id">Email, member number or username</label>
+						<input id="lg-id" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" class="<?php nca_class( 'input' ); ?>" x-model="identifier" placeholder="you@example.com" @keydown.enter="submit">
 					</div>
-					<button type="button" class="<?php ngc( 'primary' ); ?> w-full" @click="verifyCode" :disabled="busy || code.length < 6">Sign in</button>
-					<button type="button" class="text-sm font-semibold text-brand-600" @click="again">Send another</button>
+
+					<div x-ref="cf" x-show="turnstileOn" x-cloak class="<?php nca_class( 'cloak' ); ?> min-h-[65px]"></div>
+
+					<div x-show="tab === 'password'" class="grid gap-4">
+						<div>
+							<label class="<?php nca_class( 'label' ); ?>" for="lg-pw">Password</label>
+							<div class="relative">
+								<input id="lg-pw" :type="show ? 'text' : 'password'" autocomplete="current-password" class="<?php nca_class( 'input' ); ?> pr-14" x-model="password" @keydown.enter="submit">
+								<button type="button" class="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-xl text-slate-500 hover:bg-white/70" @click="show = !show" :aria-label="show ? 'Hide password' : 'Show password'">
+									<span x-show="!show"><?php nca_icon( 'eye' ); ?></span><span x-show="show" x-cloak class="<?php nca_class( 'cloak' ); ?>"><?php nca_icon( 'eye-off' ); ?></span>
+								</button>
+							</div>
+						</div>
+						<label class="flex items-center gap-3 text-sm font-medium text-slate-600"><input type="checkbox" class="size-5 accent-brand-500" x-model="remember">Keep me signed in</label>
+						<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="submit" :disabled="busy"><span x-text="busy ? 'Signing in' : 'Sign in'"></span><?php nca_icon( 'arrow-right', 'size-4' ); ?></button>
+					</div>
+
+					<div x-show="tab === 'link'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
+						<div x-show="!sent" class="grid gap-2.5">
+							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="send('email')" :disabled="busy"><?php nca_icon( 'mail' ); ?>Email me a link</button>
+							<button type="button" class="<?php nca_class( 'soft' ); ?> w-full" @click="send('sms')" :disabled="busy" x-show="smsOn"><?php nca_icon( 'smartphone' ); ?>Text me a code</button>
+						</div>
+						<div x-show="sent" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
+							<p class="rounded-2xl bg-fairway-50 p-3.5 text-sm font-medium text-fairway-700" x-text="notice"></p>
+							<div>
+								<label class="<?php nca_class( 'label' ); ?>" for="lg-code">Six digit code</label>
+								<input id="lg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="<?php nca_class( 'input' ); ?> text-center text-2xl font-bold tracking-[0.5em]" x-model="code" @keydown.enter="verifyCode" placeholder="000000">
+							</div>
+							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="verifyCode" :disabled="busy || code.length < 6">Sign in</button>
+							<button type="button" class="text-sm font-semibold text-brand-600" @click="again">Send another</button>
+						</div>
+					</div>
+
+					<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="error" x-text="error" role="alert"></p>
 				</div>
 			</div>
 
-			<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="error" x-text="error" role="alert"></p>
-		</div>
+			<?php if ( $phone ) : ?>
+				<p class="relative mt-5 text-center text-sm text-slate-500">Trouble signing in? Call <a class="<?php nca_class( 'link' ); ?>" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a></p>
+			<?php else : ?>
+				<p class="relative mt-5 text-center text-sm text-slate-500">New here? The club office creates your account.</p>
+			<?php endif; ?>
+		</section>
 	</div>
-
-	<?php if ( $phone ) : ?>
-		<p class="mt-5 text-center text-sm text-slate-500">Trouble signing in? Call <a class="<?php ngc( 'link' ); ?>" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a></p>
-	<?php else : ?>
-		<p class="mt-5 text-center text-sm text-slate-500">New here? The club office creates your account.</p>
-	<?php endif; ?>
 	<?php get_template_part( 'template-parts/site-footer' ); ?>
 </main>
 <?php get_footer(); ?>

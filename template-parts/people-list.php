@@ -6,103 +6,103 @@ $add    = $args['add'] ?? 'Add';
 $filter = ! empty( $args['filter'] );
 ?>
 <div x-data="dataList('<?php echo esc_attr( $type ); ?>')" class="grid gap-4">
-	<div class="<?php ngc( 'card' ); ?> flex flex-wrap items-center gap-2 p-2.5">
+	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-2 p-2.5">
 		<label class="relative min-w-[12rem] flex-1">
 			<span class="sr-only">Search</span>
-			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php ngi( 'search', 'size-4' ); ?></span>
-			<input type="search" autocomplete="off" class="<?php ngc( 'input' ); ?> pl-11" placeholder="Search" x-model="q" @input.debounce.300ms="reload">
+			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
+			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Search" x-model="q" @input.debounce.300ms="reload">
 		</label>
 		<?php if ( $filter ) : ?>
-			<select class="<?php ngc( 'input' ); ?> !w-auto" x-model="status" @change="reload" aria-label="Status">
+			<select class="<?php nca_class( 'input' ); ?> !w-auto" x-model="status" @change="reload" aria-label="Status">
 				<option value="all">All</option><option value="active">Active</option><option :value="type === 'members' ? 'suspended' : 'archived'" x-text="type === 'members' ? 'Suspended' : 'Archived'"></option>
 			</select>
 		<?php endif; ?>
-		<?php if ( 'members' === $type ) : ?><button type="button" class="<?php ngc( 'soft' ); ?>" @click="openImport"><?php ngi( 'upload' ); ?>Import CSV</button><?php endif; ?>
-		<button type="button" class="<?php ngc( 'primary' ); ?>" @click="create"><?php ngi( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
+		<?php if ( 'members' === $type ) : ?><button type="button" class="<?php nca_class( 'soft' ); ?>" @click="openImport"><?php nca_icon( 'upload' ); ?>Import CSV</button><?php endif; ?>
+		<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="create"><?php nca_icon( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
 	</div>
 
 	<p class="px-1 text-sm font-medium text-slate-500" x-show="!loading" x-text="countText"></p>
 	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 7 ) ); ?></div>
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 
-	<ul x-show="!loading" x-cloak :class="stale ? 'opacity-60' : ''" class="<?php ngc( 'cloak' ); ?> grid gap-2.5 transition-opacity lg:grid-cols-2">
+	<ul x-show="!loading" x-cloak :class="stale ? 'opacity-60' : ''" class="<?php nca_class( 'cloak' ); ?> grid gap-2.5 transition-opacity lg:grid-cols-2">
 		<template x-for="m in items" :key="m.id">
 			<li>
-				<button type="button" @click="view(m)" class="<?php ngc( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left transition active:scale-[0.995]">
+				<button type="button" @click="view(m)" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left transition active:scale-[0.995]">
 					<img x-show="m.avatar" :src="m.avatar" alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover"><span x-show="!m.avatar" class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700" x-text="initials(m)"></span>
 					<span class="min-w-0 flex-1">
 						<span class="block truncate text-[15px] font-bold" x-text="m.name"></span>
 						<span class="block truncate text-sm text-slate-500" x-text="sub(m)"></span>
 					</span>
-					<span class="<?php ngc( 'pill' ); ?>" :class="pillClass(m)" x-text="pillText(m)"></span>
-					<span class="text-slate-400"><?php ngi( 'chevron-right', 'size-4' ); ?></span>
+					<span class="<?php nca_class( 'pill' ); ?>" :class="pillClass(m)" x-text="pillText(m)"></span>
+					<span class="text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
 				</button>
 			</li>
 		</template>
 	</ul>
-	<div x-show="!loading && !items.length && !error" x-cloak class="<?php ngc( 'card_pad', 'cloak' ); ?> text-center">
+	<div x-show="!loading && !items.length && !error" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center">
 		<p class="font-semibold">Nothing here yet</p>
 		<p class="mt-1 text-sm text-slate-500">Try another search, or add a new one.</p>
 	</div>
 
 	<div class="flex items-center justify-between gap-3" x-show="pages > 1" x-cloak>
-		<button type="button" class="<?php ngc( 'soft', 'sm' ); ?>" @click="go(page - 1)" :disabled="page <= 1"><?php ngi( 'chevron-left', 'size-4' ); ?>Previous</button>
+		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="go(page - 1)" :disabled="page <= 1"><?php nca_icon( 'chevron-left', 'size-4' ); ?>Previous</button>
 		<span class="text-sm font-medium text-slate-500" x-text="'Page ' + page + ' of ' + pages"></span>
-		<button type="button" class="<?php ngc( 'soft', 'sm' ); ?>" @click="go(page + 1)" :disabled="page >= pages">Next<?php ngi( 'chevron-right', 'size-4' ); ?></button>
+		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="go(page + 1)" :disabled="page >= pages">Next<?php nca_icon( 'chevron-right', 'size-4' ); ?></button>
 	</div>
 </div>
 
 <!-- View, edit and create modal -->
-<div x-data="personModal('<?php echo esc_attr( $type ); ?>')" x-show="open" x-cloak class="<?php ngc( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close" @ngb-person.window="show">
-	<datalist id="ngb-titles"><option value="Club admin"></option><option value="General manager"></option><option value="Chairman"></option><option value="Golf admin"></option><option value="Captain"></option></datalist>
-	<div class="<?php ngc( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="open" aria-modal="true" :aria-label="title">
+<div x-data="personModal('<?php echo esc_attr( $type ); ?>')" x-show="open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close" @nca-person.window="show">
+	<datalist id="nca-titles"><option value="Club admin"></option><option value="General manager"></option><option value="Chairman"></option><option value="Golf admin"></option><option value="Captain"></option></datalist>
+	<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="open" aria-modal="true" :aria-label="title">
 		<div class="mb-4 flex items-start justify-between gap-3">
 			<h2 class="text-xl font-bold tracking-tight" x-text="title"></h2>
-			<button type="button" class="<?php ngc( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php ngi( 'x' ); ?></button>
+			<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
 		</div>
 
-		<div x-show="loading" class="grid gap-3" aria-hidden="true"><?php ngt_skel( 'h-16' ); ngt_skel( 'h-12' ); ngt_skel( 'h-12' ); ngt_skel( 'h-12' ); ?></div>
+		<div x-show="loading" class="grid gap-3" aria-hidden="true"><?php nca_skel( 'h-16' ); nca_skel( 'h-12' ); nca_skel( 'h-12' ); nca_skel( 'h-12' ); ?></div>
 
 		<!-- View -->
-		<div x-show="!loading && mode === 'view'" x-cloak class="<?php ngc( 'cloak' ); ?> grid gap-4">
+		<div x-show="!loading && mode === 'view'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
 			<div class="flex items-center gap-3.5">
 				<img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 shrink-0 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 shrink-0 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span>
-				<div class="min-w-0"><div class="truncate text-lg font-bold" x-text="record.name"></div><span class="<?php ngc( 'pill' ); ?> mt-1" :class="pillClass(record)" x-text="pillText(record)"></span>
+				<div class="min-w-0"><div class="truncate text-lg font-bold" x-text="record.name"></div><span class="<?php nca_class( 'pill' ); ?> mt-1" :class="pillClass(record)" x-text="pillText(record)"></span>
 				<div class="mt-1.5 flex flex-wrap items-center gap-3" x-show="hasAvatar"><label class="cursor-pointer text-[13px] font-semibold text-brand-600">Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="text-[13px] font-semibold text-rose-600" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
 			</div>
 			<dl class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
 				<template x-for="r in rows" :key="r.label"><div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="r.value"></dd></div></template>
 			</dl>
 			<div x-show="history.length">
-				<h3 class="<?php ngc( 'label' ); ?>">Recent bookings</h3>
+				<h3 class="<?php nca_class( 'label' ); ?>">Recent bookings</h3>
 				<ul class="grid gap-1.5">
-					<template x-for="h in history" :key="h.id"><li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="shortDay(h.date) + ', ' + clock(h.time).t + ' ' + clock(h.time).p"></span><span class="<?php ngc( 'pill' ); ?>" :class="h.status === 'booked' ? 'bg-fairway-50 text-fairway-700' : 'bg-slate-100 text-slate-500'" x-text="h.status"></span></li></template>
+					<template x-for="h in history" :key="h.id"><li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="shortDay(h.date) + ', ' + clock(h.time).t + ' ' + clock(h.time).p"></span><span class="<?php nca_class( 'pill' ); ?>" :class="h.status === 'booked' ? 'bg-fairway-50 text-fairway-700' : 'bg-slate-100 text-slate-500'" x-text="h.status"></span></li></template>
 				</ul>
 			</div>
 			<div class="grid grid-cols-2 gap-2.5">
-				<button type="button" class="<?php ngc( 'primary' ); ?>" @click="edit"><?php ngi( 'pencil' ); ?>Edit</button>
-				<button type="button" class="<?php ngc( 'soft' ); ?>" @click="invite" x-show="canInvite" :disabled="saving"><?php ngi( 'send' ); ?>Send invite</button>
-				<button type="button" class="<?php ngc( 'danger' ); ?> col-span-2" @click="toggleStatus" :disabled="saving"><span x-text="record.status === 'active' ? 'Suspend' : 'Reactivate'"></span></button>
+				<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="edit"><?php nca_icon( 'pencil' ); ?>Edit</button>
+				<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="invite" x-show="canInvite" :disabled="saving"><?php nca_icon( 'send' ); ?>Send invite</button>
+				<button type="button" class="<?php nca_class( 'danger' ); ?> col-span-2" @click="toggleStatus" :disabled="saving"><span x-text="record.status === 'active' ? 'Suspend' : 'Reactivate'"></span></button>
 			</div>
 			<div x-show="canDelete" class="grid gap-2">
 				<button type="button" class="text-center text-sm font-semibold text-rose-600" x-show="!confirming" @click="confirming = true">Delete permanently</button>
-				<div x-show="confirming" x-cloak class="<?php ngc( 'cloak' ); ?> rounded-2xl border border-rose-200 bg-rose-50 p-3.5">
+				<div x-show="confirming" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl border border-rose-200 bg-rose-50 p-3.5">
 					<p class="text-sm font-semibold text-rose-700">Delete this record for good? Upcoming bookings lose this person. Past bookings keep the name only as a former member. This cannot be undone.</p>
-					<div class="mt-3 grid grid-cols-2 gap-2"><button type="button" class="<?php ngc( 'soft', 'sm' ); ?>" @click="confirming = false">Keep</button><button type="button" class="<?php ngc( 'danger', 'sm' ); ?>" @click="remove" :disabled="saving">Delete</button></div>
+					<div class="mt-3 grid grid-cols-2 gap-2"><button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="confirming = false">Keep</button><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" @click="remove" :disabled="saving">Delete</button></div>
 				</div>
 			</div>
 		</div>
 
 		<!-- Form -->
-		<div x-show="!loading && (mode === 'edit' || mode === 'create')" x-cloak class="<?php ngc( 'cloak' ); ?> grid gap-4">
-			<div class="flex items-center gap-3" x-show="mode === 'edit' && hasAvatar"><img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span><div class="flex flex-wrap items-center gap-3"><label class="<?php ngc( 'soft', 'sm' ); ?> cursor-pointer"><?php ngi( 'camera', 'size-4' ); ?>Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="text-[13px] font-semibold text-rose-600" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
+		<div x-show="!loading && (mode === 'edit' || mode === 'create')" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
+			<div class="flex items-center gap-3" x-show="mode === 'edit' && hasAvatar"><img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span><div class="flex flex-wrap items-center gap-3"><label class="<?php nca_class( 'soft', 'sm' ); ?> cursor-pointer"><?php nca_icon( 'camera', 'size-4' ); ?>Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="text-[13px] font-semibold text-rose-600" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<template x-for="f in fields" :key="f.key">
 					<div :class="f.wide ? 'sm:col-span-2' : ''">
-						<label class="<?php ngc( 'label' ); ?>" :for="'pf-' + f.key" x-text="f.label"></label>
-						<input :id="'pf-' + f.key" :type="f.type" :inputmode="f.mode" :list="f.list" class="<?php ngc( 'input' ); ?>" x-model="form[f.key]" :placeholder="f.ph" :autocomplete="f.auto || 'off'">
-						<p class="<?php ngc( 'hint' ); ?>" x-show="f.hint && !errors[f.key]" x-text="'Format: ' + f.hint"></p>
-						<p class="<?php ngc( 'err' ); ?>" x-show="errors[f.key]" x-text="errors[f.key]"></p>
+						<label class="<?php nca_class( 'label' ); ?>" :for="'pf-' + f.key" x-text="f.label"></label>
+						<input :id="'pf-' + f.key" :type="f.type" :inputmode="f.mode" :list="f.list" class="<?php nca_class( 'input' ); ?>" x-model="form[f.key]" :placeholder="f.ph" :autocomplete="f.auto || 'off'">
+						<p class="<?php nca_class( 'hint' ); ?>" x-show="f.hint && !errors[f.key]" x-text="'Format: ' + f.hint"></p>
+						<p class="<?php nca_class( 'err' ); ?>" x-show="errors[f.key]" x-text="errors[f.key]"></p>
 					</div>
 				</template>
 			</div>
@@ -113,38 +113,38 @@ $filter = ! empty( $args['filter'] );
 			<label x-show="mode === 'create' && canInvite" class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3"><span class="text-sm font-semibold">Email a sign in invite</span><input type="checkbox" class="size-5 accent-brand-500" x-model="form.send_invite"></label>
 			<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="formError" x-text="formError" role="alert"></p>
 			<div class="grid grid-cols-2 gap-2.5">
-				<button type="button" class="<?php ngc( 'soft' ); ?>" @click="cancelForm">Cancel</button>
-				<button type="button" class="<?php ngc( 'primary' ); ?>" @click="save" :disabled="saving"><?php ngi( 'check' ); ?><span x-text="saving ? 'Saving' : 'Save'"></span></button>
+				<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="cancelForm">Cancel</button>
+				<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="save" :disabled="saving"><?php nca_icon( 'check' ); ?><span x-text="saving ? 'Saving' : 'Save'"></span></button>
 			</div>
 		</div>
 	</div>
 </div>
 <?php if ( 'members' === $type ) : ?>
 <!-- Bulk add from CSV -->
-<div x-data="importModal" x-show="open" x-cloak class="<?php ngc( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close" @ngb-import.window="show">
-	<div class="<?php ngc( 'sheet_wide' ); ?>" role="dialog" x-trap.noscroll.inert="open" aria-modal="true" aria-label="Import members">
+<div x-data="importModal" x-show="open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close" @nca-import.window="show">
+	<div class="<?php nca_class( 'sheet_wide' ); ?>" role="dialog" x-trap.noscroll.inert="open" aria-modal="true" aria-label="Import members">
 		<div class="mb-4 flex items-start justify-between gap-3">
 			<div><h2 class="text-xl font-bold tracking-tight">Import members</h2><p class="mt-1 text-sm text-slate-500">Add many members from a CSV file. Up to 500 at a time.</p></div>
-			<button type="button" class="<?php ngc( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php ngi( 'x' ); ?></button>
+			<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
 		</div>
 		<div class="grid gap-4">
 			<div class="rounded-2xl border border-dashed border-slate-300 bg-surface/60 p-4">
 				<p class="text-sm text-slate-600">Columns: <strong>first_name, last_name, member_no, email, phone</strong>. Phone is optional.</p>
 				<div class="mt-3 flex flex-wrap items-center gap-2">
-					<label class="<?php ngc( 'primary', 'sm' ); ?> cursor-pointer"><?php ngi( 'file-spreadsheet', 'size-4' ); ?>Choose CSV file<input type="file" accept=".csv,text/csv" class="sr-only" @change="pick"></label>
-					<a class="<?php ngc( 'soft', 'sm' ); ?>" href="<?php echo esc_url( get_theme_file_uri( 'assets/samples/demo-members.csv' ) ); ?>" download><?php ngi( 'download', 'size-4' ); ?>Sample file</a>
+					<label class="<?php nca_class( 'primary', 'sm' ); ?> cursor-pointer"><?php nca_icon( 'file-spreadsheet', 'size-4' ); ?>Choose CSV file<input type="file" accept=".csv,text/csv" class="sr-only" @change="pick"></label>
+					<a class="<?php nca_class( 'soft', 'sm' ); ?>" href="<?php echo esc_url( get_theme_file_uri( 'assets/samples/demo-members.csv' ) ); ?>" download><?php nca_icon( 'download', 'size-4' ); ?>Sample file</a>
 					<span class="text-sm font-medium text-slate-500" x-text="fileName"></span>
 				</div>
 			</div>
-			<div x-show="count" x-cloak class="<?php ngc( 'cloak' ); ?> grid gap-2">
+			<div x-show="count" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2">
 				<p class="text-sm font-semibold" x-text="count + (count === 1 ? ' member found. First rows:' : ' members found. First rows:')"></p>
 				<ul class="grid gap-1.5"><template x-for="r in preview" :key="r.member_no + r.email"><li class="flex items-center justify-between gap-3 rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="r.first_name + ' ' + r.last_name"></span><span class="truncate text-slate-500" x-text="r.member_no + ' · ' + r.email"></span></li></template></ul>
 				<label class="mt-1 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3"><span class="text-sm font-semibold">Email each member a sign in invite</span><input type="checkbox" class="size-5 accent-brand-500" x-model="invite"></label>
 			</div>
 			<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="error" x-text="error" role="alert"></p>
-			<div x-show="done" x-cloak class="<?php ngc( 'cloak' ); ?> rounded-2xl bg-fairway-50 p-3.5 text-sm font-semibold text-fairway-700" x-text="done ? done.added + ' added, ' + done.skipped + ' skipped.' : ''"></div>
-			<ul x-show="skipped.length" x-cloak class="<?php ngc( 'cloak' ); ?> grid max-h-40 gap-1 overflow-y-auto rounded-2xl bg-amber-50 p-3.5 text-[13px] font-medium text-amber-800"><template x-for="x in skipped" :key="x"><li x-text="x"></li></template></ul>
-			<div class="grid grid-cols-2 gap-2.5"><button type="button" class="<?php ngc( 'soft' ); ?>" @click="close" x-text="done ? 'Close' : 'Cancel'"></button><button type="button" class="<?php ngc( 'primary' ); ?>" @click="run" :disabled="busy || !count || done"><?php ngi( 'upload' ); ?><span x-text="busy ? 'Importing' : 'Import'"></span></button></div>
+			<div x-show="done" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl bg-fairway-50 p-3.5 text-sm font-semibold text-fairway-700" x-text="done ? done.added + ' added, ' + done.skipped + ' skipped.' : ''"></div>
+			<ul x-show="skipped.length" x-cloak class="<?php nca_class( 'cloak' ); ?> grid max-h-40 gap-1 overflow-y-auto rounded-2xl bg-amber-50 p-3.5 text-[13px] font-medium text-amber-800"><template x-for="x in skipped" :key="x"><li x-text="x"></li></template></ul>
+			<div class="grid grid-cols-2 gap-2.5"><button type="button" class="<?php nca_class( 'soft' ); ?>" @click="close" x-text="done ? 'Close' : 'Cancel'"></button><button type="button" class="<?php nca_class( 'primary' ); ?>" @click="run" :disabled="busy || !count || done"><?php nca_icon( 'upload' ); ?><span x-text="busy ? 'Importing' : 'Import'"></span></button></div>
 		</div>
 	</div>
 </div>

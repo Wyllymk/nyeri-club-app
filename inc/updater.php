@@ -29,13 +29,13 @@ final class NCA_Theme_Updater {
 		if ( defined( 'NCA_GITHUB_TOKEN' ) ) {
 			return (string) NCA_GITHUB_TOKEN;
 		}
-		return defined( 'NGB_GITHUB_TOKEN' ) ? (string) NGB_GITHUB_TOKEN : '';
+		return defined( 'NCA_GITHUB_TOKEN' ) ? (string) NCA_GITHUB_TOKEN : '';
 	}
 
 	public static function headers( bool $asset = false ): array {
 		$h = array(
 			'Accept'     => $asset ? 'application/octet-stream' : 'application/vnd.github+json',
-			'User-Agent' => 'nyeri-club-app/' . NGT_VERSION,
+			'User-Agent' => 'nyeri-club-app/' . NCA_THEME_VERSION,
 		);
 		$t = self::token();
 		if ( '' !== $t ) {
@@ -87,7 +87,7 @@ final class NCA_Theme_Updater {
 	public static function package_url( string $version ): string {
 		return add_query_arg(
 			array(
-				'ngt_update' => 'theme',
+				'nca_update' => 'theme',
 				'v'          => rawurlencode( $version ),
 				'key'        => self::key( $version ),
 			),
@@ -100,7 +100,7 @@ final class NCA_Theme_Updater {
 			return $transient;
 		}
 		$rel = self::release();
-		if ( ! $rel || empty( $rel['asset'] ) || ! version_compare( NGT_VERSION, $rel['version'], '<' ) ) {
+		if ( ! $rel || empty( $rel['asset'] ) || ! version_compare( NCA_THEME_VERSION, $rel['version'], '<' ) ) {
 			return $transient;
 		}
 		$transient->response[ self::SLUG ] = array(
@@ -141,10 +141,10 @@ final class NCA_Theme_Updater {
 
 	/** Streams a release zip to the updater. The token stays on the server. */
 	public static function serve(): void {
-		if ( ! isset( $_GET['ngt_update'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		if ( ! isset( $_GET['nca_update'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			return;
 		}
-		if ( 'theme' !== sanitize_key( wp_unslash( $_GET['ngt_update'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		if ( 'theme' !== sanitize_key( wp_unslash( $_GET['nca_update'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			return;
 		}
 		nocache_headers();

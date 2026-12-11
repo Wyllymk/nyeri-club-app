@@ -20,35 +20,47 @@
 @theme {
   --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
-  --color-brand-50: #eef7fe;
-  --color-brand-100: #d9ecfc;
-  --color-brand-200: #bbdcfa;
-  --color-brand-300: #8cc6f6;
-  --color-brand-400: #55a8ee;
-  --color-brand-500: #1d8fe1;
-  --color-brand-600: #1274bf;
-  --color-brand-700: #115d9a;
+  /* Deep pine and emerald: the club colours. */
+  --color-brand-50: #eefaf3;
+  --color-brand-100: #d2f2e0;
+  --color-brand-200: #a8e6c6;
+  --color-brand-300: #72d2a5;
+  --color-brand-400: #3fb884;
+  --color-brand-500: #1c9b6b;
+  --color-brand-600: #137c56;
+  --color-brand-700: #0f6145;
+  --color-brand-800: #0b4a35;
+  --color-brand-900: #083a2a;
 
-  --color-fairway-50: #effaf0;
-  --color-fairway-100: #d8f1da;
-  --color-fairway-200: #b4e3b9;
-  --color-fairway-300: #84cf8c;
-  --color-fairway-400: #56b95f;
-  --color-fairway-500: #3fae49;
-  --color-fairway-600: #2f8d39;
-  --color-fairway-700: #27712f;
+  /* Brass accent, used for small marks and highlights only. */
+  --color-gold-100: #fbf3df;
+  --color-gold-200: #f6e6bd;
+  --color-gold-300: #efd494;
+  --color-gold-400: #e2bd6c;
+  --color-gold-500: #cfa64f;
+  --color-gold-600: #ab8438;
 
-  --color-ink: #0b1b2b;
-  --color-mist: #eef5fb;
+  --color-fairway-50: #eefaf3;
+  --color-fairway-100: #d2f2e0;
+  --color-fairway-200: #a8e6c6;
+  --color-fairway-300: #72d2a5;
+  --color-fairway-400: #3fb884;
+  --color-fairway-500: #1c9b6b;
+  --color-fairway-600: #137c56;
+  --color-fairway-700: #0f6145;
+
+  --color-ink: #0c211a;
+  --color-mist: #eef5f0;
   --color-surface: #ffffff;
   --color-edge: #ffffff;
 
-  --animate-rise: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-rise: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 0.2s ease-out both;
   --animate-sheen: sheen 1.6s ease-in-out infinite;
+  --animate-drift: drift 26s ease-in-out infinite alternate;
 
   @keyframes rise {
-    from { opacity: 0; transform: translateY(28px); }
+    from { opacity: 0; transform: translateY(22px); }
     to { opacity: 1; transform: none; }
   }
   @keyframes fade {
@@ -59,21 +71,212 @@
     0%, 100% { opacity: 0.55; }
     50% { opacity: 1; }
   }
+  @keyframes drift {
+    from { transform: translate3d(-2%, -1%, 0) scale(1); }
+    to { transform: translate3d(3%, 2%, 0) scale(1.08); }
+  }
 }
 
 @layer base {
   html { -webkit-tap-highlight-color: transparent; text-size-adjust: 100%; }
-  body { font-feature-settings: "tnum" 1, "cv11" 1; overscroll-behavior-y: none; }
+  body {
+    font-feature-settings: "tnum" 1, "cv11" 1;
+    overscroll-behavior-y: none;
+    background-color: var(--color-mist);
+  }
   button, [role="button"], a { touch-action: manipulation; }
+  ::selection { background: color-mix(in srgb, var(--color-brand-400) 35%, transparent); }
+}
+
+/* The glass language: frosted panels over a soft, coloured light. */
+@layer components {
+  .nca-glass {
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.6));
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+      0 26px 60px -34px rgba(8, 58, 42, 0.55);
+    -webkit-backdrop-filter: blur(22px) saturate(165%);
+    backdrop-filter: blur(22px) saturate(165%);
+  }
+
+  .nca-glass-deep {
+    background: linear-gradient(145deg, rgba(11, 74, 53, 0.86), rgba(8, 58, 42, 0.72));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 30px 70px -34px rgba(4, 26, 19, 0.85);
+    -webkit-backdrop-filter: blur(26px) saturate(140%);
+    backdrop-filter: blur(26px) saturate(140%);
+  }
+
+  .dark .nca-glass {
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.045));
+    border-color: rgba(255, 255, 255, 0.12);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 28px 70px -32px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Light behind the glass. Fixed, soft, slightly moving. */
+  .nca-aurora {
+    position: fixed;
+    inset: 0;
+    z-index: -10;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(58rem 40rem at 8% -8%, rgba(45, 168, 116, 0.62), transparent 62%),
+      radial-gradient(46rem 34rem at 96% 4%, rgba(217, 176, 92, 0.66), transparent 60%),
+      radial-gradient(52rem 44rem at 82% 88%, rgba(20, 138, 94, 0.46), transparent 64%),
+      radial-gradient(40rem 34rem at 12% 78%, rgba(96, 200, 154, 0.55), transparent 66%),
+      linear-gradient(165deg, #e4f4e9 0%, #d3eadb 46%, #e6f1ea 100%);
+  }
+
+  .nca-aurora::before,
+  .nca-aurora::after {
+    content: "";
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    opacity: 0.6;
+    animation: var(--animate-drift);
+  }
+  .nca-aurora::before {
+    width: 42rem; height: 42rem; top: -12rem; left: -10rem;
+    background: radial-gradient(circle, rgba(28, 155, 107, 0.5), transparent 70%);
+  }
+  .nca-aurora::after {
+    width: 38rem; height: 38rem; right: -12rem; bottom: -14rem;
+    background: radial-gradient(circle, rgba(207, 166, 79, 0.42), transparent 70%);
+    animation-delay: -9s;
+  }
+
+  .dark .nca-aurora {
+    background:
+      radial-gradient(56rem 40rem at 6% -10%, rgba(19, 124, 86, 0.5), transparent 62%),
+      radial-gradient(44rem 32rem at 98% 2%, rgba(171, 132, 56, 0.28), transparent 60%),
+      radial-gradient(50rem 42rem at 84% 90%, rgba(28, 155, 107, 0.26), transparent 64%),
+      linear-gradient(170deg, #06120e 0%, #081a14 48%, #040f0c 100%);
+  }
+
+  .nca-gradient-text {
+    background: linear-gradient(104deg, #0f6145 0%, #1c9b6b 46%, #ab8438 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .nca-gradient-text {
+    background: linear-gradient(104deg, #a8e6c6 0%, #72d2a5 46%, #efd494 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  /* Form fields and soft buttons: glass that keeps its contrast in both themes. */
+  .nca-field {
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 24px -20px rgba(8, 58, 42, 0.6);
+    color: var(--color-ink);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    backdrop-filter: blur(16px) saturate(150%);
+  }
+  .nca-field::placeholder { color: #8aa697; }
+  .nca-field:focus {
+    background: rgba(255, 255, 255, 0.95);
+    border-color: var(--color-brand-400);
+    outline: none;
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-400) 22%, transparent), inset 0 1px 0 #fff;
+  }
+  .dark .nca-field {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    color: var(--color-ink);
+  }
+  .dark .nca-field::placeholder { color: #6e8f7e; }
+  .dark .nca-field:focus { background: rgba(255, 255, 255, 0.11); border-color: var(--color-brand-400); }
+
+  .nca-soft {
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 26px -24px rgba(8, 58, 42, 0.7);
+    color: var(--color-ink);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+  .nca-soft:hover { background: rgba(255, 255, 255, 0.85); }
+  .dark .nca-soft {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    color: var(--color-ink);
+  }
+  .dark .nca-soft:hover { background: rgba(255, 255, 255, 0.14); }
+
+  /* Segmented control, for tabs. */
+  .nca-seg {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+  .nca-seg > button {
+    min-height: 2.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #5d7c6c;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .nca-seg > button[aria-selected="true"] {
+    background: #fff;
+    color: var(--color-brand-700);
+    box-shadow: 0 8px 18px -12px rgba(8, 58, 42, 0.8);
+  }
+  .dark .nca-seg { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); }
+  .dark .nca-seg > button { color: #96b3a3; }
+  .dark .nca-seg > button[aria-selected="true"] {
+    background: rgba(255, 255, 255, 0.14);
+    color: #d8f7e6;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  /* Fine paper grain over the light, so the glass has something to sit on. */
+  .nca-grain {
+    position: fixed;
+    inset: 0;
+    z-index: -9;
+    pointer-events: none;
+    opacity: 0.04;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.55'/></svg>");
+  }
+  .dark .nca-grain { opacity: 0.06; mix-blend-mode: screen; }
+
+  /* A thin brass rule used under headings. */
+  .nca-rule {
+    height: 2px;
+    width: 3.5rem;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, var(--color-gold-400), rgba(239, 212, 148, 0));
+  }
 }
 
 /* Dark mode: the same tokens, remapped once. Templates need no dark: classes. */
 .dark {
-  --color-ink: #e8f0f8; --color-mist: #08121d; --color-surface: #101c2a; --color-edge: #2a3d54;
-  --color-slate-50: #0d1824; --color-slate-100: #152335; --color-slate-200: #223449; --color-slate-300: #31475f;
-  --color-slate-400: #7088a1; --color-slate-500: #93a8be; --color-slate-600: #b3c3d4; --color-slate-700: #cdd8e4;
-  --color-brand-50: #0f2840; --color-brand-100: #143753; --color-brand-200: #1b4a72; --color-brand-600: #6cb8f5; --color-brand-700: #8cc6f6;
-  --color-fairway-50: #102a19; --color-fairway-100: #173a23; --color-fairway-200: #1f5030; --color-fairway-600: #6fd07a; --color-fairway-700: #8ddc96;
+  --color-ink: #e9f5ee; --color-mist: #06120e; --color-surface: #0d1f18; --color-edge: #1b3a2c;
+  --color-slate-50: #0a1a14; --color-slate-100: #10261d; --color-slate-200: #1a3a2c; --color-slate-300: #27503d;
+  --color-slate-400: #6e8f7e; --color-slate-500: #96b3a3; --color-slate-600: #b8cec1; --color-slate-700: #d3e3d9;
+  --color-brand-50: #0b2b1f; --color-brand-100: #0f3a29; --color-brand-200: #145038; --color-brand-600: #7ee0b0; --color-brand-700: #a3ecc7;
+  --color-fairway-50: #0b2b1f; --color-fairway-100: #0f3a29; --color-fairway-200: #145038; --color-fairway-600: #7ee0b0; --color-fairway-700: #a3ecc7;
   --color-amber-50: #2b2110; --color-amber-200: #5a431a; --color-amber-600: #f2b84b; --color-amber-700: #f5c46a; --color-amber-800: #f8d28a;
   --color-rose-50: #2f1519; --color-rose-100: #3d1b21; --color-rose-200: #5e2830; --color-rose-600: #ff8d99; --color-rose-700: #ff9fa8;
   --color-violet-50: #211a33; --color-violet-700: #c4b5fd; --color-violet-800: #d6cbfe;

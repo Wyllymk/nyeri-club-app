@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.1.0
+- **Version:** 2.2.0
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -44,7 +44,7 @@ Clear the check by deleting the transient `nca_release_theme`.
 
 ## Release a new version
 
-1. Change the version in `style.css` (`Version:`) and in `functions.php` (`NGT_VERSION`).
+1. Change the version in `style.css` (`Version:`) and in `functions.php` (`NCA_THEME_VERSION`).
 2. Add the change to the changelog below.
 3. Commit and push.
 4. Tag it: `git tag v2.1.1 && git push origin v2.1.1`.
@@ -74,6 +74,14 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.2.0 — 11 December 2026
+
+- New look: glassmorphism. Frosted panels over a soft emerald and brass light, in light and dark.
+  One glass language for cards, fields, buttons, menus and dialogs.
+- New sign in screen: club panel beside the form, password or link, on every screen size.
+- Staff shell: dark emerald glass side menu with a brass accent on the active item.
+- Rename: theme helpers `nca_*`, boot object `nca-boot`, virtual query vars `nca_page` / `nca_asset`.
 
 ### 2.1.0 — 10 December 2026
 

@@ -1,5 +1,5 @@
 export const BOOT = (() => {
-  try { return JSON.parse(document.getElementById('ngb-boot').textContent); } catch { return { rest: '/wp-json/nyeri-golf/v1/', nonce: '', settings: {}, user: null, today: '' }; }
+  try { return JSON.parse(document.getElementById('nca-boot').textContent); } catch { return { rest: '/wp-json/nyeri-club/v1/', nonce: '', settings: {}, user: null, today: '' }; }
 })();
 
 /** Fetch wrapper. Throws an Error with message, code, status, fields and data. */
@@ -43,5 +43,5 @@ export function toast(text, kind = 'ok') {
 }
 
 export function openProfile() {
-  window.dispatchEvent(new CustomEvent('ngb-profile'));
+  window.dispatchEvent(new CustomEvent('nca-profile'));
 }

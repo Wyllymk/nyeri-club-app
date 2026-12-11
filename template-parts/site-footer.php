@@ -5,5 +5,5 @@
 		<a href="<?php echo esc_url( home_url( '/terms' ) ); ?>" class="hover:text-ink">Terms</a>
 		<?php if ( is_user_logged_in() ) : ?><a href="<?php echo esc_url( home_url( '/help' ) ); ?>" class="hover:text-ink">Help</a><?php endif; ?>
 	</nav>
-	<p>Powered by <a href="https://wilsondevops.com" target="_blank" rel="noopener" class="<?php ngc( 'link' ); ?>">Wilson devops</a></p>
+	<p>Powered by <a href="https://wilsondevops.com" target="_blank" rel="noopener" class="<?php nca_class( 'link' ); ?>">Wilson devops</a></p>
 </footer>

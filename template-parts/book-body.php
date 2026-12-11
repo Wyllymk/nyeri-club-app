@@ -7,9 +7,9 @@
 			</div>
 
 			<div :class="tab === 'sheet' ? 'block' : 'hidden lg:block'">
-				<div x-show="moving" x-cloak class="<?php ngc( 'cloak' ); ?> mb-4 flex items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-3.5">
+				<div x-show="moving" x-cloak class="<?php nca_class( 'cloak' ); ?> mb-4 flex items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-3.5">
 					<p class="text-sm font-semibold text-brand-700">Pick a new slot for your <span x-text="movingLabel"></span> booking.</p>
-					<button type="button" class="<?php ngc( 'soft', 'sm' ); ?>" @click="stopMove">Cancel</button>
+					<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="stopMove">Cancel</button>
 				</div>
 
 				<div class="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Pick a day">
@@ -29,29 +29,29 @@
 						<h2 class="text-xl font-bold tracking-tight" x-text="dateTitle"></h2>
 						<p class="text-sm text-slate-500" x-show="sheet && !sheet.closed" x-text="summary"></p>
 					</div>
-					<button type="button" class="<?php ngc( 'icon_btn' ); ?>" @click="refresh" aria-label="Refresh"><?php ngi( 'refresh-cw', 'size-5' ); ?></button>
+					<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="refresh" aria-label="Refresh"><?php nca_icon( 'refresh-cw', 'size-5' ); ?></button>
 				</div>
 
 				<div x-show="loading" class="mt-4 grid gap-2.5" aria-hidden="true">
-					<?php ngt_skel( 'h-4 w-16' ); for ( $i = 0; $i < 6; $i++ ) { ngt_skel( 'h-[4.5rem]' ); } ?>
+					<?php nca_skel( 'h-4 w-16' ); for ( $i = 0; $i < 6; $i++ ) { nca_skel( 'h-[4.5rem]' ); } ?>
 				</div>
 
 				<p x-show="error" class="mt-4 rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 
-				<div x-show="closedDay" x-cloak class="<?php ngc( 'card_pad', 'cloak' ); ?> mt-4 text-center">
-					<span class="mx-auto grid size-14 place-items-center rounded-full bg-amber-50 text-amber-600"><?php ngi( 'flag', 'size-7' ); ?></span>
+				<div x-show="closedDay" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> mt-4 text-center">
+					<span class="mx-auto grid size-14 place-items-center rounded-full bg-amber-50 text-amber-600"><?php nca_icon( 'flag', 'size-7' ); ?></span>
 					<h3 class="mt-3 text-lg font-bold">The course is closed</h3>
 					<p class="mt-1 text-slate-600" x-text="sheet ? sheet.closed_label : ''"></p>
 				</div>
 
-				<div x-show="!loading && !closedDay" x-cloak :class="stale ? 'opacity-60 transition-opacity' : 'transition-opacity'" class="<?php ngc( 'cloak' ); ?> mt-3 grid gap-5">
+				<div x-show="!loading && !closedDay" x-cloak :class="stale ? 'opacity-60 transition-opacity' : 'transition-opacity'" class="<?php nca_class( 'cloak' ); ?> mt-3 grid gap-5">
 					<template x-for="g in groups" :key="g.key">
 						<div>
 							<h3 class="sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-10 mb-2 w-fit rounded-full bg-mist/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-500 backdrop-blur" x-text="g.label"></h3>
 							<ul class="grid gap-2.5">
 								<template x-for="s in g.slots" :key="s.time">
 									<li>
-										<button type="button" @click="pick(s)" :disabled="!s.can_book || s.mine" :class="rowClass(s)" class="<?php ngc( 'glass' ); ?> flex w-full items-center gap-4 rounded-3xl p-3.5 text-left transition enabled:active:scale-[0.99] disabled:cursor-default">
+										<button type="button" @click="pick(s)" :disabled="!s.can_book || s.mine" :class="rowClass(s)" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-4 rounded-3xl p-3.5 text-left transition enabled:active:scale-[0.99] disabled:cursor-default">
 											<span class="w-[4.5rem] shrink-0 text-center">
 												<span class="block text-2xl font-bold leading-none tracking-tight" x-text="clock(s.time).t"></span>
 												<span class="mt-1 block text-[11px] font-semibold uppercase text-slate-500" x-text="clock(s.time).p"></span>
@@ -69,8 +69,8 @@
 							</ul>
 						</div>
 					</template>
-					<p x-show="noMore" x-cloak class="<?php ngc( 'card_pad', 'cloak' ); ?> text-center text-slate-600">No more tee times on this day. Pick another day.</p>
-					<p x-show="!groups.length && !noMore" x-cloak class="<?php ngc( 'card_pad', 'cloak' ); ?> text-center text-slate-600">No slots on this day.</p>
+					<p x-show="noMore" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center text-slate-600">No more tee times on this day. Pick another day.</p>
+					<p x-show="!groups.length && !noMore" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center text-slate-600">No slots on this day.</p>
 				</div>
 			</div>
 		</section>
@@ -78,28 +78,28 @@
 		<aside :class="tab === 'mine' ? 'block' : 'hidden lg:block'" class="min-w-0">
 			<div class="lg:sticky lg:top-24">
 				<h2 class="mb-3 text-xl font-bold tracking-tight">My bookings</h2>
-				<div x-show="mineLoading" class="grid gap-2.5"><?php ngt_skel( 'h-24' ); ngt_skel( 'h-24' ); ?></div>
-				<div x-show="!mineLoading" x-cloak class="<?php ngc( 'cloak' ); ?> grid gap-2.5">
+				<div x-show="mineLoading" class="grid gap-2.5"><?php nca_skel( 'h-24' ); nca_skel( 'h-24' ); ?></div>
+				<div x-show="!mineLoading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5">
 					<template x-for="b in mine" :key="b.id">
-						<div class="<?php ngc( 'card' ); ?> p-4">
+						<div class="<?php nca_class( 'card' ); ?> p-4">
 							<div class="flex items-start justify-between gap-3">
 								<div>
 									<div class="text-lg font-bold leading-tight" x-text="clock(b.time).t + ' ' + clock(b.time).p"></div>
 									<div class="text-sm text-slate-600" x-text="longDay(b.date)"></div>
 								</div>
-								<span class="<?php ngc( 'pill' ); ?>" :class="b.nine === 'back' ? 'bg-fairway-50 text-fairway-700' : 'bg-brand-50 text-brand-700'" x-text="b.nine === 'back' ? 'Back 9' : 'Front 9'"></span>
+								<span class="<?php nca_class( 'pill' ); ?>" :class="b.nine === 'back' ? 'bg-fairway-50 text-fairway-700' : 'bg-brand-50 text-brand-700'" x-text="b.nine === 'back' ? 'Back 9' : 'Front 9'"></span>
 							</div>
 							<p class="mt-1.5 text-sm text-slate-500" x-show="b.others > 0" x-text="'With ' + b.others + (b.others === 1 ? ' other player' : ' other players')"></p>
 							<div class="mt-3 flex gap-2" x-show="!b.linked">
-								<button type="button" class="<?php ngc( 'soft', 'sm' ); ?> flex-1" @click="startMove(b)" :disabled="!b.can_move" x-show="b.can_move">Move</button>
-								<button type="button" class="<?php ngc( 'danger', 'sm' ); ?> flex-1" @click="askCancel(b)" :disabled="!b.can_cancel">Cancel</button>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> flex-1" @click="startMove(b)" :disabled="!b.can_move" x-show="b.can_move">Move</button>
+								<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?> flex-1" @click="askCancel(b)" :disabled="!b.can_cancel">Cancel</button>
 							</div>
 							<p class="mt-2 text-xs text-slate-500" x-show="!b.can_cancel && !b.linked">Changes closed. Call the club to alter this booking.</p>
 							<p class="mt-2 text-xs text-slate-500" x-show="b.linked">Follows your front 9 booking.</p>
 						</div>
 					</template>
-					<div x-show="!mine.length" class="<?php ngc( 'card_pad' ); ?> text-center">
-						<span class="mx-auto grid size-12 place-items-center rounded-full bg-brand-50 text-brand-600"><?php ngi( 'flag', 'size-6' ); ?></span>
+					<div x-show="!mine.length" class="<?php nca_class( 'card_pad' ); ?> text-center">
+						<span class="mx-auto grid size-12 place-items-center rounded-full bg-brand-50 text-brand-600"><?php nca_icon( 'flag', 'size-6' ); ?></span>
 						<p class="mt-3 font-semibold">No upcoming bookings</p>
 						<p class="mt-1 text-sm text-slate-500">Pick a slot on the tee sheet.</p>
 					</div>
@@ -109,37 +109,37 @@
 </div>
 
 	<!-- Booking sheet -->
-	<div x-show="picked" x-cloak class="<?php ngc( 'backdrop', 'cloak' ); ?>" @click.self="closePick" @keydown.escape.window="closePick">
-		<div class="<?php ngc( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="picked" aria-modal="true" aria-label="Book a slot">
+	<div x-show="picked" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="closePick" @keydown.escape.window="closePick">
+		<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="picked" aria-modal="true" aria-label="Book a slot">
 			<div class="mb-4 flex items-start justify-between gap-3">
 				<div>
 					<p class="text-sm font-semibold text-slate-500" x-text="longDay(date)"></p>
 					<h2 class="text-3xl font-bold tracking-tight" x-text="pickedClock"></h2>
 				</div>
-				<button type="button" class="<?php ngc( 'icon_btn' ); ?>" @click="closePick" aria-label="Close"><?php ngi( 'x' ); ?></button>
+				<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="closePick" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
 			</div>
 
 			<div class="grid gap-4">
 				<div>
-					<div class="<?php ngc( 'label' ); ?>">Players <span class="font-normal text-slate-400" x-text="'(' + players.length + ' of ' + room + ')'"></span></div>
+					<div class="<?php nca_class( 'label' ); ?>">Players <span class="font-normal text-slate-400" x-text="'(' + players.length + ' of ' + room + ')'"></span></div>
 					<ul class="grid gap-2">
 						<template x-for="p in players" :key="p.id">
 							<li class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-3.5 py-2.5">
 								<span class="grid size-9 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700" x-text="p.name.charAt(0)"></span>
 								<span class="min-w-0 flex-1 truncate text-[15px] font-semibold" x-text="p.name + (p.self ? ' (you)' : '')"></span>
-								<button type="button" x-show="!p.self" class="grid size-9 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" @click="removePlayer(p.id)" aria-label="Remove player"><?php ngi( 'x', 'size-4' ); ?></button>
+								<button type="button" x-show="!p.self" class="grid size-9 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" @click="removePlayer(p.id)" aria-label="Remove player"><?php nca_icon( 'x', 'size-4' ); ?></button>
 							</li>
 						</template>
 					</ul>
 				</div>
 
 				<div x-show="players.length < room" class="relative">
-					<label class="<?php ngc( 'label' ); ?>" for="bk-partner">Add a playing partner</label>
+					<label class="<?php nca_class( 'label' ); ?>" for="bk-partner">Add a playing partner</label>
 					<div class="relative">
-						<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php ngi( 'search', 'size-4' ); ?></span>
-						<input id="bk-partner" type="search" autocomplete="off" class="<?php ngc( 'input' ); ?> pl-11" placeholder="Search by name or number" x-model="q" @input.debounce.250ms="searchPartners">
+						<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
+						<input id="bk-partner" type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Search by name or number" x-model="q" @input.debounce.250ms="searchPartners">
 					</div>
-					<ul x-show="results.length" x-cloak class="<?php ngc( 'cloak' ); ?> absolute inset-x-0 z-10 mt-1.5 max-h-56 overflow-y-auto rounded-2xl border border-slate-200 bg-surface p-1.5 shadow-xl">
+					<ul x-show="results.length" x-cloak class="<?php nca_class( 'cloak' ); ?> absolute inset-x-0 z-10 mt-1.5 max-h-56 overflow-y-auto rounded-2xl border border-slate-200 bg-surface p-1.5 shadow-xl">
 						<template x-for="r in results" :key="r.id">
 							<li><button type="button" class="flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left hover:bg-brand-50" @click="addPartner(r)"><span class="font-semibold" x-text="r.name"></span><span class="text-xs text-slate-500" x-text="r.member_no"></span></button></li>
 						</template>
@@ -156,31 +156,31 @@
 					</div>
 				</div>
 
-				<div x-show="conflict" x-cloak class="<?php ngc( 'cloak' ); ?> rounded-2xl border border-amber-200 bg-amber-50 p-3.5">
+				<div x-show="conflict" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl border border-amber-200 bg-amber-50 p-3.5">
 					<p class="text-sm font-semibold text-amber-800" x-text="conflict ? conflict.message : ''"></p>
 					<div class="mt-2.5 flex flex-wrap gap-2" x-show="conflict && conflict.suggestions.length">
 						<template x-for="t in (conflict ? conflict.suggestions : [])" :key="t">
-							<button type="button" class="<?php ngc( 'soft', 'sm' ); ?>" @click="useBackTime(t)" x-text="'Back 9 at ' + clock(t).t + ' ' + clock(t).p"></button>
+							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="useBackTime(t)" x-text="'Back 9 at ' + clock(t).t + ' ' + clock(t).p"></button>
 						</template>
-						<button type="button" class="<?php ngc( 'soft', 'sm' ); ?>" @click="skipBackAndSave">Book without back 9</button>
+						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="skipBackAndSave">Book without back 9</button>
 					</div>
 				</div>
 
 				<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="formError" x-text="formError" role="alert"></p>
 
-				<button type="button" class="<?php ngc( 'primary' ); ?> w-full" @click="save" :disabled="saving"><?php ngi( 'check' ); ?><span x-text="saving ? 'Booking' : (moving ? 'Move booking here' : 'Confirm booking')"></span></button>
+				<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="save" :disabled="saving"><?php nca_icon( 'check' ); ?><span x-text="saving ? 'Booking' : (moving ? 'Move booking here' : 'Confirm booking')"></span></button>
 			</div>
 		</div>
 	</div>
 
 	<!-- Cancel confirm -->
-	<div x-show="cancelling" x-cloak class="<?php ngc( 'backdrop', 'cloak' ); ?>" @click.self="cancelling = null" @keydown.escape.window="cancelling = null">
-		<div class="<?php ngc( 'sheet' ); ?>" role="alertdialog" x-trap.noscroll.inert="cancelling" aria-modal="true">
+	<div x-show="cancelling" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="cancelling = null" @keydown.escape.window="cancelling = null">
+		<div class="<?php nca_class( 'sheet' ); ?>" role="alertdialog" x-trap.noscroll.inert="cancelling" aria-modal="true">
 			<h2 class="text-xl font-bold">Cancel this booking?</h2>
 			<p class="mt-2 text-slate-600" x-text="cancelText"></p>
 			<div class="mt-5 grid grid-cols-2 gap-2.5">
-				<button type="button" class="<?php ngc( 'soft' ); ?>" @click="cancelling = null">Keep it</button>
-				<button type="button" class="<?php ngc( 'danger' ); ?>" @click="doCancel" :disabled="saving">Cancel booking</button>
+				<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="cancelling = null">Keep it</button>
+				<button type="button" class="<?php nca_class( 'danger' ); ?>" @click="doCancel" :disabled="saving">Cancel booking</button>
 			</div>
 		</div>
 	</div>

@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NGT_VERSION', '2.1.0' );
+define( 'NCA_THEME_VERSION', '2.2.0' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
@@ -22,7 +22,7 @@ add_action(
 add_action(
 	'template_redirect',
 	static function () {
-		if ( ! class_exists( 'NGB\\Plugin' ) && ! is_admin() ) {
+		if ( ! class_exists( 'NCA\\Plugin' ) && ! is_admin() ) {
 			wp_die( 'Activate the Nyeri Club App plugin to use this theme.', 'Plugin missing', array( 'response' => 503 ) );
 		}
 	},
@@ -34,9 +34,9 @@ add_action(
 	static function () {
 		$css = get_theme_file_path( 'assets/dist/app.css' );
 		$js  = get_theme_file_path( 'assets/dist/app.js' );
-		wp_enqueue_style( 'ngt-app', get_theme_file_uri( 'assets/dist/app.css' ), array(), file_exists( $css ) ? (string) filemtime( $css ) : NGT_VERSION );
-		wp_enqueue_script( 'ngt-theme', get_theme_file_uri( 'assets/dist/theme-init.js' ), array(), NGT_VERSION . ( file_exists( $js ) ? filemtime( $js ) : '' ), array( 'in_footer' => false ) );
-		wp_enqueue_script( 'ngt-app', get_theme_file_uri( 'assets/dist/app.js' ), array(), file_exists( $js ) ? (string) filemtime( $js ) : NGT_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
+		wp_enqueue_style( 'nca-app', get_theme_file_uri( 'assets/dist/app.css' ), array(), file_exists( $css ) ? (string) filemtime( $css ) : NCA_THEME_VERSION );
+		wp_enqueue_script( 'nca-theme', get_theme_file_uri( 'assets/dist/theme-init.js' ), array(), NCA_THEME_VERSION . ( file_exists( $js ) ? filemtime( $js ) : '' ), array( 'in_footer' => false ) );
+		wp_enqueue_script( 'nca-app', get_theme_file_uri( 'assets/dist/app.js' ), array(), file_exists( $js ) ? (string) filemtime( $js ) : NCA_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
 		// Nothing else loads on the front end.
 		wp_dequeue_style( 'wp-block-library' );
@@ -74,27 +74,27 @@ add_action(
 );
 
 /** Boot data as inert JSON so the strict content security policy stays intact. */
-function ngt_boot_json(): void {
-	if ( ! class_exists( 'NGB\\Frontend\\Router' ) ) {
+function nca_boot_json(): void {
+	if ( ! class_exists( 'NCA\\Frontend\\Router' ) ) {
 		return;
 	}
 	$flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES;
-	echo '<script type="application/json" id="ngb-boot">' . wp_json_encode( NGB\Frontend\Router::boot_data(), $flags ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
+	echo '<script type="application/json" id="nca-boot">' . wp_json_encode( NCA\Frontend\Router::boot_data(), $flags ) . '</script>' . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput
 }
 
 /** Logo image used in headers. */
-function ngt_logo( string $class = 'size-10' ): void {
+function nca_logo( string $class = 'size-10' ): void {
 	printf(
 		'<img src="%s" alt="%s" width="64" height="64" class="%s rounded-full object-contain" decoding="async">',
-		esc_url( NGB\Core\Branding::logo_url() ),
-		esc_attr( NGB\Core\Settings::get( 'display.club_name', 'Nyeri Club' ) ),
+		esc_url( NCA\Core\Branding::logo_url() ),
+		esc_attr( NCA\Core\Settings::get( 'display.club_name', 'Nyeri Club' ) ),
 		esc_attr( $class )
 	);
 }
 
 /** Round avatar: the person's picture, or their initial. */
-function ngt_avatar( WP_User $u, string $class = 'size-10' ): void {
-	$url = NGB\Core\Branding::avatar_url( $u->ID );
+function nca_avatar( WP_User $u, string $class = 'size-10' ): void {
+	$url = NCA\Core\Branding::avatar_url( $u->ID );
 	if ( $url ) {
 		printf( '<img src="%s" alt="" class="%s rounded-full object-cover" width="64" height="64" decoding="async">', esc_url( $url ), esc_attr( $class ) );
 		return;
@@ -103,24 +103,24 @@ function ngt_avatar( WP_User $u, string $class = 'size-10' ): void {
 }
 
 /** One skeleton block. Matches the content layout so nothing jumps when data arrives. */
-function ngt_skel( string $class ): void {
-	printf( '<div class="%s %s"></div>', esc_attr( ngt( 'skel' ) ), esc_attr( $class ) );
+function nca_skel( string $class ): void {
+	printf( '<div class="%s %s"></div>', esc_attr( nca_util( 'skel' ) ), esc_attr( $class ) );
 }
 
 /**
  * Opens a page in the right frame for whoever is looking: staff get the side menu and bottom bar,
- * members get a slim header, visitors get the logo. Close it with ngt_page_close().
+ * members get a slim header, visitors get the logo. Close it with nca_page_close().
  */
-function ngt_page_open( string $active, string $title, string $sub = '' ): void {
-	$GLOBALS['ngt_mode'] = 'guest';
+function nca_page_open( string $active, string $title, string $sub = '' ): void {
+	$GLOBALS['nca_mode'] = 'guest';
 	if ( is_user_logged_in() ) {
-		$GLOBALS['ngt_mode'] = NGB\Core\Roles::is_staff( wp_get_current_user() ) ? 'staff' : 'member';
+		$GLOBALS['nca_mode'] = NCA\Core\Roles::is_staff( wp_get_current_user() ) ? 'staff' : 'member';
 	}
-	get_template_part( 'template-parts/layout/' . $GLOBALS['ngt_mode'] . '-open', null, array( 'active' => $active, 'title' => $title, 'subtitle' => $sub ) );
+	get_template_part( 'template-parts/layout/' . $GLOBALS['nca_mode'] . '-open', null, array( 'active' => $active, 'title' => $title, 'subtitle' => $sub ) );
 }
 
-function ngt_page_close( string $active ): void {
-	get_template_part( 'template-parts/layout/' . ( $GLOBALS['ngt_mode'] ?? 'guest' ) . '-close', null, array( 'active' => $active ) );
+function nca_page_close( string $active ): void {
+	get_template_part( 'template-parts/layout/' . ( $GLOBALS['nca_mode'] ?? 'guest' ) . '-close', null, array( 'active' => $active ) );
 }
 
 // WordPress prints a few inline style tags of its own. The strict content security policy refuses them,

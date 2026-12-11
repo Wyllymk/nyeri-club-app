@@ -31,7 +31,7 @@ jobs:
         run: |
           set -e
           CSS=$(grep -m1 '^Version:' style.css | sed 's/Version: *//' | tr -d '[:space:]')
-          PHP=$(grep -m1 "define( 'NGT_VERSION'" functions.php | sed "s/.*'\([0-9][0-9.]*\)'.*/\1/")
+          PHP=$(grep -m1 "define( 'NCA_THEME_VERSION'" functions.php | sed "s/.*'\([0-9][0-9.]*\)'.*/\1/")
           echo "style=$CSS functions=$PHP"
           test "$CSS" = "$PHP" || { echo "Version mismatch"; exit 1; }
           grep -Eq "Version:\*\* *$CSS" README.md || { echo "README version is not $CSS"; exit 1; }

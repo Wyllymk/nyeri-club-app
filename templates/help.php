@@ -4,8 +4,8 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 $user  = wp_get_current_user();
 $admin = current_user_can( 'manage_options' );
-$staff = NGB\Core\Roles::is_staff( $user );
-$s     = NGB\Core\Settings::public_view();
+$staff = NCA\Core\Roles::is_staff( $user );
+$s     = NCA\Core\Settings::public_view();
 $club  = $s['club_name'];
 
 $i = static fn( string $id, string $q, array $a, array $steps = array(), string $tip = '' ) => array( 'id' => $id, 'q' => $q, 'a' => $a, 'steps' => $steps, 'tip' => $tip );
@@ -135,7 +135,7 @@ $adming = array(
 		) ),
 		array( 'id' => 'security', 'title' => 'Sign in and security', 'icon' => 'shield-check', 'items' => array(
 			$i( 'a12', 'Passwords, links and codes', array( 'Settings, Sign in and security. Allow passwords, links and codes, or only one. Accounts the club creates start with no known password, so people sign in with a link or code until they set one in their profile.' ) ),
-			$i( 'a13', 'Cloudflare Turnstile', array( 'Turnstile adds a quick check to sign in and code requests. It only runs when it is switched on and both keys are saved.' ), array( 'In the Cloudflare dashboard open Turnstile and add this site.', 'Copy the site key and the secret key.', 'Settings, Bot protection: paste both keys and switch it on. Save.', 'Open the sign in page in a private window and check the widget shows.' ), 'If you lock yourself out, add define( \'NGB_TURNSTILE_OFF\', true ); to wp-config.php, sign in, fix the keys, then remove the line.' ),
+			$i( 'a13', 'Cloudflare Turnstile', array( 'Turnstile adds a quick check to sign in and code requests. It only runs when it is switched on and both keys are saved.' ), array( 'In the Cloudflare dashboard open Turnstile and add this site.', 'Copy the site key and the secret key.', 'Settings, Bot protection: paste both keys and switch it on. Save.', 'Open the sign in page in a private window and check the widget shows.' ), 'If you lock yourself out, add define( \'NCA_TURNSTILE_OFF\', true ); to wp-config.php, sign in, fix the keys, then remove the line.' ),
 			$i( 'a14', 'Sessions and lockouts', array( 'Set how long members and staff stay signed in, how many wrong passwords lock an account and for how long. Sign in links last a short time and work once.' ) ),
 			$i( 'a15', 'Who sees what', array( 'Members see the booking page. Staff see everything except deleting. Only the administrator sees the WordPress top bar and admin, and only the administrator can delete members, visitors and logs.' ) ),
 		) ),
@@ -155,9 +155,9 @@ $adming = array(
 
 $guides = $admin ? array( $adming, $staffg, $member ) : ( $staff ? array( $staffg ) : array( $member ) );
 $flags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-ngt_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system' );
+nca_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system' );
 ?>
-<script type="application/json" id="ngb-help"><?php echo wp_json_encode( array( 'guides' => $guides ), $flags ); // phpcs:ignore WordPress.Security.EscapeOutput ?></script>
+<script type="application/json" id="nca-help"><?php echo wp_json_encode( array( 'guides' => $guides ), $flags ); // phpcs:ignore WordPress.Security.EscapeOutput ?></script>
 
 <div x-data="helpPage" class="grid gap-6">
 	<section class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-brand-500 to-[#115d9a] p-6 text-white shadow-[0_24px_60px_-24px_rgba(17,93,154,0.8)] sm:p-8 print:hidden">
@@ -169,7 +169,7 @@ ngt_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system
 			<p class="mt-2 max-w-xl text-white/85" x-text="guide.intro"></p>
 			<label class="relative mt-5 block max-w-xl">
 				<span class="sr-only">Search the help</span>
-				<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php ngi( 'search', 'size-5' ); ?></span>
+				<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-5' ); ?></span>
 				<input type="search" autocomplete="off" placeholder="Search, for example cancel or SMS" class="min-h-13 w-full rounded-2xl border-0 bg-surface/95 py-3.5 pl-12 pr-4 text-base text-ink placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-white/40" x-model="q">
 			</label>
 		</div>
@@ -183,7 +183,7 @@ ngt_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system
 
 	<div class="grid gap-3 sm:grid-cols-3" x-show="!searching">
 		<template x-for="(c, n) in guide.quick" :key="c.title">
-			<div class="<?php ngc( 'card' ); ?> flex items-start gap-3.5 p-4">
+			<div class="<?php nca_class( 'card' ); ?> flex items-start gap-3.5 p-4">
 				<span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600"><svg class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + c.icon"/></svg></span>
 				<div><div class="text-[15px] font-bold" x-text="(n + 1) + '. ' + c.title"></div><p class="mt-0.5 text-sm text-slate-600" x-text="c.text"></p></div>
 			</div>
@@ -201,7 +201,7 @@ ngt_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system
 	</nav>
 
 	<p class="text-sm font-medium text-slate-500" x-show="searching" x-text="found + (found === 1 ? ' answer' : ' answers') + ' for ' + q.trim()"></p>
-	<div class="<?php ngc( 'card_pad' ); ?> text-center" x-show="searching && !found"><p class="font-semibold">Nothing matches that.</p><p class="mt-1 text-sm text-slate-500">Try a shorter word, or clear the search.</p></div>
+	<div class="<?php nca_class( 'card_pad' ); ?> text-center" x-show="searching && !found"><p class="font-semibold">Nothing matches that.</p><p class="mt-1 text-sm text-slate-500">Try a shorter word, or clear the search.</p></div>
 
 	<div class="grid gap-8">
 		<template x-for="s in sections" :key="s.key">
@@ -209,15 +209,15 @@ ngt_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system
 				<div class="mb-3 flex items-center gap-3">
 					<span class="grid size-10 place-items-center rounded-2xl bg-brand-500 text-white"><svg class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + s.icon"/></svg></span>
 					<h2 class="text-xl font-bold tracking-tight" x-text="s.title"></h2>
-					<span x-show="s.who" class="<?php ngc( 'pill' ); ?> bg-brand-50 text-brand-700" x-text="s.who"></span>
+					<span x-show="s.who" class="<?php nca_class( 'pill' ); ?> bg-brand-50 text-brand-700" x-text="s.who"></span>
 				</div>
 				<div class="grid gap-2.5">
 					<template x-for="it in s.items" :key="it.id">
-						<article class="<?php ngc( 'glass' ); ?> rounded-3xl">
+						<article class="<?php nca_class( 'glass' ); ?> rounded-3xl">
 							<h3>
 								<button type="button" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left" @click="toggle(it.id)" :aria-expanded="isOpen(it.id)">
 									<span class="text-[16px] font-semibold" x-text="it.q"></span>
-									<span class="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 transition" :class="isOpen(it.id) ? 'rotate-90 bg-brand-50 text-brand-600' : ''"><?php ngi( 'chevron-right', 'size-4' ); ?></span>
+									<span class="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-500 transition" :class="isOpen(it.id) ? 'rotate-90 bg-brand-50 text-brand-600' : ''"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
 								</button>
 							</h3>
 							<div x-show="isOpen(it.id)" class="grid gap-3 px-5 pb-5 text-[15px] leading-relaxed text-slate-600">
@@ -227,7 +227,7 @@ ngt_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system
 										<li class="flex items-start gap-3"><span class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand-500 text-xs font-bold text-white" x-text="n + 1"></span><span x-text="st"></span></li>
 									</template>
 								</ol>
-								<p class="flex items-start gap-2.5 rounded-2xl bg-fairway-50 p-3.5 text-sm font-medium text-fairway-700" x-show="it.tip"><?php ngi( 'sparkles', 'size-4 mt-0.5' ); ?><span x-text="it.tip"></span></p>
+								<p class="flex items-start gap-2.5 rounded-2xl bg-fairway-50 p-3.5 text-sm font-medium text-fairway-700" x-show="it.tip"><?php nca_icon( 'sparkles', 'size-4 mt-0.5' ); ?><span x-text="it.tip"></span></p>
 							</div>
 						</article>
 					</template>
@@ -236,13 +236,13 @@ ngt_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system
 		</template>
 	</div>
 
-	<section class="<?php ngc( 'card_pad' ); ?> flex flex-wrap items-center justify-between gap-4 print:hidden">
+	<section class="<?php nca_class( 'card_pad' ); ?> flex flex-wrap items-center justify-between gap-4 print:hidden">
 		<div><h2 class="text-lg font-bold">Still stuck?</h2><p class="mt-0.5 text-sm text-slate-600">The club office can help with anything this page does not cover.</p></div>
 		<?php if ( $s['support_phone'] ) : ?>
-			<a class="<?php ngc( 'primary' ); ?>" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $s['support_phone'] ) ); ?>"><?php ngi( 'phone' ); ?>Call <?php echo esc_html( $s['support_phone'] ); ?></a>
+			<a class="<?php nca_class( 'primary' ); ?>" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $s['support_phone'] ) ); ?>"><?php nca_icon( 'phone' ); ?>Call <?php echo esc_html( $s['support_phone'] ); ?></a>
 		<?php endif; ?>
 	</section>
 </div>
 <?php
-ngt_page_close( 'help' );
+nca_page_close( 'help' );
 get_footer();

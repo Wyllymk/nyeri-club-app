@@ -103,8 +103,8 @@ export default function teeSheet() {
         this.slot = null; this.conflict = null; this.backTime = '';
         this.load(false);
       } catch (e) {
-        if (e.code === 'ngb_back9_conflict') this.conflict = { message: e.message, suggestions: (e.data && e.data.suggestions) || [] };
-        else if (e.code === 'ngb_daily_limit' && e.data && e.data.can_override) this.limit = e.message;
+        if (e.code === 'nca_back9_conflict') this.conflict = { message: e.message, suggestions: (e.data && e.data.suggestions) || [] };
+        else if (e.code === 'nca_daily_limit' && e.data && e.data.can_override) this.limit = e.message;
         else { this.formError = (e.fields && e.fields.note) || e.message; if (e.status === 409) this.load(false); }
       }
       this.saving = false;
@@ -148,7 +148,7 @@ export default function teeSheet() {
       try {
         await api('bookings/' + this.moveFlight.id, { method: 'PATCH', body: { date: this.moveDate, time: this.moveTime, override_limit: this.override } });
         toast('Flight moved'); this.slot = null; this.load(false);
-      } catch (e) { if (e.code === 'ngb_daily_limit' && e.data && e.data.can_override) this.limit = e.message; else this.formError = e.message; }
+      } catch (e) { if (e.code === 'nca_daily_limit' && e.data && e.data.can_override) this.limit = e.message; else this.formError = e.message; }
       this.saving = false;
     },
 

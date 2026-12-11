@@ -1,14 +1,14 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 get_header();
-ngt_page_open( 'terms', 'Terms of use' );
-$club = NGB\Core\Settings::get( 'display.club_name', 'Nyeri Club' );
+nca_page_open( 'terms', 'Terms of use' );
+$club = NCA\Core\Settings::get( 'display.club_name', 'Nyeri Club' );
 get_template_part(
 	'template-parts/doc-page',
 	null,
 	array(
 		'title'    => 'Terms of use',
-		'intro'    => 'Rules for using the ' . $club . ' golf booking system.',
+		'intro'    => 'Rules for using the ' . $club . ' club app.',
 		'sections' => array(
 			array(
 				'title' => 'Using the system',
@@ -40,5 +40,5 @@ get_template_part(
 		),
 	)
 );
-ngt_page_close( 'terms' );
+nca_page_close( 'terms' );
 get_footer();

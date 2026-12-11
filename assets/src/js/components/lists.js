@@ -18,7 +18,7 @@ const CFG = {
   },
   staff: {
     label: 'staff', one: 'staff member', off: 'suspended', invite: true,
-    fields: [...NAME, F('title', 'Title', 'text', { wide: true, list: 'ngb-titles', ph: 'Club admin, General manager, Chairman' }), F('phone', 'Phone', 'tel', { mode: 'tel' }), F('email', 'Email', 'email', { mode: 'email' })],
+    fields: [...NAME, F('title', 'Title', 'text', { wide: true, list: 'nca-titles', ph: 'Club admin, General manager, Chairman' }), F('phone', 'Phone', 'tel', { mode: 'tel' }), F('email', 'Email', 'email', { mode: 'email' })],
     sub: (m) => `${m.title} · ${m.email}`,
     rows: (m) => [['Title', m.title], ['Email', m.email], ['Phone', m.phone || 'None'], ['SMS reminders', m.optout_sms ? 'Opted out' : 'On'], ['Email reminders', m.optout_email ? 'Opted out' : 'On']],
   },
@@ -38,7 +38,7 @@ export function dataList(type) {
     ...shared, type, q: '', status: 'all', page: 1, pages: 1, total: 0, items: [], loading: true, stale: false, error: '',
     init() {
       this.load();
-      window.addEventListener('ngb-person-saved', () => this.load());
+      window.addEventListener('nca-person-saved', () => this.load());
       // The dialog component starts after this one, so open it on the next tick.
       if (new URLSearchParams(location.search).get('new')) setTimeout(() => this.create(), 0);
     },
@@ -54,9 +54,9 @@ export function dataList(type) {
     go(p) { this.page = p; this.load(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     get countText() { return this.total === 1 ? `1 ${c.one}` : `${this.total} ${c.label}`; },
     sub: (m) => c.sub(m),
-    view(m) { window.dispatchEvent(new CustomEvent('ngb-person', { detail: { type, mode: 'view', id: m.id } })); },
-    create() { window.dispatchEvent(new CustomEvent('ngb-person', { detail: { type, mode: 'create' } })); },
-    openImport() { window.dispatchEvent(new CustomEvent('ngb-import')); },
+    view(m) { window.dispatchEvent(new CustomEvent('nca-person', { detail: { type, mode: 'view', id: m.id } })); },
+    create() { window.dispatchEvent(new CustomEvent('nca-person', { detail: { type, mode: 'create' } })); },
+    openImport() { window.dispatchEvent(new CustomEvent('nca-import')); },
   };
 }
 
@@ -81,11 +81,11 @@ export function personModal(type) {
     async pickAvatar(e) {
       const f = e.target.files[0]; if (!f) return;
       const fd = new FormData(); fd.append('file', f);
-      try { const r = await api(`people/${this.record.id}/avatar`, { method: 'POST', body: fd }); this.record = { ...this.record, avatar: r.avatar }; toast('Picture updated'); window.dispatchEvent(new CustomEvent('ngb-person-saved')); } catch (er) { toast(er.message, 'error'); }
+      try { const r = await api(`people/${this.record.id}/avatar`, { method: 'POST', body: fd }); this.record = { ...this.record, avatar: r.avatar }; toast('Picture updated'); window.dispatchEvent(new CustomEvent('nca-person-saved')); } catch (er) { toast(er.message, 'error'); }
       e.target.value = '';
     },
     async dropAvatar() {
-      try { await api(`people/${this.record.id}/avatar`, { method: 'DELETE' }); this.record = { ...this.record, avatar: '' }; toast('Picture removed'); window.dispatchEvent(new CustomEvent('ngb-person-saved')); } catch (er) { toast(er.message, 'error'); }
+      try { await api(`people/${this.record.id}/avatar`, { method: 'DELETE' }); this.record = { ...this.record, avatar: '' }; toast('Picture removed'); window.dispatchEvent(new CustomEvent('nca-person-saved')); } catch (er) { toast(er.message, 'error'); }
     },
     async save() {
       this.saving = true; this.errors = {}; this.formError = '';
@@ -94,20 +94,20 @@ export function personModal(type) {
       if (bad.length) { bad.forEach((f) => { this.errors[f.key] = 'Enter the date as day/month/year, for example 12/06/2026.'; }); this.saving = false; return; }
       try {
         const r = this.mode === 'create' ? await api(type, { method: 'POST', body: this.form }) : await api(`${type}/${this.record.id}`, { method: 'PATCH', body: this.form });
-        toast(this.mode === 'create' ? 'Added' : 'Saved'); window.dispatchEvent(new CustomEvent('ngb-person-saved'));
+        toast(this.mode === 'create' ? 'Added' : 'Saved'); window.dispatchEvent(new CustomEvent('nca-person-saved'));
         if (this.mode === 'create') this.close(); else { this.record = { ...this.record, ...r }; this.mode = 'view'; }
       } catch (e) { this.errors = e.fields || {}; if (!Object.keys(this.errors).length) this.formError = e.message; }
       this.saving = false;
     },
     async toggleStatus() {
       this.saving = true;
-      try { const r = await api(`${type}/${this.record.id}`, { method: 'PATCH', body: { status: this.record.status === 'active' ? c.off : 'active' } }); this.record = { ...this.record, ...r }; toast('Updated'); window.dispatchEvent(new CustomEvent('ngb-person-saved')); }
+      try { const r = await api(`${type}/${this.record.id}`, { method: 'PATCH', body: { status: this.record.status === 'active' ? c.off : 'active' } }); this.record = { ...this.record, ...r }; toast('Updated'); window.dispatchEvent(new CustomEvent('nca-person-saved')); }
       catch (e) { toast(e.message, 'error'); }
       this.saving = false;
     },
     async remove() {
       this.saving = true;
-      try { await api(`${type}/${this.record.id}`, { method: 'DELETE' }); toast('Deleted'); window.dispatchEvent(new CustomEvent('ngb-person-saved')); this.close(); }
+      try { await api(`${type}/${this.record.id}`, { method: 'DELETE' }); toast('Deleted'); window.dispatchEvent(new CustomEvent('nca-person-saved')); this.close(); }
       catch (e) { toast(e.message, 'error'); }
       this.saving = false;
     },
@@ -160,7 +160,7 @@ export function importModal() {
           r.results.forEach((x) => { if (x.ok) added++; else this.skipped.push(`Row ${i + x.row + 2}: ${x.error}`); });
         }
         this.done = { added, skipped: this.skipped.length };
-        window.dispatchEvent(new CustomEvent('ngb-person-saved'));
+        window.dispatchEvent(new CustomEvent('nca-person-saved'));
       } catch (e) { this.error = e.message; }
       this.busy = false;
     },
