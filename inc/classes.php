@@ -55,6 +55,7 @@ function nca_icon( string $name, string $size = 'size-5' ): void {
 function nca_nav(): array {
 	$items = array(
 		array( 'slug' => 'staff', 'label' => 'Dashboard', 'url' => '/dashboard', 'icon' => 'layout-dashboard', 'caps' => array( 'nca_book_for_others' ) ),
+		array( 'slug' => 'desk', 'label' => 'Today', 'url' => '/desk', 'icon' => 'sun', 'caps' => array( 'nca_desk_signin' ) ),
 		array( 'slug' => 'staff-visitors', 'label' => 'Front desk', 'url' => '/visitors', 'icon' => 'door-open', 'caps' => array( 'nca_desk_signin', 'nca_view_visitors', 'nca_view_sheet' ) ),
 		array( 'slug' => 'staff-tee-sheet', 'label' => 'Tee sheet', 'url' => '/tee-sheet', 'icon' => 'calendar-days', 'caps' => array( 'nca_view_sheet', 'nca_book' ) ),
 		array( 'slug' => 'staff-guests', 'label' => 'Guests', 'url' => '/guests', 'icon' => 'users', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),

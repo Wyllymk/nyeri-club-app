@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.3.0
+- **Version:** 2.5.0
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,21 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.5.0 — 11 December 2026
+
+- Desk home (`/desk`): reception and gate land here. Today's visitors and today's flights sit
+  side by side, with approve, sign in and sign out on the row.
+- A Visitors tab in settings for the limits, identity checks and auto sign out.
+
+### 2.4.0 — 11 December 2026
+
+- Member home (`/home`): the next tee time, the rounds after it and your guests.
+- My guests (`/my-guests`): book a visit for an existing guest or a new one, and cancel an
+  upcoming visit.
+- Profile page (`/profile`) with the same form as the profile sheet: name, email, phone,
+  message choices, picture and password.
+- The member header links to home, the tee sheet, my guests and the profile.
 
 ### 2.3.0 — 11 December 2026
 
