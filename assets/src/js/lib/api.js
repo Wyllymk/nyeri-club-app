@@ -38,6 +38,25 @@ export async function api(path, { method = 'GET', body, query } = {}) {
   return data;
 }
 
+/** Make a branded PDF of a list and hand it to the browser. */
+export async function pdf(type, { from = '', to = '', q = '' } = {}) {
+  const p = new URLSearchParams({ type });
+  if (from) p.set('from', from);
+  if (to) p.set('to', to);
+  if (q) p.set('q', q);
+  const res = await fetch(`${BOOT.rest}export/pdf?${p}`, { credentials: 'same-origin', headers: { 'X-WP-Nonce': BOOT.nonce } });
+  if (!res.ok) throw new Error('The PDF could not be made. Try again.');
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `nyeri-club-${type}.pdf`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
 export function toast(text, kind = 'ok') {
   window.Alpine.store('toast').push(text, kind);
 }

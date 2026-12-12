@@ -1,4 +1,4 @@
-import { api, toast, BOOT } from '../lib/api.js';
+import { api, toast, BOOT, pdf } from '../lib/api.js';
 import { stampText, shortDay, initials } from '../lib/format.js';
 
 /* ------------------------------------------------------------------ *
@@ -8,7 +8,9 @@ export function visitorDesk() {
   return {
     date: BOOT.today,
     items: [], loading: true, error: '', tab: 'all', q: '', busy: 0,
-    reg: { open: false, step: 'search', q: '', results: [], searching: false, guest: null, date: BOOT.today, host: '', hosts: [], notes: '', form: {}, errors: {}, saving: false },
+    reg: { open: false, step: 'search', q: '', results: [], searching: false, guest: null, date: BOOT.today, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false },
+    get canCourtesy() { return !!(BOOT.user && BOOT.user.courtesy); },
+    get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
     punch: { open: false, row: null, id_number: '', error: '', saving: false },
     init() { this.load(); },
     get today() { return this.date === BOOT.today; },
@@ -84,7 +86,7 @@ export function visitorDesk() {
 
     // Register a visit
     openRegister() {
-      this.reg = { open: true, step: 'search', q: '', results: [], searching: false, guest: null, date: this.date, host: '', hosts: [], notes: '', form: {}, errors: {}, saving: false };
+      this.reg = { open: true, step: 'search', q: '', results: [], searching: false, guest: null, date: this.date, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false };
     },
     closeRegister() { this.reg.open = false; },
     async searchGuests() {
@@ -104,14 +106,40 @@ export function visitorDesk() {
       try { this.reg.hosts = (await api('hosts', { query: { q } })).items; } catch { this.reg.hosts = []; }
     },
     pickHost(h) { this.reg.host = h.name; this.reg.host_id = h.id; this.reg.hosts = []; },
+    clearHost() { this.reg.host = ''; this.reg.host_id = null; },
+    setHostMode(m) { this.reg.hostMode = m; this.reg.errors = {}; },
+    /** The phone book on a phone gives a name and a number in one tap. */
+    async fromContacts() {
+      try {
+        const [c] = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (!c) return;
+        const full = (c.name || [''])[0] || '';
+        const parts = full.trim().split(/\s+/);
+        if (parts[0]) this.reg.form.first_name = parts.shift();
+        if (parts.length) this.reg.form.last_name = parts.join(' ');
+        const tel = (c.tel || [])[0] || '';
+        if (tel) this.reg.form.phone = tel.replace(/\s+/g, ' ').trim();
+      } catch (e) { toast(e.message === 'The user cancelled.' ? 'No contact picked' : 'The phone did not share a contact.', 'error'); }
+    },
     async register() {
       const r = this.reg;
-      r.saving = true; r.errors = {};
+      r.errors = {};
+      if (r.hostMode === 'member' && !r.host_id) {
+        r.errors = { host_id: 'Pick the member who hosts this guest.' };
+        toast('Pick the member who hosts this guest.', 'error');
+        return;
+      }
+      if (r.hostMode === 'courtesy' && !r.courtesy.trim()) {
+        r.errors = { courtesy: 'Type who brings this guest.' };
+        toast('Type who brings this guest.', 'error');
+        return;
+      }
+      r.saving = true;
       try {
         if (r.step === 'new') {
           r.guest = await api('guests', { method: 'POST', body: r.form });
         }
-        const res = await api('visits', { method: 'POST', body: { guest_id: r.guest.id, visit_date: r.date, host_id: r.host_id || null, courtesy: r.host_id ? '' : r.host, notes: r.notes } });
+        const res = await api('visits', { method: 'POST', body: { guest_id: r.guest.id, visit_date: r.date, host_id: r.hostMode === 'member' ? r.host_id : null, courtesy: r.hostMode === 'courtesy' ? r.courtesy.trim() : '', notes: r.notes } });
         toast(res.warning ? 'Visit saved, but: ' + res.warning : 'Visit saved', res.warning ? 'error' : 'ok');
         r.open = false;
         this.date = r.date;
@@ -204,6 +232,7 @@ export function directory(type) {
     type, items: [], loading: true, error: '', q: '', page: 1, pages: 1, total: 0,
     drawer: { open: false, mode: 'view', record: {}, history: [], loading: false, form: {}, errors: {}, saving: false, confirming: false },
     fields: c.fields,
+    get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
     init() { this.load(); },
     get countText() { return this.total === 1 ? `1 ${c.one}` : `${this.total} ${c.label}`; },
     sub: c.sub, pill: c.pill, tone: c.tone, initials: (r) => initials(r.name),
@@ -216,6 +245,10 @@ export function directory(type) {
     },
     reload() { this.page = 1; this.load(); },
     go(p) { this.page = p; this.load(); },
+    async makePdf() {
+      const map = { guests: 'guests', suppliers: 'suppliers', 'accom-guests': 'accommodation', 'club-members': 'reciprocal' };
+      try { await pdf(map[this.type] || 'guests', { q: this.q.trim() }); } catch (e) { toast(e.message, 'error'); }
+    },
     view(r) { this.openDrawer('view', r); },
     create() { this.openDrawer('create', {}); },
     openDrawer(mode, record) {
@@ -230,6 +263,18 @@ export function directory(type) {
       this.drawer.loading = false;
     },
     close() { this.drawer.open = false; },
+    /** Phone book picker for the phone field. */
+    async fromContacts() {
+      try {
+        const [c] = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (!c) return;
+        const parts = (((c.name || [''])[0]) || '').trim().split(/\s+/);
+        if (parts[0] && !this.drawer.form.first_name) this.drawer.form.first_name = parts.shift();
+        if (parts.length && !this.drawer.form.last_name) this.drawer.form.last_name = parts.join(' ');
+        const tel = (c.tel || [])[0] || '';
+        if (tel) this.drawer.form.phone = tel.replace(/\s+/g, ' ').trim();
+      } catch { toast('The phone did not share a contact.', 'error'); }
+    },
     edit() { this.drawer.form = { ...this.drawer.record }; this.drawer.mode = 'edit'; },
     back() { this.drawer.mode = 'view'; },
     async save() {
@@ -245,6 +290,17 @@ export function directory(type) {
           this.drawer.record = { ...d.record, ...r }; this.drawer.mode = 'view'; toast('Saved'); this.load();
         }
       } catch (e) { d.errors = e.fields || {}; if (!Object.keys(d.errors).length) toast(e.message, 'error'); }
+      d.saving = false;
+    },
+    /** Book a supplier visit for today, the way the desk does it. */
+    async visitToday() {
+      const d = this.drawer;
+      d.saving = true;
+      try {
+        await api(`suppliers/${d.record.id}/visits`, { method: 'POST', body: { visit_date: BOOT.today, purpose: '' } });
+        toast('Visit booked for today');
+        this.load();
+      } catch (e) { toast(e.message, 'error'); }
       d.saving = false;
     },
     async toggle() {
@@ -421,6 +477,18 @@ export function reportsPage() {
         { label: 'Reciprocal visits', value: d.reciprocal, tone: 'bg-violet-50 text-violet-700', icon: 'handshake' },
         { label: 'Accommodation stays', value: d.stays, tone: 'bg-fairway-50 text-fairway-700', icon: 'bed' },
       ];
+    },
+    get golfCards() {
+      const g = this.data.golf || { flights: 0, players: 0, reciprocal: 0 };
+      return [
+        { label: 'Flights booked', value: g.flights, tone: 'bg-brand-50 text-brand-700', icon: 'flag' },
+        { label: 'Players on the sheet', value: g.players, tone: 'bg-fairway-50 text-fairway-700', icon: 'users' },
+        { label: 'Reciprocal players', value: g.reciprocal, tone: 'bg-violet-50 text-violet-700', icon: 'ticket' },
+        { label: 'Unique guests', value: this.data.unique, tone: 'bg-amber-50 text-amber-700', icon: 'user-round' },
+      ];
+    },
+    async downloadPdf(type) {
+      try { await pdf(type || 'visitors', { from: this.from, to: this.to }); } catch (e) { toast(e.message, 'error'); }
     },
     get peak() {
       let max = 1;

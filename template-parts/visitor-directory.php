@@ -13,6 +13,9 @@ $can_del  = $args['can_delete'] ?? true;
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
 			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Search" x-model="q" @input.debounce.300ms="reload">
 		</label>
+		<?php if ( current_user_can( 'nca_export' ) || current_user_can( 'nca_view_sheet' ) ) : ?>
+			<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="makePdf"><?php nca_icon( 'download' ); ?>PDF</button>
+		<?php endif; ?>
 		<?php if ( $can_add ) : ?>
 			<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="create"><?php nca_icon( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
 		<?php endif; ?>
@@ -80,6 +83,9 @@ $can_del  = $args['can_delete'] ?? true;
 						</template>
 					</ul>
 				</div>
+				<?php if ( 'suppliers' === $type && $can_add ) : ?>
+					<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="visitToday" :disabled="drawer.saving"><?php nca_icon( 'truck' ); ?>Book a visit today</button>
+				<?php endif; ?>
 				<div class="grid grid-cols-2 gap-2.5">
 					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="edit"><?php nca_icon( 'pencil' ); ?>Edit</button>
 					<?php if ( $can_add ) : ?>
@@ -114,8 +120,14 @@ $can_del  = $args['can_delete'] ?? true;
 									<input type="checkbox" class="size-5 accent-brand-500" x-model="drawer.form[f.key]">
 								</label>
 							</template>
-							<template x-if="!f.area && !f.check">
+							<template x-if="!f.area && !f.check && f.type !== 'tel'">
 								<input :id="'vf-' + f.key" :type="f.type || 'text'" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" :placeholder="f.ph" autocomplete="off">
+							</template>
+							<template x-if="!f.area && f.type === 'tel'">
+								<div class="flex gap-2">
+									<input :id="'vf-' + f.key" type="tel" inputmode="tel" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" :placeholder="f.ph" autocomplete="off">
+									<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" x-show="hasContacts" @click="fromContacts" aria-label="Pick from contacts"><?php nca_icon( 'phone', 'size-4' ); ?></button>
+								</div>
 							</template>
 							<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors[f.key]" x-text="drawer.errors[f.key]"></p>
 						</div>

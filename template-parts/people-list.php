@@ -5,8 +5,8 @@ $type   = $args['type'] ?? 'members';
 $add    = $args['add'] ?? 'Add';
 $filter = ! empty( $args['filter'] );
 ?>
-<div x-data="dataList('<?php echo esc_attr( $type ); ?>')" class="grid gap-4">
-	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-2 p-2.5">
+<div x-data="dataList('<?php echo esc_attr( $type ); ?>')" class="grid min-w-0 gap-4">
+	<div class="<?php nca_class( 'card' ); ?> flex min-w-0 flex-wrap items-center gap-2 p-2.5">
 		<label class="relative min-w-[12rem] flex-1">
 			<span class="sr-only">Search</span>
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
@@ -18,6 +18,9 @@ $filter = ! empty( $args['filter'] );
 			</select>
 		<?php endif; ?>
 		<?php if ( 'members' === $type ) : ?><button type="button" class="<?php nca_class( 'soft' ); ?>" @click="openImport"><?php nca_icon( 'upload' ); ?>Import CSV</button><?php endif; ?>
+		<?php if ( current_user_can( 'nca_export' ) || current_user_can( 'nca_manage_members' ) ) : ?>
+			<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="makePdf"><?php nca_icon( 'download' ); ?>PDF</button>
+		<?php endif; ?>
 		<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="create"><?php nca_icon( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
 	</div>
 
@@ -25,9 +28,9 @@ $filter = ! empty( $args['filter'] );
 	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 7 ) ); ?></div>
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 
-	<ul x-show="!loading" x-cloak :class="stale ? 'opacity-60' : ''" class="<?php nca_class( 'cloak' ); ?> grid gap-2.5 transition-opacity lg:grid-cols-2">
+	<ul x-show="!loading" x-cloak :class="stale ? 'opacity-60' : ''" class="<?php nca_class( 'cloak' ); ?> grid min-w-0 grid-cols-1 gap-2.5 transition-opacity lg:grid-cols-2">
 		<template x-for="m in items" :key="m.id">
-			<li>
+			<li class="min-w-0">
 				<button type="button" @click="view(m)" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left transition active:scale-[0.995]">
 					<img x-show="m.avatar" :src="m.avatar" alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover"><span x-show="!m.avatar" class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700" x-text="initials(m)"></span>
 					<span class="min-w-0 flex-1">
@@ -96,6 +99,24 @@ $filter = ! empty( $args['filter'] );
 		<!-- Form -->
 		<div x-show="!loading && (mode === 'edit' || mode === 'create')" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
 			<div class="flex items-center gap-3" x-show="mode === 'edit' && hasAvatar"><img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span><div class="flex flex-wrap items-center gap-3"><label class="<?php nca_class( 'soft', 'sm' ); ?> cursor-pointer"><?php nca_icon( 'camera', 'size-4' ); ?>Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="text-[13px] font-semibold text-rose-600" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
+			<?php if ( 'staff' === $type ) : ?>
+				<div>
+					<label class="<?php nca_class( 'label' ); ?>" for="pf-staff_role">Staff role</label>
+					<select id="pf-staff_role" class="<?php nca_class( 'input' ); ?>" x-model="form.staff_role" x-show="mode === 'create' || canSwitchRole">
+						<option value="reception">Reception</option>
+						<option value="gate">Gate</option>
+						<option value="club_admin">Club admin</option>
+						<option value="general_manager">General manager</option>
+					</select>
+					<p class="<?php nca_class( 'hint' ); ?>">Reception and gate work at the front desk. Club admin and the general manager see the office pages.</p>
+				</div>
+			<?php endif; ?>
+			<?php if ( 'members' === $type && current_user_can( 'manage_options' ) ) : ?>
+				<label class="flex items-center justify-between gap-3 rounded-2xl border border-edge bg-surface/80 px-4 py-3">
+					<span><span class="block text-sm font-semibold">Chairman of the club</span><span class="block text-xs text-slate-500">The member keeps this account and gains the chairman rights.</span></span>
+					<input type="checkbox" class="size-5 accent-brand-500" x-model="form.chairman">
+				</label>
+			<?php endif; ?>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<template x-for="f in fields" :key="f.key">
 					<div :class="f.wide ? 'sm:col-span-2' : ''">

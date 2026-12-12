@@ -21,7 +21,7 @@ $link   = static function ( array $n, bool $on ): string {
 				<?php nca_logo( 'size-11' ); ?>
 				<span><span class="block text-[15px] font-bold leading-tight">Nyeri Club</span><span class="block text-xs text-white/55">Club app</span></span>
 			</a>
-			<nav class="relative mt-5 flex flex-1 flex-col gap-1" aria-label="Main">
+			<nav class="nca-scroll relative -mr-1 mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain pr-1" aria-label="Main">
 				<?php foreach ( $nav as $n ) : ?>
 					<a href="<?php echo esc_url( home_url( $n['url'] ) ); ?>" class="<?php echo esc_attr( $link( $n, $n['slug'] === $active ) ); ?>" <?php echo $n['slug'] === $active ? 'aria-current="page"' : ''; ?>>
 						<?php nca_icon( $n['icon'] ); ?><?php echo esc_html( $n['label'] ); ?>

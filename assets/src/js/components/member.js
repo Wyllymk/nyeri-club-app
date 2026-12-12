@@ -40,7 +40,11 @@ export function myGuests() {
   return {
     loading: true, error: '', guests: [], visits: [], tab: 'upcoming',
     sheet: { open: false, mode: 'existing', saving: false, errors: {}, error: '', form: {} },
-    init() { this.load(); },
+    get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
+    init() {
+      this.load();
+      if (new URLSearchParams(location.search).get('add')) setTimeout(() => this.open(), 300);
+    },
     async load() {
       this.error = '';
       try {
@@ -74,6 +78,18 @@ export function myGuests() {
       this.sheet = { open: true, mode: this.guests.length ? 'existing' : 'new', saving: false, errors: {}, error: '', form: { guest_id: '', visit_date: BOOT.today, first_name: '', last_name: '', phone: '', email: '', id_number: '' } };
     },
     close() { this.sheet.open = false; },
+    /** Pick a guest from the phone book: name and number in one tap. */
+    async fromContacts() {
+      try {
+        const [c] = await navigator.contacts.select(['name', 'tel'], { multiple: false });
+        if (!c) return;
+        const parts = (((c.name || [''])[0]) || '').trim().split(/\s+/);
+        if (parts[0]) this.sheet.form.first_name = parts.shift();
+        if (parts.length) this.sheet.form.last_name = parts.join(' ');
+        const tel = (c.tel || [])[0] || '';
+        if (tel) this.sheet.form.phone = tel.replace(/\s+/g, ' ').trim();
+      } catch { toast('The phone did not share a contact.', 'error'); }
+    },
     async save() {
       const s = this.sheet;
       s.saving = true; s.errors = {}; s.error = '';

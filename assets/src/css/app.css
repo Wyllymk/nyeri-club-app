@@ -268,6 +268,47 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
 
+  /* A date stepper: back, day, next in one calm pill. */
+  .nca-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 26px -24px rgba(8, 58, 42, 0.7);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+  }
+  .nca-stepper > button {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: var(--color-brand-700);
+    transition: background 0.18s ease, transform 0.18s ease, color 0.18s ease;
+  }
+  .nca-stepper > button:hover { background: rgba(28, 155, 107, 0.14); }
+  .nca-stepper > button:active { transform: scale(0.94); }
+  .nca-stepper > button:disabled { opacity: 0.35; pointer-events: none; }
+  .dark .nca-stepper {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+  .dark .nca-stepper > button { color: #a3ecc7; }
+  .dark .nca-stepper > button:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
+
+  /* A thin, quiet scrollbar for the side menu and long lists. */
+  .nca-scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; }
+  .nca-scroll::-webkit-scrollbar { width: 6px; }
+  .nca-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.28); border-radius: 9999px; }
+  .nca-scroll::-webkit-scrollbar-track { background: transparent; }
+
   /* Fine paper grain over the light, so the glass has something to sit on. */
   .nca-grain {
     position: fixed;

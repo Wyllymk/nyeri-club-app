@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.6.0
+- **Version:** 2.7.0
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,25 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.7.0 — 12 December 2026
+
+- Dashboard shows the course and the gate in one view, with golf numbers, visitor numbers,
+  who is coming today, the next tee times and quick actions for both.
+- Side menu scrolls, and the order is: Dashboard, Today, Front desk, Tee sheet, Guests, Suppliers,
+  Accommodation, Reciprocal golf, Clubs, Members, Staff, Reports, Settings, logs, Book for myself.
+  "Book for myself" shows only to staff.
+- New date stepper and icon buttons for back, next, refresh and profile, with dark mode styles.
+  The refresh icon turns while the page loads.
+- PDF buttons on members, staff, guests, suppliers, accommodation, reciprocal visitors, tee times,
+  the audit log and reports. The download keeps the club logo and the chosen period.
+- Register a visit asks for the host. The desk picks a member, or the chairman and general manager
+  pick a courtesy host. The save button checks the choice before it sends.
+- Phone fields get a Contacts button on phones that allow it, so the name and number are filled in
+  one tap.
+- Member home has two large buttons: book a tee time and register a guest. The guest sheet opens
+  straight from the link.
+- Reports show golf and visitor numbers together, with PDF and CSV downloads.
 
 ### 2.6.0 — 11 December 2026
 

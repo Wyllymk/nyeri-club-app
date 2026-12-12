@@ -1,4 +1,4 @@
-import { api, toast, BOOT } from '../lib/api.js';
+import { api, toast, BOOT, pdf } from '../lib/api.js';
 import { stampText } from '../lib/format.js';
 
 const TONE = { auth: ['key-round', 'bg-brand-50 text-brand-600'], booking: ['calendar-days', 'bg-fairway-50 text-fairway-600'], member: ['users', 'bg-violet-50 text-violet-700'], staff: ['shield-check', 'bg-violet-50 text-violet-700'], reciprocal: ['handshake', 'bg-brand-50 text-brand-600'], settings: ['settings', 'bg-amber-50 text-amber-600'], schedule: ['settings', 'bg-amber-50 text-amber-600'], reserved: ['ticket', 'bg-amber-50 text-amber-600'], block: ['ticket', 'bg-amber-50 text-amber-600'], sms: ['message-square-text', 'bg-brand-50 text-brand-600'], logs: ['eye', 'bg-slate-100 text-slate-500'], profile: ['circle-user', 'bg-brand-50 text-brand-600'] };
@@ -19,10 +19,15 @@ export default function logsPage(kind) {
   const sms = kind === 'sms';
   const url = new URLSearchParams(location.search);
   return {
+    sms,
     f: { q: '', from: '', to: '', action: 'all', status: url.get('status') || 'all', channel: 'sms' },
     get params() { return { ...this.f, action: this.f.action === 'all' ? '' : this.f.action, status: this.f.status === 'all' ? '' : this.f.status }; },
     isAdmin: !!(BOOT.user && BOOT.user.admin), items: [], page: 1, pages: 1, total: 0, loading: true, stale: false, error: '', openId: 0,
     init() { this.load(); },
+    async makePdf() {
+      try { await pdf(sms ? 'visitors' : 'audit', { from: this.f.from, to: this.f.to, q: this.f.q.trim() }); }
+      catch (e) { toast(e.message, 'error'); }
+    },
     async load() {
       this.stale = true; this.error = '';
       try {

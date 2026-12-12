@@ -2,16 +2,21 @@
 <div x-data="teeSheet" class="grid gap-4">
 	<div class="hidden print:block"><h1 class="text-2xl font-bold" x-text="'Tee sheet: ' + dateTitle"></h1><p class="text-sm text-slate-600"><?php echo esc_html( NCA\Core\Settings::get( 'display.club_name', 'Nyeri Club' ) ); ?></p></div>
 	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-2 p-2.5 print:hidden">
-		<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="shift(-1)" aria-label="Previous day"><?php nca_icon( 'chevron-left' ); ?></button>
-		<label class="relative min-w-0 flex-1">
-			<span class="sr-only">Pick a date</span>
-			<input type="date" class="<?php nca_class( 'input' ); ?> text-center font-bold" :value="date" @change="setDate($event.target.value)">
-		</label>
-		<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="shift(1)" aria-label="Next day"><?php nca_icon( 'chevron-right' ); ?></button>
-		<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="setDate(today)" x-show="date !== today">Today</button>
-		<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="refresh" aria-label="Refresh"><?php nca_icon( 'refresh-cw' ); ?></button>
+		<div class="nca-stepper">
+			<button type="button" @click="shift(-1)" aria-label="Previous day"><?php nca_icon( 'chevron-left' ); ?></button>
+			<label class="relative">
+				<span class="sr-only">Pick a date</span>
+				<input type="date" class="w-[8.5rem] cursor-pointer rounded-full bg-transparent px-1 py-1 text-center text-sm font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand-400 sm:w-[9.5rem]" :value="date" @change="setDate($event.target.value)">
+			</label>
+			<button type="button" @click="shift(1)" aria-label="Next day"><?php nca_icon( 'chevron-right' ); ?></button>
+		</div>
+		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="setDate(today)" x-show="date !== today">Today</button>
+		<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="refresh" :disabled="loading" aria-label="Refresh">
+			<span :class="loading ? 'animate-spin' : ''"><?php nca_icon( 'refresh-cw' ); ?></span>
+		</button>
 		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="printSheet"><?php nca_icon( 'file-spreadsheet', 'size-4' ); ?>Print</button>
-		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="exportCsv"><?php nca_icon( 'download', 'size-4' ); ?>Download CSV</button>
+		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="exportCsv"><?php nca_icon( 'download', 'size-4' ); ?>CSV</button>
+		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="makePdf"><?php nca_icon( 'file-spreadsheet', 'size-4' ); ?>PDF</button>
 	</div>
 
 	<div class="flex flex-wrap items-center justify-between gap-2">

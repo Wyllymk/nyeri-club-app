@@ -1,4 +1,4 @@
-import { api, toast, BOOT } from '../lib/api.js';
+import { api, toast, BOOT, pdf } from '../lib/api.js';
 import { initials, shortDay, clockText } from '../lib/format.js';
 
 const F = (key, label, type = 'text', o = {}) => ({ key, label, type, ...o });
@@ -8,7 +8,7 @@ const CFG = {
     label: 'members', one: 'member', off: 'suspended', invite: true,
     fields: [...NAME, F('member_no', 'Member number'), F('phone', 'Phone', 'tel', { mode: 'tel', ph: '0712 345 678' }), F('email', 'Email', 'email', { wide: true, mode: 'email' })],
     sub: (m) => `#${m.member_no} · ${m.email}`,
-    rows: (m) => [['Member number', m.member_no], ['Email', m.email], ['Phone', m.phone || 'None'], ['SMS reminders', m.optout_sms ? 'Opted out' : 'On'], ['Email reminders', m.optout_email ? 'Opted out' : 'On'], ['Joined', shortDay(m.created)]],
+    rows: (m) => [['Member number', m.member_no], ['Email', m.email], ['Phone', m.phone || 'None'], ['Chairman', m.chairman ? 'Yes' : 'No'], ['SMS reminders', m.optout_sms ? 'Opted out' : 'On'], ['Email reminders', m.optout_email ? 'Opted out' : 'On'], ['Joined', shortDay(m.created)]],
   },
   reciprocal: {
     label: 'visitors', one: 'visitor', off: 'archived', invite: false,
@@ -28,8 +28,8 @@ const shared = {
   initials: (m) => initials(m.name || ''),
   clock: (t) => clockText(t),
   shortDay,
-  pillText(m) { return m.role === 'administrator' ? 'Administrator' : m.status === 'active' ? 'Active' : m.status === 'archived' ? 'Archived' : 'Suspended'; },
-  pillClass(m) { return m.role === 'administrator' ? ADMIN : m.status === 'active' ? ACTIVE : OFF; },
+  pillText(m) { return m.chairman ? 'Chairman' : m.role === 'administrator' ? 'Administrator' : m.status === 'active' ? 'Active' : m.status === 'archived' ? 'Archived' : 'Suspended'; },
+  pillClass(m) { return m.chairman || m.role === 'administrator' ? ADMIN : m.status === 'active' ? ACTIVE : OFF; },
 };
 
 export function dataList(type) {
@@ -57,26 +57,29 @@ export function dataList(type) {
     view(m) { window.dispatchEvent(new CustomEvent('nca-person', { detail: { type, mode: 'view', id: m.id } })); },
     create() { window.dispatchEvent(new CustomEvent('nca-person', { detail: { type, mode: 'create' } })); },
     openImport() { window.dispatchEvent(new CustomEvent('nca-import')); },
+    async makePdf() {
+      try { await pdf(type, { q: this.q.trim() }); } catch (e) { toast(e.message, 'error'); }
+    },
   };
 }
 
 export function personModal(type) {
   const c = CFG[type];
   return {
-    ...shared, type, isAdmin: !!(BOOT.user && BOOT.user.admin), canDelete: !!(BOOT.user && BOOT.user.admin) && type !== 'staff', confirming: false, open: false, mode: 'view', loading: false, saving: false, record: {}, history: [], form: {}, errors: {}, formError: '',
+    ...shared, type, isAdmin: !!(BOOT.user && BOOT.user.admin), canDelete: !!(BOOT.user && BOOT.user.admin) && type !== 'staff', canSwitchRole: type === 'staff', confirming: false, open: false, mode: 'view', loading: false, saving: false, record: {}, history: [], form: {}, errors: {}, formError: '',
     fields: c.fields, canInvite: c.invite, hasOptouts: type !== 'reciprocal', hasAvatar: type !== 'reciprocal',
     get title() { return this.mode === 'create' ? 'Add ' + { members: 'member', reciprocal: 'visitor', staff: 'staff member' }[type] : this.mode === 'edit' ? 'Edit details' : 'Details'; },
     get rows() { return (c.rows(this.record) || []).map(([label, value]) => ({ label, value })); },
     async show(e) {
       const d = e.detail; if (d.type !== type) return;
       this.open = true; this.errors = {}; this.formError = ''; this.confirming = false;
-      if (d.mode === 'create') { this.mode = 'create'; this.form = { send_invite: true }; return; }
+      if (d.mode === 'create') { this.mode = 'create'; this.form = { send_invite: true, ...(type === 'staff' ? { staff_role: 'reception' } : {}) }; return; }
       this.mode = 'view'; this.loading = true;
       try { this.record = await api(`${type}/${d.id}`); this.history = this.record.history || []; } catch (er) { toast(er.message, 'error'); this.open = false; }
       this.loading = false;
     },
     close() { this.open = false; },
-    edit() { this.form = { ...this.record }; this.mode = 'edit'; },
+    edit() { this.form = { ...this.record, chairman: !!this.record.chairman }; this.mode = 'edit'; },
     cancelForm() { this.mode === 'create' ? this.close() : (this.mode = 'view'); },
     async pickAvatar(e) {
       const f = e.target.files[0]; if (!f) return;

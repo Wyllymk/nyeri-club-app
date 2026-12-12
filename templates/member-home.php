@@ -15,6 +15,17 @@ nca_page_open( 'home', 'Home', 'Your golf and your guests' );
 		<p class="mt-1 text-slate-600" x-show="!loading" x-text="next ? 'Your next round is booked.' : 'No round booked yet. The course is open.'"></p>
 	</section>
 
+	<section class="grid grid-cols-2 gap-3">
+		<a href="<?php echo esc_url( home_url( '/book' ) ); ?>" class="<?php nca_class( 'primary' ); ?> min-h-[4.5rem] flex-col gap-1 !rounded-[26px] px-4">
+			<?php nca_icon( 'flag', 'size-6' ); ?>
+			<span>Book a tee time</span>
+		</a>
+		<a href="<?php echo esc_url( home_url( '/my-guests?add=1' ) ); ?>" class="<?php nca_class( 'soft' ); ?> min-h-[4.5rem] flex-col gap-1 !rounded-[26px] px-4">
+			<?php nca_icon( 'user-plus', 'size-6' ); ?>
+			<span>Register a guest</span>
+		</a>
+	</section>
+
 	<div x-show="loading" class="grid gap-3" aria-hidden="true"><?php nca_skel( 'h-40' ); nca_skel( 'h-24' ); ?></div>
 
 	<p x-show="error" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>

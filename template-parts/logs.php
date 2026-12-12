@@ -16,7 +16,7 @@ $kind = $args['kind'] ?? 'audit';
 		<?php endif; ?>
 	</div>
 
-	<div class="flex flex-wrap items-center justify-between gap-2 px-1" x-show="!loading"><p class="text-sm font-medium text-slate-500" x-text="total + (total === 1 ? ' entry' : ' entries')"></p><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="isAdmin && total > 0" @click="removeAll"><?php nca_icon( 'trash-2', 'size-4' ); ?>Delete all matching</button></div>
+	<div class="flex flex-wrap items-center justify-between gap-2 px-1" x-show="!loading"><p class="text-sm font-medium text-slate-500" x-text="total + (total === 1 ? ' entry' : ' entries')"></p><button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="!sms" @click="makePdf"><?php nca_icon( 'download', 'size-4' ); ?>PDF</button><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="isAdmin && total > 0" @click="removeAll"><?php nca_icon( 'trash-2', 'size-4' ); ?>Delete all matching</button></div>
 	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 8, 'h' => 'h-[4.5rem]' ) ); ?></div>
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 

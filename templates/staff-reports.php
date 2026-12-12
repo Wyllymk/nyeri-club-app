@@ -15,6 +15,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<input type="date" class="<?php nca_class( 'input' ); ?>" x-model="to">
 		</label>
 		<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="load" :disabled="loading"><?php nca_icon( 'chart-column' ); ?>Show</button>
+		<button type="button" class="<?php nca_class( 'gold' ); ?>" @click="downloadPdf('visitors')"><?php nca_icon( 'download' ); ?>PDF report</button>
 	</div>
 
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
@@ -28,6 +29,22 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			</div>
 		</template>
 	</div>
+
+	<section class="grid gap-3">
+		<div>
+			<h2 class="text-lg font-bold tracking-tight">On the course</h2>
+			<p class="text-sm text-slate-500">Tee times in the same period</p>
+		</div>
+		<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+			<template x-for="c in golfCards" :key="c.label">
+				<div class="<?php nca_class( 'card' ); ?> p-4">
+					<span class="grid size-10 place-items-center rounded-2xl" :class="c.tone"><svg class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + c.icon"/></svg></span>
+					<div class="mt-3 text-3xl font-bold tracking-tight" x-text="c.value"></div>
+					<div class="text-sm font-medium text-slate-500" x-text="c.label"></div>
+				</div>
+			</template>
+		</div>
+	</section>
 
 	<div class="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
 		<section class="<?php nca_class( 'card_pad' ); ?>">
@@ -83,8 +100,16 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 	<?php if ( $can_export ) : ?>
 	<section class="<?php nca_class( 'card_pad' ); ?>">
 		<h2 class="text-lg font-bold">Download a report</h2>
-		<p class="mt-1 text-sm text-slate-500">A CSV file opens in Excel and Google Sheets.</p>
-		<div class="mt-4 flex flex-wrap gap-2">
+		<p class="mt-1 text-sm text-slate-500">PDF files carry the club logo and the period. CSV files open in Excel and Google Sheets.</p>
+		<p class="mt-3 text-[13px] font-semibold uppercase tracking-wide text-slate-500">PDF</p>
+		<div class="mt-2 flex flex-wrap gap-2">
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="downloadPdf('visitors')"><?php nca_icon( 'file-spreadsheet', 'size-4' ); ?>Visitor report</button>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="downloadPdf('tee-times')"><?php nca_icon( 'file-spreadsheet', 'size-4' ); ?>Tee times</button>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="downloadPdf('guests')"><?php nca_icon( 'file-spreadsheet', 'size-4' ); ?>Guests</button>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="downloadPdf('members')"><?php nca_icon( 'file-spreadsheet', 'size-4' ); ?>Members</button>
+		</div>
+		<p class="mt-4 text-[13px] font-semibold uppercase tracking-wide text-slate-500">CSV</p>
+		<div class="mt-2 flex flex-wrap gap-2">
 			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="download('guests')"><?php nca_icon( 'download', 'size-4' ); ?>Guest visits</button>
 			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="download('suppliers')"><?php nca_icon( 'download', 'size-4' ); ?>Suppliers</button>
 			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="download('reciprocal')"><?php nca_icon( 'download', 'size-4' ); ?>Reciprocal visits</button>

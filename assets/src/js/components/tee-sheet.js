@@ -1,4 +1,4 @@
-import { api, BOOT, toast } from '../lib/api.js';
+import { api, BOOT, toast, pdf } from '../lib/api.js';
 import { addDays, longDay, clock, clockText, toMin, fromMin } from '../lib/format.js';
 
 export default function teeSheet() {
@@ -127,6 +127,10 @@ export default function teeSheet() {
       const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
       const a = document.createElement('a'); a.href = url; a.download = `tee-sheet-${this.date}.csv`; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+    },
+
+    async makePdf() {
+      try { await pdf('tee-times', { from: this.date, to: this.date }); } catch (e) { toast(e.message, 'error'); }
     },
 
     /* move */

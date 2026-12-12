@@ -6,13 +6,19 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 <div x-data="visitorDesk" class="grid gap-5">
 
 	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-2 p-2.5">
-		<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="shift(-1)" aria-label="Previous day"><?php nca_icon( 'chevron-left' ); ?></button>
-		<div class="min-w-0 flex-1 text-center">
-			<div class="text-[15px] font-bold" x-text="dayLabel(date)"></div>
-			<div class="text-xs font-medium text-slate-500" x-text="today ? 'Today' : 'Not today'"></div>
+		<div class="nca-stepper">
+			<button type="button" @click="shift(-1)" aria-label="Previous day"><?php nca_icon( 'chevron-left' ); ?></button>
+			<span class="min-w-[7.5rem] px-1 text-center">
+				<span class="block text-sm font-bold leading-tight" x-text="dayLabel(date)"></span>
+				<span class="block text-[11px] font-medium uppercase tracking-wide text-slate-500" x-text="today ? 'Today' : 'Not today'"></span>
+			</span>
+			<button type="button" @click="shift(1)" aria-label="Next day"><?php nca_icon( 'chevron-right' ); ?></button>
 		</div>
-		<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="shift(1)" aria-label="Next day"><?php nca_icon( 'chevron-right' ); ?></button>
 		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="todayDate" x-show="!today">Today</button>
+		<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="load()" :disabled="loading" aria-label="Refresh">
+			<span :class="loading ? 'animate-spin' : ''"><?php nca_icon( 'refresh-cw' ); ?></span>
+		</button>
+		<span class="flex-1"></span>
 		<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
 	</div>
 
@@ -134,7 +140,14 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<div class="grid gap-3 sm:grid-cols-2">
 				<label><span class="<?php nca_class( 'label' ); ?>">First name</span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.first_name" autocomplete="off"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.first_name" x-text="reg.errors.first_name"></span></label>
 				<label><span class="<?php nca_class( 'label' ); ?>">Last name</span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.last_name" autocomplete="off"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.last_name" x-text="reg.errors.last_name"></span></label>
-				<label><span class="<?php nca_class( 'label' ); ?>">Phone</span><input type="tel" class="<?php nca_class( 'input' ); ?>" x-model="reg.form.phone" placeholder="0712 345 678"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.phone" x-text="reg.errors.phone"></span></label>
+				<label>
+					<span class="<?php nca_class( 'label' ); ?>">Phone</span>
+					<div class="flex gap-2">
+						<input type="tel" class="<?php nca_class( 'input' ); ?>" x-model="reg.form.phone" placeholder="0712 345 678">
+						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" x-show="hasContacts" @click="fromContacts()" aria-label="Pick from contacts"><?php nca_icon( 'phone', 'size-4' ); ?><span class="hidden sm:inline">Contacts</span></button>
+					</div>
+					<span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.phone" x-text="reg.errors.phone"></span>
+				</label>
 				<label><span class="<?php nca_class( 'label' ); ?>">Identity number</span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.id_number"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.id_number" x-text="reg.errors.id_number"></span></label>
 				<label class="sm:col-span-2"><span class="<?php nca_class( 'label' ); ?>">Email</span><input type="email" class="<?php nca_class( 'input' ); ?>" x-model="reg.form.email"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.email" x-text="reg.errors.email"></span></label>
 			</div>
@@ -144,7 +157,24 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<div class="rounded-2xl bg-brand-50/80 p-3 text-sm font-semibold text-brand-800" x-show="reg.guest" x-text="reg.guest ? reg.guest.name + ' · ' + reg.guest.phone : ''"></div>
 			<div class="grid gap-3 sm:grid-cols-2">
 				<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="reg.date"></label>
-				<label><span class="<?php nca_class( 'label' ); ?>">Host member</span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.host" @input.debounce.300ms="searchHosts" placeholder="Search a member"><span class="<?php nca_class( 'hint' ); ?>">Leave empty for a walk in. Type a name to count against the host limit.</span></label>
+				<div>
+					<span class="<?php nca_class( 'label' ); ?>">Who is the host?</span>
+					<div x-show="canCourtesy" class="nca-seg grid-cols-2" role="tablist">
+						<button type="button" role="tab" :aria-selected="reg.hostMode === 'member'" @click="setHostMode('member')">Member</button>
+						<button type="button" role="tab" :aria-selected="reg.hostMode === 'courtesy'" @click="setHostMode('courtesy')">Courtesy</button>
+					</div>
+				</div>
+			</div>
+			<div x-show="reg.hostMode === 'member'" class="grid gap-1.5">
+				<input class="<?php nca_class( 'input' ); ?>" x-model="reg.host" @input.debounce.300ms="searchHosts" placeholder="Search a member by name, member number or phone">
+				<p class="text-sm font-semibold text-brand-700" x-show="reg.host_id" x-text="'Host: ' + reg.host"></p>
+				<p class="<?php nca_class( 'hint' ); ?>">A guest must belong to a member. The visit counts against that member's guest limit.</p>
+				<p class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.host_id" x-text="reg.errors.host_id"></p>
+			</div>
+			<div x-show="reg.hostMode === 'courtesy'" class="grid gap-1.5">
+				<input class="<?php nca_class( 'input' ); ?>" x-model="reg.courtesy" placeholder="Who brings the guest? A sponsor, a visiting club, the committee">
+				<p class="<?php nca_class( 'hint' ); ?>">Courtesy guests are for the chairman and the general manager only.</p>
+				<p class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.courtesy" x-text="reg.errors.courtesy"></p>
 			</div>
 			<ul class="grid gap-1" x-show="reg.hosts.length">
 				<template x-for="h in reg.hosts" :key="h.id">

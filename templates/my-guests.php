@@ -89,7 +89,14 @@ nca_page_open( 'my-guests', 'My guests', 'People you bring to the club' );
 				<div x-show="sheet.mode === 'new'" class="grid gap-4 sm:grid-cols-2">
 					<div><label class="<?php nca_class( 'label' ); ?>" for="mg-fn">First name</label><input id="mg-fn" type="text" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.first_name"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.first_name" x-text="sheet.errors.first_name"></p></div>
 					<div><label class="<?php nca_class( 'label' ); ?>" for="mg-ln">Last name</label><input id="mg-ln" type="text" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.last_name"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.last_name" x-text="sheet.errors.last_name"></p></div>
-					<div class="sm:col-span-2"><label class="<?php nca_class( 'label' ); ?>" for="mg-phone">Phone number</label><input id="mg-phone" type="tel" inputmode="tel" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.phone" placeholder="0712 345 678"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.phone" x-text="sheet.errors.phone"></p></div>
+					<div class="sm:col-span-2">
+						<label class="<?php nca_class( 'label' ); ?>" for="mg-phone">Phone number</label>
+						<div class="flex gap-2">
+							<input id="mg-phone" type="tel" inputmode="tel" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.phone" placeholder="0712 345 678">
+							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" x-show="hasContacts" @click="fromContacts" aria-label="Pick from contacts"><?php nca_icon( 'phone', 'size-4' ); ?><span class="hidden sm:inline">Contacts</span></button>
+						</div>
+						<p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.phone" x-text="sheet.errors.phone"></p>
+					</div>
 					<div class="sm:col-span-2"><label class="<?php nca_class( 'label' ); ?>" for="mg-email">Email <span class="font-normal text-slate-400">(optional)</span></label><input id="mg-email" type="email" inputmode="email" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.email"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.email" x-text="sheet.errors.email"></p></div>
 					<div class="sm:col-span-2"><label class="<?php nca_class( 'label' ); ?>" for="mg-id">Identity number <span class="font-normal text-slate-400">(optional)</span></label><input id="mg-id" type="text" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.id_number"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.id_number" x-text="sheet.errors.id_number"></p></div>
 				</div>
