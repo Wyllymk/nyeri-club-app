@@ -98,16 +98,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 					</ul>
 				</section>
 
-				<section class="<?php nca_class( 'card_pad' ); ?> grid content-start gap-2.5">
-					<h2 class="text-lg font-bold">Quick actions</h2>
-					<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'soft' ); ?> justify-start"><?php nca_icon( 'door-open' ); ?>Register a visitor</a>
-					<a href="<?php echo esc_url( home_url( '/members?new=1' ) ); ?>" class="<?php nca_class( 'soft' ); ?> justify-start"><?php nca_icon( 'user-plus' ); ?>Add a member</a>
-					<a href="<?php echo esc_url( home_url( '/reciprocal?new=1' ) ); ?>" class="<?php nca_class( 'soft' ); ?> justify-start"><?php nca_icon( 'handshake' ); ?>Add a reciprocal visitor</a>
-					<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="<?php nca_class( 'soft' ); ?> justify-start"><?php nca_icon( 'flag' ); ?>Book a tee time</a>
-					<div x-show="data.sms_failed > 0" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl bg-rose-50 p-3.5 text-sm font-semibold text-rose-700">
-						<span x-text="data.sms_failed"></span> messages failed in the last day. <a class="underline" href="<?php echo esc_url( home_url( '/sms-logs?status=failed' ) ); ?>">Check the logs</a>
-					</div>
-				</section>
+				<div x-show="data.sms_failed > 0" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl bg-rose-50 p-3.5 text-sm font-semibold text-rose-700">
+					<span x-text="data.sms_failed"></span> messages failed in the last day. <a class="underline" href="<?php echo esc_url( home_url( '/sms-logs?status=failed' ) ); ?>">Check the logs</a>
+				</div>
 			</div>
 		</div>
 	</div>
