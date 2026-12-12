@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.8.2
+- **Version:** 2.8.4
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,11 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.8.4 — 12 December 2026
+
+- Fixed the login trouble-signing-in box contrast in dark mode, removed the email and club website links, and simplified the call button.
+- Kept the theme version in step with the plugin at 2.8.4.
 
 ### 2.8.2 — 12 December 2026
 
