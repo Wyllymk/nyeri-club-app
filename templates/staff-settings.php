@@ -12,7 +12,7 @@ $field = static function () {
 				<span class="relative h-7 w-12 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-brand-500 peer-focus-visible:ring-4 peer-focus-visible:ring-brand-500/20 after:absolute after:left-1 after:top-1 after:size-5 after:rounded-full after:bg-surface after:shadow after:transition peer-checked:after:translate-x-5" aria-hidden="true"></span>
 			</label>
 			<div x-show="f.type !== 'toggle'">
-				<label class="<?php nca_class( 'label' ); ?>" :for="'st-' + f.key" x-text="f.label"></label>
+				<label class="<?php nca_class( 'label' ); ?>" :for="'st-' + f.key"><span x-text="f.label"></span><span class="nca-req" x-show="f.type !== 'toggle'" aria-hidden="true">*</span></label>
 				<div class="relative" x-show="f.type !== 'textarea'">
 					<input :id="'st-' + f.key" :type="f.type === 'number' ? 'number' : (f.type === 'time' ? 'time' : (f.type === 'secret' ? 'password' : 'text'))" :placeholder="f.ph" :autocomplete="f.type === 'secret' ? 'new-password' : null" :min="f.min" :max="f.max" :inputmode="f.type === 'number' ? 'numeric' : null" class="<?php nca_class( 'input' ); ?>" :class="f.suffix ? 'pr-20' : ''" x-model="values[f.key]">
 					<span x-show="f.suffix" class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-medium text-slate-400" x-text="f.suffix"></span>
@@ -70,7 +70,7 @@ $field = static function () {
 						<select id="rl-wd" class="<?php nca_class( 'input' ); ?>" x-model="rule.weekday"><template x-for="(d, i) in weekdays" :key="i"><option :value="i" x-text="d"></option></template></select></div>
 					<div x-show="rule.scope !== 'weekday'"><label class="<?php nca_class( 'label' ); ?>" for="rl-from">From date</label><input id="rl-from" type="date" class="<?php nca_class( 'input' ); ?>" x-model="rule.date_from"></div>
 					<div x-show="rule.scope === 'range'"><label class="<?php nca_class( 'label' ); ?>" for="rl-to">To date</label><input id="rl-to" type="date" class="<?php nca_class( 'input' ); ?>" x-model="rule.date_to"></div>
-					<label class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3 sm:col-span-2"><span class="text-sm font-semibold">Course closed</span><input type="checkbox" class="size-5 accent-brand-500" x-model="rule.is_closed"></label>
+					<label class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3 sm:col-span-2"><span class="text-sm font-semibold">Course closed</span><input type="checkbox" class="size-5" x-model="rule.is_closed"></label>
 					<div x-show="!rule.is_closed"><label class="<?php nca_class( 'label' ); ?>" for="rl-int">Interval</label><input id="rl-int" type="number" min="1" max="60" class="<?php nca_class( 'input' ); ?>" x-model="rule.interval_minutes" placeholder="Default"></div>
 					<div x-show="!rule.is_closed" class="grid grid-cols-2 gap-3"><div><label class="<?php nca_class( 'label' ); ?>" for="rl-o">Opens</label><input id="rl-o" type="time" class="<?php nca_class( 'input' ); ?>" x-model="rule.open_time"></div><div><label class="<?php nca_class( 'label' ); ?>" for="rl-c">Closes</label><input id="rl-c" type="time" class="<?php nca_class( 'input' ); ?>" x-model="rule.close_time"></div></div>
 					<div class="sm:col-span-2"><label class="<?php nca_class( 'label' ); ?>" for="rl-l">Note (optional)</label><input id="rl-l" type="text" class="<?php nca_class( 'input' ); ?>" x-model="rule.label" placeholder="Monthly medal, Christmas Day"></div>
@@ -93,6 +93,7 @@ $field = static function () {
 					<div class="text-sm font-medium text-rose-600" x-show="balance === false" x-text="balanceError"></div>
 					<div class="text-sm text-slate-500" x-show="balance === null">Checking with SMS Leopard</div></div>
 				</div>
+				<p x-show="lowBalance" class="rounded-xl border border-rose-200 bg-rose-50 p-3.5 text-sm font-semibold text-rose-700" role="alert" x-text="lowBalanceText"></p>
 				<div class="flex flex-wrap items-start gap-2" x-show="sms.configured">
 					<input type="tel" inputmode="tel" class="<?php nca_class( 'input' ); ?> !w-auto min-w-[12rem] flex-1" placeholder="Send a test to 0712 345 678" x-model="testPhone" aria-label="Test phone number">
 					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="sendTest" :disabled="saving"><?php nca_icon( 'send' ); ?>Send test</button>

@@ -2,7 +2,9 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 $s     = NCA\Core\Settings::public_view();
-$phone = $s['support_phone'];
+$phone = $s['support_phone'] ?: ( $s['club_phone'] ?? '' );
+$email = $s['club_email'] ?? '';
+$site  = $s['club_website'] ?? '';
 ?>
 <main x-data="loginPage" class="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-2 px-4 pb-8 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
 	<div class="grid w-full max-w-4xl items-stretch gap-5 lg:grid-cols-[1.05fr_1fr]">
@@ -54,15 +56,13 @@ $phone = $s['support_phone'];
 
 				<div class="mt-4 grid gap-4">
 					<div>
-						<label class="<?php nca_class( 'label' ); ?>" for="lg-id">Email, member number or username</label>
+						<label class="<?php nca_class( 'label' ); ?>" for="lg-id">Email, member number or username<?php nca_req(); ?></label>
 						<input id="lg-id" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" class="<?php nca_class( 'input' ); ?>" x-model="identifier" placeholder="you@example.com" @keydown.enter="submit">
 					</div>
 
-					<div x-ref="cf" x-show="turnstileOn" x-cloak class="<?php nca_class( 'cloak' ); ?> min-h-[65px]"></div>
-
 					<div x-show="tab === 'password'" class="grid gap-4">
 						<div>
-							<label class="<?php nca_class( 'label' ); ?>" for="lg-pw">Password</label>
+							<label class="<?php nca_class( 'label' ); ?>" for="lg-pw">Password<?php nca_req(); ?></label>
 							<div class="relative">
 								<input id="lg-pw" :type="show ? 'text' : 'password'" autocomplete="current-password" class="<?php nca_class( 'input' ); ?> pr-14" x-model="password" @keydown.enter="submit">
 								<button type="button" class="absolute right-1.5 top-1.5 grid size-9 place-items-center rounded-xl text-slate-500 hover:bg-white/70" @click="show = !show" :aria-label="show ? 'Hide password' : 'Show password'">
@@ -82,7 +82,7 @@ $phone = $s['support_phone'];
 						<div x-show="sent" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
 							<p class="rounded-2xl bg-fairway-50 p-3.5 text-sm font-medium text-fairway-700" x-text="notice"></p>
 							<div>
-								<label class="<?php nca_class( 'label' ); ?>" for="lg-code">Six digit code</label>
+								<label class="<?php nca_class( 'label' ); ?>" for="lg-code">Six digit code<?php nca_req(); ?></label>
 								<input id="lg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="<?php nca_class( 'input' ); ?> text-center text-2xl font-bold tracking-[0.5em]" x-model="code" @keydown.enter="verifyCode" placeholder="000000">
 							</div>
 							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="verifyCode" :disabled="busy || code.length < 6">Sign in</button>
@@ -90,12 +90,23 @@ $phone = $s['support_phone'];
 						</div>
 					</div>
 
+					<div x-ref="cf" x-show="turnstileOn" x-cloak class="<?php nca_class( 'cloak' ); ?> min-h-[65px]"></div>
+
 					<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="error" x-text="error" role="alert"></p>
 				</div>
 			</div>
 
-			<?php if ( $phone ) : ?>
-				<p class="relative mt-5 text-center text-sm text-slate-500">Trouble signing in? Call <a class="<?php nca_class( 'link' ); ?>" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php echo esc_html( $phone ); ?></a></p>
+			<?php if ( $phone || $email || $site ) : ?>
+				<div class="relative mt-5 grid gap-2 rounded-2xl border border-slate-200/70 bg-white/60 p-4 text-center text-sm text-slate-600 backdrop-blur">
+					<?php if ( $phone ) : ?>
+						<p class="font-medium">Trouble signing in?</p>
+						<a class="<?php nca_class( 'primary' ); ?> mx-auto w-full max-w-xs justify-center" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php nca_icon( 'phone', 'size-4' ); ?>Call the club office: <?php echo esc_html( $phone ); ?></a>
+					<?php endif; ?>
+					<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+						<?php if ( $email ) : ?><a class="<?php nca_class( 'link' ); ?>" href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a><?php endif; ?>
+						<?php if ( $site ) : ?><a class="<?php nca_class( 'link' ); ?>" href="<?php echo esc_url( $site ); ?>" target="_blank" rel="noopener">Club website</a><?php endif; ?>
+					</div>
+				</div>
 			<?php else : ?>
 				<p class="relative mt-5 text-center text-sm text-slate-500">New here? The club office creates your account.</p>
 			<?php endif; ?>

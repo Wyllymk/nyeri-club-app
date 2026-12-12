@@ -26,9 +26,6 @@ final class NCA_Theme_Updater {
 	}
 
 	public static function token(): string {
-		if ( defined( 'NCA_GITHUB_TOKEN' ) ) {
-			return (string) NCA_GITHUB_TOKEN;
-		}
 		return defined( 'NCA_GITHUB_TOKEN' ) ? (string) NCA_GITHUB_TOKEN : '';
 	}
 

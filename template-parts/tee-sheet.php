@@ -112,8 +112,16 @@
 
 			<!-- Add or edit players -->
 			<div x-show="mode === 'book' || mode === 'edit'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
+				<div x-show="mode === 'book'" class="grid gap-2">
+					<span class="<?php nca_class( 'label' ); ?>">How many places?</span>
+					<div class="grid grid-cols-2 gap-1 rounded-xl bg-slate-100/90 p-1" role="group" aria-label="Places to reserve">
+						<button type="button" @click="wholeFlight = false" :aria-pressed="wholeFlight ? 'false' : 'true'" :class="wholeFlight === false ? 'bg-surface text-ink shadow-sm' : 'text-slate-500'" class="min-h-10 rounded-lg text-sm font-semibold">Only these players</button>
+						<button type="button" @click="wholeFlight = true" :aria-pressed="wholeFlight ? 'true' : 'false'" :class="wholeFlight ? 'bg-surface text-ink shadow-sm' : 'text-slate-500'" class="min-h-10 rounded-lg text-sm font-semibold">The whole flight</button>
+					</div>
+					<p class="text-[13px] text-slate-500" x-text="wholeFlight ? 'The flight closes once it is full. Add ' + (room - players.length) + ' more player' + (room - players.length === 1 ? '' : 's') + '.' : 'Book one place or a few. The flight stays open for others to join.'"></p>
+				</div>
 				<div>
-					<div class="<?php nca_class( 'label' ); ?>"><span x-text="mode === 'edit' ? 'Players in this flight' : 'New flight'"></span> <span class="font-normal text-slate-400" x-text="'(' + players.length + ' of ' + room + ')'"></span></div>
+					<div class="<?php nca_class( 'label' ); ?>"><span x-text="mode === 'edit' ? 'Players in this flight' : 'Players in this booking'"></span> <span class="font-normal text-slate-400" x-text="'(' + players.length + ' of ' + room + ')'"></span></div>
 					<ul class="grid gap-2">
 						<template x-for="p in players" :key="p.type + p.id">
 							<li class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-3.5 py-2.5">
@@ -169,7 +177,7 @@
 				<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="formError" x-text="formError" role="alert"></p>
 				<div class="grid grid-cols-2 gap-2.5">
 					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="mode = 'overview'">Back</button>
-					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="savePlayers" :disabled="saving || !players.length"><?php nca_icon( 'check' ); ?><span x-text="saving ? 'Saving' : 'Save'"></span></button>
+					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="savePlayers" :disabled="saving || !players.length || (wholeFlight && mode === 'book' && players.length < room)"><?php nca_icon( 'check' ); ?><span x-text="saving ? 'Saving' : 'Save'"></span></button>
 				</div>
 			</div>
 

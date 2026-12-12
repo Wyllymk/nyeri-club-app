@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.7.0
+- **Version:** 2.8.1
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,27 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.8.1 — 12 December 2026
+
+- Sign in now works behind Cloudflare. Turnstile verification no longer sends the visitor IP.
+- The Cloudflare widget sits below the password field.
+- The sign in page has a clear, clickable phone number for the club office.
+- GitHub updater token handling matches the plugin.
+
+### 2.8.0 — 12 December 2026
+
+- Required fields carry a red asterisk, with a screen reader word for it. Labels use the same
+  style on every form.
+- Focus rings show on every link, button and field. Check boxes and radios look the same in light
+  and dark mode, ticked or not. The close button on a sheet stays visible in dark mode.
+- Cards and sheets are less round, so the screens read as a club system, not a toy.
+- A 360px phone is the smallest supported width. The tee sheet day strip, booking rows and sheets
+  fit without a sideways scroll.
+- Search boxes say what they search, and members and guests add a scope picker.
+- A member or guest record shows the activity trail and a Profile PDF button.
+- The tee sheet asks for one place or the whole flight before it saves.
+- Recent bookings on the member sheet show the time again.
 
 ### 2.7.0 — 12 December 2026
 

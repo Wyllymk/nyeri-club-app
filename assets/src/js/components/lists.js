@@ -2,23 +2,24 @@ import { api, toast, BOOT, pdf } from '../lib/api.js';
 import { initials, shortDay, clockText } from '../lib/format.js';
 
 const F = (key, label, type = 'text', o = {}) => ({ key, label, type, ...o });
-const NAME = [F('first_name', 'First name', 'text', { auto: 'off' }), F('last_name', 'Last name')];
+const REQ = (f) => ({ ...f, req: true });
+const NAME = [REQ(F('first_name', 'First name', 'text', { auto: 'off' })), REQ(F('last_name', 'Last name'))];
 const CFG = {
   members: {
     label: 'members', one: 'member', off: 'suspended', invite: true,
-    fields: [...NAME, F('member_no', 'Member number'), F('phone', 'Phone', 'tel', { mode: 'tel', ph: '0712 345 678' }), F('email', 'Email', 'email', { wide: true, mode: 'email' })],
+    fields: [...NAME, REQ(F('member_no', 'Member number')), F('phone', 'Phone', 'tel', { mode: 'tel', ph: '0712 345 678' }), F('email', 'Email', 'email', { wide: true, mode: 'email' })],
     sub: (m) => `#${m.member_no} · ${m.email}`,
     rows: (m) => [['Member number', m.member_no], ['Email', m.email], ['Phone', m.phone || 'None'], ['Chairman', m.chairman ? 'Yes' : 'No'], ['SMS reminders', m.optout_sms ? 'Opted out' : 'On'], ['Email reminders', m.optout_email ? 'Opted out' : 'On'], ['Joined', shortDay(m.created)]],
   },
   reciprocal: {
     label: 'visitors', one: 'visitor', off: 'archived', invite: false,
-    fields: [F('name', 'Full name', 'text', { wide: true }), F('home_club', 'Home club'), F('home_member_no', 'Home member number'), F('phone', 'Phone', 'tel', { mode: 'tel' }), F('email', 'Email', 'email', { mode: 'email' }), F('valid_from', 'Valid from', 'date', { hint: 'dd/mm/yyyy', date: true }), F('valid_to', 'Valid until', 'date', { hint: 'dd/mm/yyyy', date: true })],
+    fields: [REQ(F('name', 'Full name', 'text', { wide: true })), F('home_club', 'Home club'), F('home_member_no', 'Home member number'), F('phone', 'Phone', 'tel', { mode: 'tel' }), F('email', 'Email', 'email', { mode: 'email' }), F('valid_from', 'Valid from', 'date', { hint: 'dd/mm/yyyy', date: true }), F('valid_to', 'Valid until', 'date', { hint: 'dd/mm/yyyy', date: true })],
     sub: (m) => [m.home_club, m.home_member_no].filter(Boolean).join(' · '),
     rows: (m) => [['Home club', m.home_club], ['Home number', m.home_member_no || 'None'], ['Phone', m.phone || 'None'], ['Email', m.email || 'None'], ['Valid', m.valid_from || m.valid_to ? `${m.valid_from || 'Any'} to ${m.valid_to || 'Any'}` : 'Always']],
   },
   staff: {
     label: 'staff', one: 'staff member', off: 'suspended', invite: true,
-    fields: [...NAME, F('title', 'Title', 'text', { wide: true, list: 'nca-titles', ph: 'Club admin, General manager, Chairman' }), F('phone', 'Phone', 'tel', { mode: 'tel' }), F('email', 'Email', 'email', { mode: 'email' })],
+    fields: [...NAME, REQ(F('title', 'Title', 'text', { wide: true, list: 'nca-titles', ph: 'Club admin, General manager, Chairman' })), F('phone', 'Phone', 'tel', { mode: 'tel' }), F('email', 'Email', 'email', { mode: 'email' })],
     sub: (m) => `${m.title} · ${m.email}`,
     rows: (m) => [['Title', m.title], ['Email', m.email], ['Phone', m.phone || 'None'], ['SMS reminders', m.optout_sms ? 'Opted out' : 'On'], ['Email reminders', m.optout_email ? 'Opted out' : 'On']],
   },
@@ -35,7 +36,7 @@ const shared = {
 export function dataList(type) {
   const c = CFG[type];
   return {
-    ...shared, type, q: '', status: 'all', page: 1, pages: 1, total: 0, items: [], loading: true, stale: false, error: '',
+    ...shared, type, q: '', by: '', status: 'all', page: 1, pages: 1, total: 0, items: [], loading: true, stale: false, error: '',
     init() {
       this.load();
       window.addEventListener('nca-person-saved', () => this.load());
@@ -45,7 +46,7 @@ export function dataList(type) {
     async load() {
       this.stale = true; this.error = '';
       try {
-        const r = await api(type, { query: { q: this.q.trim(), status: this.status === 'all' ? '' : this.status, page: this.page, per_page: 20 } });
+        const r = await api(type, { query: { q: this.q.trim(), by: this.by, status: this.status === 'all' ? '' : this.status, page: this.page, per_page: 20 } });
         Object.assign(this, { items: r.items, pages: r.pages, total: r.total });
       } catch (e) { this.error = e.message; }
       this.loading = false; this.stale = false;
@@ -66,7 +67,7 @@ export function dataList(type) {
 export function personModal(type) {
   const c = CFG[type];
   return {
-    ...shared, type, isAdmin: !!(BOOT.user && BOOT.user.admin), canDelete: !!(BOOT.user && BOOT.user.admin) && type !== 'staff', canSwitchRole: type === 'staff', confirming: false, open: false, mode: 'view', loading: false, saving: false, record: {}, history: [], form: {}, errors: {}, formError: '',
+    ...shared, type, isAdmin: !!(BOOT.user && BOOT.user.admin), canDelete: !!(BOOT.user && BOOT.user.admin) && type !== 'staff', canSwitchRole: type === 'staff', confirming: false, open: false, mode: 'view', loading: false, saving: false, record: {}, history: [], activity: [], activityBusy: false, form: {}, errors: {}, formError: '',
     fields: c.fields, canInvite: c.invite, hasOptouts: type !== 'reciprocal', hasAvatar: type !== 'reciprocal',
     get title() { return this.mode === 'create' ? 'Add ' + { members: 'member', reciprocal: 'visitor', staff: 'staff member' }[type] : this.mode === 'edit' ? 'Edit details' : 'Details'; },
     get rows() { return (c.rows(this.record) || []).map(([label, value]) => ({ label, value })); },
@@ -77,8 +78,25 @@ export function personModal(type) {
       this.mode = 'view'; this.loading = true;
       try { this.record = await api(`${type}/${d.id}`); this.history = this.record.history || []; } catch (er) { toast(er.message, 'error'); this.open = false; }
       this.loading = false;
+      this.loadActivity();
     },
     close() { this.open = false; },
+    async loadActivity() {
+      if (!this.record || !this.record.id) return;
+      this.activityBusy = true;
+      try { const kind = type === 'members' ? 'member' : type; const r = await api('activity', { query: { type: kind, id: this.record.id } }); this.activity = r.items || []; }
+      catch { this.activity = []; }
+      this.activityBusy = false;
+    },
+    when(at) {
+      const s = String(at || '');
+      const day = s.slice(0, 10), hm = s.slice(11, 16);
+      return (day ? shortDay(day) : '') + (hm ? ', ' + clockText(hm) : '');
+    },
+    async profilePdf() {
+      try { await pdf('profile', { subject_type: type === 'members' ? 'member' : type, subject_id: this.record.id }); }
+      catch (e) { toast(e.message, 'error'); }
+    },
     edit() { this.form = { ...this.record, chairman: !!this.record.chairman }; this.mode = 'edit'; },
     cancelForm() { this.mode === 'create' ? this.close() : (this.mode = 'view'); },
     async pickAvatar(e) {
@@ -143,6 +161,22 @@ export function importModal() {
     open: false, rows: [], fileName: '', invite: false, busy: false, done: null, error: '', skipped: [],
     show() { Object.assign(this, { open: true, rows: [], fileName: '', done: null, error: '', skipped: [] }); },
     close() { this.open = false; },
+    async loadActivity() {
+      if (!this.record || !this.record.id) return;
+      this.activityBusy = true;
+      try { const kind = type === 'members' ? 'member' : type; const r = await api('activity', { query: { type: kind, id: this.record.id } }); this.activity = r.items || []; }
+      catch { this.activity = []; }
+      this.activityBusy = false;
+    },
+    when(at) {
+      const s = String(at || '');
+      const day = s.slice(0, 10), hm = s.slice(11, 16);
+      return (day ? shortDay(day) : '') + (hm ? ', ' + clockText(hm) : '');
+    },
+    async profilePdf() {
+      try { await pdf('profile', { subject_type: type === 'members' ? 'member' : type, subject_id: this.record.id }); }
+      catch (e) { toast(e.message, 'error'); }
+    },
     async pick(e) {
       const f = e.target.files[0]; if (!f) return;
       this.error = ''; this.done = null; this.fileName = f.name;

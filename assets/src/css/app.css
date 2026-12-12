@@ -85,6 +85,62 @@
     background-color: var(--color-mist);
   }
   button, [role="button"], a { touch-action: manipulation; }
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+  .dark :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline-color: #7ee0b0; }
+  /* Check boxes and radios look the same in both themes, ticked or not. */
+  input[type="checkbox"]:not(.sr-only):not(.peer),
+  input[type="radio"]:not(.sr-only):not(.peer) {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: 0 0 auto;
+    border: 1.5px solid #8fae9e;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    box-shadow: inset 0 1px 2px rgba(8, 58, 42, 0.08);
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  input[type="radio"]:not(.sr-only) { border-radius: 9999px; }
+  input[type="checkbox"]:not(.sr-only):checked,
+  input[type="radio"]:not(.sr-only):checked {
+    background: var(--color-brand-600);
+    border-color: var(--color-brand-600);
+  }
+  input[type="checkbox"]:not(.sr-only):checked::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M3 8.5 6.4 12 13 4.5'/></svg>") center / contain no-repeat;
+  }
+  input[type="radio"]:not(.sr-only):checked::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 9999px;
+    background: #ffffff;
+  }
+  .dark input[type="checkbox"]:not(.sr-only):not(.peer),
+  .dark input[type="radio"]:not(.sr-only):not(.peer) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+  .dark input[type="checkbox"]:not(.sr-only):checked,
+  .dark input[type="radio"]:not(.sr-only):checked {
+    background: #7ee0b0;
+    border-color: #7ee0b0;
+  }
+  .dark input[type="checkbox"]:not(.sr-only):checked::after {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23083a2a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M3 8.5 6.4 12 13 4.5'/></svg>");
+  }
+  .dark input[type="radio"]:not(.sr-only):checked::after { background: #083a2a; }
+  input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: 0.5; cursor: not-allowed; }
   ::selection { background: color-mix(in srgb, var(--color-brand-400) 35%, transparent); }
 }
 
@@ -321,6 +377,19 @@
   }
   .dark .nca-grain { opacity: 0.06; mix-blend-mode: screen; }
 
+  /* Required field mark. Always visible, never colour alone. */
+  .nca-req { color: #b3261e; font-weight: 700; margin-left: 2px; }
+  .dark .nca-req { color: #ff9fa8; }
+
+  /* Search with a scope picker, so people know what the box searches. */
+  .nca-searchbar {
+    display: flex;
+    align-items: stretch;
+    gap: 0.5rem;
+    width: 100%;
+  }
+  .nca-searchbar > .nca-field { min-width: 0; }
+
   /* A thin brass rule used under headings. */
   .nca-rule {
     height: 2px;
@@ -328,6 +397,17 @@
     border-radius: 9999px;
     background: linear-gradient(90deg, var(--color-gold-400), rgba(239, 212, 148, 0));
   }
+}
+
+/* Small phones start at 360px. Keep gutters and big numbers inside the screen. */
+@media (max-width: 380px) {
+  .nca-sheet, .nca-sheet_wide { padding-left: 1rem; padding-right: 1rem; }
+  .nca-slot { gap: 0.6rem; padding: 0.65rem 0.6rem; }
+  .nca-slot-time { width: 3.6rem !important; }
+  .nca-slot-time .text-2xl { font-size: 1.35rem; }
+  .nca-slot-act { padding-left: 0.6rem; padding-right: 0.6rem; font-size: 12px; }
+  .text-3xl { font-size: 1.6rem; line-height: 1.2; }
+  .nca-stepper > input { width: 7.5rem; }
 }
 
 /* Dark mode: the same tokens, remapped once. Templates need no dark: classes. */

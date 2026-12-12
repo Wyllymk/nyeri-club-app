@@ -5,5 +5,9 @@
 		<a href="<?php echo esc_url( home_url( '/terms' ) ); ?>" class="hover:text-ink">Terms</a>
 		<?php if ( is_user_logged_in() ) : ?><a href="<?php echo esc_url( home_url( '/help' ) ); ?>" class="hover:text-ink">Help</a><?php endif; ?>
 	</nav>
+	<?php $cs = NCA\Core\Settings::public_view(); ?>
+	<?php if ( ! empty( $cs['club_phone'] ) || ! empty( $cs['club_email'] ) || ! empty( $cs['club_address'] ) ) : ?>
+		<p class="mb-2"><?php echo esc_html( implode( ' · ', array_filter( array( $cs['club_address'] ?? '', $cs['club_phone'] ?? '', $cs['club_email'] ?? '' ) ) ) ); ?></p>
+	<?php endif; ?>
 	<p>Powered by <a href="https://wilsondevops.com" target="_blank" rel="noopener" class="<?php nca_class( 'link' ); ?>">Wilson devops</a></p>
 </footer>

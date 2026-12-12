@@ -12,7 +12,7 @@
 					<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="stopMove">Cancel</button>
 				</div>
 
-				<div class="-mx-4 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" role="tablist" aria-label="Pick a day">
+				<div class="overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist" aria-label="Pick a day">
 					<div class="flex gap-2">
 						<template x-for="d in days" :key="d.iso">
 							<button type="button" role="tab" :aria-selected="d.iso === date" @click="setDate(d.iso)" :class="d.iso === date ? 'bg-brand-500 text-white shadow-[0_8px_20px_-8px_rgba(29,143,225,0.7)]' : 'bg-surface/80 text-ink border border-slate-200'" class="flex min-w-[4.25rem] flex-col items-center rounded-2xl px-3 py-2.5 transition active:scale-95">
@@ -51,8 +51,8 @@
 							<ul class="grid gap-2.5">
 								<template x-for="s in g.slots" :key="s.time">
 									<li>
-										<button type="button" @click="pick(s)" :disabled="!s.can_book || s.mine" :class="rowClass(s)" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-4 rounded-3xl p-3.5 text-left transition enabled:active:scale-[0.99] disabled:cursor-default">
-											<span class="w-[4.5rem] shrink-0 text-center">
+										<button type="button" @click="pick(s)" :disabled="!s.can_book || s.mine" :class="rowClass(s)" class="<?php nca_class( 'glass' ); ?> nca-slot flex w-full items-center gap-4 rounded-2xl p-3.5 text-left transition enabled:active:scale-[0.99] disabled:cursor-default">
+											<span class="nca-slot-time w-[4.5rem] shrink-0 text-center">
 												<span class="block text-2xl font-bold leading-none tracking-tight" x-text="clock(s.time).t"></span>
 												<span class="mt-1 block text-[11px] font-semibold uppercase text-slate-500" x-text="clock(s.time).p"></span>
 											</span>
@@ -62,7 +62,7 @@
 												</span>
 												<span class="mt-1.5 block truncate text-sm font-semibold" :class="s.mine ? 'text-fairway-700' : 'text-slate-600'" x-text="label(s)"></span>
 											</span>
-											<span x-text="actionText(s)" :class="actionClass(s)" class="shrink-0 rounded-2xl px-4 py-2.5 text-sm font-bold"></span>
+											<span x-text="actionText(s)" :class="actionClass(s)" class="nca-slot-act shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold"></span>
 										</button>
 									</li>
 								</template>

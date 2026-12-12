@@ -39,11 +39,13 @@ export async function api(path, { method = 'GET', body, query } = {}) {
 }
 
 /** Make a branded PDF of a list and hand it to the browser. */
-export async function pdf(type, { from = '', to = '', q = '' } = {}) {
+export async function pdf(type, { from = '', to = '', q = '', subject_type = '', subject_id = 0 } = {}) {
   const p = new URLSearchParams({ type });
   if (from) p.set('from', from);
   if (to) p.set('to', to);
   if (q) p.set('q', q);
+  if (subject_type) p.set('subject_type', subject_type);
+  if (subject_id) p.set('subject_id', String(subject_id));
   const res = await fetch(`${BOOT.rest}export/pdf?${p}`, { credentials: 'same-origin', headers: { 'X-WP-Nonce': BOOT.nonce } });
   if (!res.ok) throw new Error('The PDF could not be made. Try again.');
   const blob = await res.blob();

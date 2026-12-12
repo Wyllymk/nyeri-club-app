@@ -1,5 +1,5 @@
 import { api, toast, BOOT, pdf } from '../lib/api.js';
-import { stampText, shortDay, initials } from '../lib/format.js';
+import { stampText, shortDay, initials, clockText } from '../lib/format.js';
 
 /* ------------------------------------------------------------------ *
  * Desk: everyone expected, inside and gone for a day.
@@ -11,6 +11,7 @@ export function visitorDesk() {
     reg: { open: false, step: 'search', q: '', results: [], searching: false, guest: null, date: BOOT.today, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false },
     get canCourtesy() { return !!(BOOT.user && BOOT.user.courtesy); },
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
+    get hasActivity() { return this.type === 'guests' && Boolean( this.drawer.activity && ( this.drawer.activity.length || this.drawer.loading ) ); },
     punch: { open: false, row: null, id_number: '', error: '', saving: false },
     init() { this.load(); },
     get today() { return this.date === BOOT.today; },
@@ -168,7 +169,7 @@ export function visitorDesk() {
  * ------------------------------------------------------------------ */
 const DIR = {
   guests: {
-    one: 'guest', label: 'guests', endpoint: 'guests', load: (q, page, status) => api('guests', { query: { q, page, per_page: 20, status } }),
+    one: 'guest', label: 'guests', endpoint: 'guests', load: (q, page, status, by) => api('guests', { query: { q, page, per_page: 20, status, by } }),
     fields: [
       { key: 'first_name', label: 'First name' }, { key: 'last_name', label: 'Last name' },
       { key: 'phone', label: 'Phone', type: 'tel', ph: '0712 345 678' }, { key: 'email', label: 'Email', type: 'email' },
@@ -229,17 +230,18 @@ const DIR = {
 export function directory(type) {
   const c = DIR[type];
   return {
-    type, items: [], loading: true, error: '', q: '', page: 1, pages: 1, total: 0,
+    type, items: [], loading: true, error: '', q: '', by: '', page: 1, pages: 1, total: 0,
     drawer: { open: false, mode: 'view', record: {}, history: [], loading: false, form: {}, errors: {}, saving: false, confirming: false },
     fields: c.fields,
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
+    get hasActivity() { return this.type === 'guests' && Boolean( this.drawer.activity && ( this.drawer.activity.length || this.drawer.loading ) ); },
     init() { this.load(); },
     get countText() { return this.total === 1 ? `1 ${c.one}` : `${this.total} ${c.label}`; },
     sub: c.sub, pill: c.pill, tone: c.tone, initials: (r) => initials(r.name),
     get rows() { return (c.rows(this.drawer.record) || []).map(([label, value]) => ({ label, value })); },
     async load() {
       this.error = '';
-      try { const r = await c.load(this.q.trim(), this.page, ''); Object.assign(this, { items: r.items, pages: r.pages, total: r.total }); }
+      try { const r = await c.load(this.q.trim(), this.page, '', this.by); Object.assign(this, { items: r.items, pages: r.pages, total: r.total }); }
       catch (e) { this.error = e.message; }
       this.loading = false;
     },
@@ -252,15 +254,27 @@ export function directory(type) {
     view(r) { this.openDrawer('view', r); },
     create() { this.openDrawer('create', {}); },
     openDrawer(mode, record) {
-      this.drawer = { open: true, mode, record, history: [], loading: mode === 'view', form: { ...record }, errors: {}, saving: false, confirming: false };
+      this.drawer = { open: true, mode, record, history: [], activity: [], loading: mode === 'view', form: { ...record }, errors: {}, saving: false, confirming: false };
       if (mode === 'view') this.loadOne(record);
     },
     async loadOne(record) {
       try {
         const r = await api(`${c.endpoint}/${record.id}`);
         this.drawer.record = r; this.drawer.history = r.history || [];
+        if (this.type === 'guests') {
+          try { const a = await api('activity', { query: { type: 'guest', id: record.id } }); this.drawer.activity = a.items || []; }
+          catch { this.drawer.activity = []; }
+        }
       } catch (e) { toast(e.message, 'error'); }
       this.drawer.loading = false;
+    },
+    when(at) {
+      const s = String(at || '');
+      return (s.slice(0, 10) ? shortDay(s.slice(0, 10)) : '') + (s.slice(11, 16) ? ', ' + clockText(s.slice(11, 16)) : '');
+    },
+    async profilePdf() {
+      try { await pdf('profile', { subject_type: 'guest', subject_id: this.drawer.record.id }); }
+      catch (e) { toast(e.message, 'error'); }
     },
     close() { this.drawer.open = false; },
     /** Phone book picker for the phone field. */

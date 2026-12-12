@@ -5,7 +5,7 @@ export default function teeSheet() {
   return {
     date: BOOT.today, today: BOOT.today, sheet: null, loading: true, stale: false, error: '', seq: 0,
     slot: null, mode: 'overview', saving: false, formError: '',
-    players: [], editing: null, kind: 'member', q: '', results: [], searching: false, closed: false, skipBack: false, backTime: '', conflict: null, room: 4,
+    players: [], editing: null, kind: 'member', q: '', results: [], searching: false, closed: false, wholeFlight: false, skipBack: false, backTime: '', conflict: null, room: 4,
     note: '', limit: '', override: false,
     moveFlight: null, moveDate: '', moveTime: '', moveSlots: [], cancelling: null,
     range: { label: '' },
@@ -59,7 +59,7 @@ export default function teeSheet() {
     /* add or edit players */
     startBook() {
       this.mode = 'book'; this.editing = null; this.players = []; this.kind = 'member'; this.q = ''; this.results = [];
-      this.closed = false; this.skipBack = false; this.backTime = ''; this.conflict = null; this.formError = '';
+      this.closed = false; this.wholeFlight = false; this.skipBack = false; this.backTime = ''; this.conflict = null; this.formError = '';
       this.note = ''; this.limit = ''; this.override = false;
       this.room = this.slot.free;
     },
@@ -90,12 +90,17 @@ export default function teeSheet() {
     async savePlayers() {
       this.saving = true; this.formError = '';
       const players = this.players.map((p) => ({ type: p.type, id: p.id, notify: !!p.notify }));
+      if (this.mode === 'book' && this.wholeFlight && players.length < this.room) {
+        this.formError = 'A whole flight needs ' + this.room + ' players. Add ' + (this.room - players.length) + ' more, or book only the places you have.';
+        this.saving = false;
+        return;
+      }
       try {
         if (this.mode === 'edit') {
           await api('bookings/' + this.editing.id, { method: 'PATCH', body: { players, note: this.note, override_limit: this.override } });
           toast('Flight updated');
         } else {
-          const body = { date: this.date, time: this.slot.time, players, flight_closed: this.closed, skip_back9: this.skipBack, note: this.note, override_limit: this.override };
+          const body = { date: this.date, time: this.slot.time, players, flight_closed: this.closed || this.wholeFlight, skip_back9: this.skipBack, note: this.note, override_limit: this.override };
           if (this.backTime) body.back9_time = this.backTime;
           await api('bookings', { method: 'POST', body });
           toast('Booked for ' + clockText(this.slot.time));

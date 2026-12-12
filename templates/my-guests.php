@@ -77,7 +77,7 @@ nca_page_open( 'my-guests', 'My guests', 'People you bring to the club' );
 
 			<div class="mt-4 grid gap-4">
 				<div x-show="sheet.mode === 'existing'">
-					<label class="<?php nca_class( 'label' ); ?>" for="mg-guest">Guest</label>
+					<label class="<?php nca_class( 'label' ); ?>" for="mg-guest">Guest<?php nca_req(); ?></label>
 					<select id="mg-guest" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.guest_id">
 						<option value="">Pick a guest</option>
 						<template x-for="g in guests" :key="g.id"><option :value="g.id" x-text="g.name + ' · ' + g.phone"></option></template>
@@ -87,10 +87,10 @@ nca_page_open( 'my-guests', 'My guests', 'People you bring to the club' );
 				</div>
 
 				<div x-show="sheet.mode === 'new'" class="grid gap-4 sm:grid-cols-2">
-					<div><label class="<?php nca_class( 'label' ); ?>" for="mg-fn">First name</label><input id="mg-fn" type="text" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.first_name"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.first_name" x-text="sheet.errors.first_name"></p></div>
-					<div><label class="<?php nca_class( 'label' ); ?>" for="mg-ln">Last name</label><input id="mg-ln" type="text" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.last_name"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.last_name" x-text="sheet.errors.last_name"></p></div>
+					<div><label class="<?php nca_class( 'label' ); ?>" for="mg-fn">First name<?php nca_req(); ?></label><input id="mg-fn" type="text" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.first_name"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.first_name" x-text="sheet.errors.first_name"></p></div>
+					<div><label class="<?php nca_class( 'label' ); ?>" for="mg-ln">Last name<?php nca_req(); ?></label><input id="mg-ln" type="text" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.last_name"><p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.last_name" x-text="sheet.errors.last_name"></p></div>
 					<div class="sm:col-span-2">
-						<label class="<?php nca_class( 'label' ); ?>" for="mg-phone">Phone number</label>
+						<label class="<?php nca_class( 'label' ); ?>" for="mg-phone">Phone number<?php nca_req(); ?></label>
 						<div class="flex gap-2">
 							<input id="mg-phone" type="tel" inputmode="tel" autocomplete="off" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.phone" placeholder="0712 345 678">
 							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" x-show="hasContacts" @click="fromContacts" aria-label="Pick from contacts"><?php nca_icon( 'phone', 'size-4' ); ?><span class="hidden sm:inline">Contacts</span></button>
@@ -102,7 +102,7 @@ nca_page_open( 'my-guests', 'My guests', 'People you bring to the club' );
 				</div>
 
 				<div>
-					<label class="<?php nca_class( 'label' ); ?>" for="mg-date">Visit date</label>
+					<label class="<?php nca_class( 'label' ); ?>" for="mg-date">Visit date<?php nca_req(); ?></label>
 					<input id="mg-date" type="date" class="<?php nca_class( 'input' ); ?>" x-model="sheet.form.visit_date">
 					<p class="<?php nca_class( 'err' ); ?>" x-show="sheet.errors.visit_date" x-text="sheet.errors.visit_date"></p>
 				</div>

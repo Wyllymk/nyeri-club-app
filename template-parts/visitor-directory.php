@@ -11,8 +11,11 @@ $can_del  = $args['can_delete'] ?? true;
 		<label class="relative min-w-[12rem] flex-1">
 			<span class="sr-only">Search</span>
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
-			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Search" x-model="q" @input.debounce.300ms="reload">
+			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" x-bind:placeholder="by === 'name' ? 'Search by name' : by === 'phone' ? 'Search by phone' : by === 'email' ? 'Search by email' : by === 'id' ? 'Search by identity number' : 'Search name, phone, email or identity number'" x-model="q" @input.debounce.300ms="reload">
 		</label>
+		<select x-show="type === 'guests'" class="<?php nca_class( 'input' ); ?> !w-auto" x-model="by" @change="reload" aria-label="Search by">
+			<option value="">Everything</option><option value="name">Name</option><option value="phone">Phone</option><option value="email">Email</option><option value="id">Identity number</option>
+		</select>
 		<?php if ( current_user_can( 'nca_export' ) || current_user_can( 'nca_view_sheet' ) ) : ?>
 			<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="makePdf"><?php nca_icon( 'download' ); ?>PDF</button>
 		<?php endif; ?>
@@ -82,6 +85,24 @@ $can_del  = $args['can_delete'] ?? true;
 							</li>
 						</template>
 					</ul>
+				</div>
+				<div x-show="hasActivity" class="rounded-xl border border-slate-200 bg-surface/70 p-4">
+					<div class="mb-2 flex items-center justify-between gap-2">
+						<h3 class="<?php nca_class( 'label' ); ?> !mb-0">Activity</h3>
+						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="profilePdf"><?php nca_icon( 'download', 'size-4' ); ?>Profile PDF</button>
+					</div>
+					<ol class="grid max-h-64 gap-2 overflow-y-auto pr-1">
+						<template x-for="(e, i) in drawer.activity" :key="i">
+							<li class="flex items-start gap-3">
+								<span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700"><svg class="size-4 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + e.icon"/></svg></span>
+								<span class="min-w-0 flex-1">
+									<span class="block text-sm font-semibold" x-text="e.title"></span>
+									<span class="block text-[13px] text-slate-500" x-text="e.detail"></span>
+									<span class="block text-[11px] font-medium uppercase tracking-wide text-slate-400" x-text="when(e.at)"></span>
+								</span>
+							</li>
+						</template>
+					</ol>
 				</div>
 				<?php if ( 'suppliers' === $type && $can_add ) : ?>
 					<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="visitToday" :disabled="drawer.saving"><?php nca_icon( 'truck' ); ?>Book a visit today</button>

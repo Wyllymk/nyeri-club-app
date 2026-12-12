@@ -10,8 +10,13 @@ $filter = ! empty( $args['filter'] );
 		<label class="relative min-w-[12rem] flex-1">
 			<span class="sr-only">Search</span>
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
-			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Search" x-model="q" @input.debounce.300ms="reload">
+			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" x-bind:placeholder="by === 'name' ? 'Search by name' : by === 'number' ? 'Search by member number' : by === 'phone' ? 'Search by phone' : by === 'email' ? 'Search by email' : 'Search name, number, phone or email'" x-model="q" @input.debounce.300ms="reload">
 		</label>
+		<?php if ( 'staff' !== $type ) : ?>
+			<select class="<?php nca_class( 'input' ); ?> !w-auto" x-model="by" @change="reload" aria-label="Search by">
+				<option value="">Everything</option><option value="name">Name</option><option value="number">Member number</option><option value="phone">Phone</option><option value="email">Email</option>
+			</select>
+		<?php endif; ?>
 		<?php if ( $filter ) : ?>
 			<select class="<?php nca_class( 'input' ); ?> !w-auto" x-model="status" @change="reload" aria-label="Status">
 				<option value="all">All</option><option value="active">Active</option><option :value="type === 'members' ? 'suspended' : 'archived'" x-text="type === 'members' ? 'Suspended' : 'Archived'"></option>
@@ -79,8 +84,28 @@ $filter = ! empty( $args['filter'] );
 			<div x-show="history.length">
 				<h3 class="<?php nca_class( 'label' ); ?>">Recent bookings</h3>
 				<ul class="grid gap-1.5">
-					<template x-for="h in history" :key="h.id"><li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="shortDay(h.date) + ', ' + clock(h.time).t + ' ' + clock(h.time).p"></span><span class="<?php nca_class( 'pill' ); ?>" :class="h.status === 'booked' ? 'bg-fairway-50 text-fairway-700' : 'bg-slate-100 text-slate-500'" x-text="h.status"></span></li></template>
+					<template x-for="h in history" :key="h.id"><li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="shortDay(h.date) + ', ' + clock(h.time)"></span><span class="<?php nca_class( 'pill' ); ?>" :class="h.status === 'booked' ? 'bg-fairway-50 text-fairway-700' : 'bg-slate-100 text-slate-500'" x-text="h.status"></span></li></template>
 				</ul>
+			</div>
+			<div x-show="activity.length || activityBusy" class="rounded-xl border border-slate-200 bg-surface/70 p-4">
+				<div class="mb-2 flex items-center justify-between gap-2">
+					<h3 class="<?php nca_class( 'label' ); ?> !mb-0">Activity</h3>
+					<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="profilePdf"><?php nca_icon( 'download', 'size-4' ); ?>Profile PDF</button>
+				</div>
+				<p x-show="activityBusy" class="text-sm text-slate-500">Loading activity</p>
+				<ol class="grid max-h-72 gap-2 overflow-y-auto pr-1">
+					<template x-for="(e, i) in activity" :key="i">
+						<li class="flex items-start gap-3">
+							<span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700"><svg class="size-4 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + e.icon"/></svg></span>
+							<span class="min-w-0 flex-1">
+								<span class="block text-sm font-semibold" x-text="e.title"></span>
+								<span class="block text-[13px] text-slate-500" x-text="e.detail"></span>
+								<span class="block text-[11px] font-medium uppercase tracking-wide text-slate-400" x-text="when(e.at)"></span>
+							</span>
+						</li>
+					</template>
+				</ol>
+				<p x-show="!activityBusy && !activity.length" class="text-sm text-slate-500">No activity recorded yet.</p>
 			</div>
 			<div class="grid grid-cols-2 gap-2.5">
 				<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="edit"><?php nca_icon( 'pencil' ); ?>Edit</button>
@@ -120,8 +145,8 @@ $filter = ! empty( $args['filter'] );
 			<div class="grid gap-4 sm:grid-cols-2">
 				<template x-for="f in fields" :key="f.key">
 					<div :class="f.wide ? 'sm:col-span-2' : ''">
-						<label class="<?php nca_class( 'label' ); ?>" :for="'pf-' + f.key" x-text="f.label"></label>
-						<input :id="'pf-' + f.key" :type="f.type" :inputmode="f.mode" :list="f.list" class="<?php nca_class( 'input' ); ?>" x-model="form[f.key]" :placeholder="f.ph" :autocomplete="f.auto || 'off'">
+						<label class="<?php nca_class( 'label' ); ?>" :for="'pf-' + f.key"><span x-text="f.label"></span><span class="nca-req" x-show="f.req" aria-hidden="true">*</span></label>
+						<input :id="'pf-' + f.key" :type="f.type" :inputmode="f.mode" :list="f.list" class="<?php nca_class( 'input' ); ?>" x-model="form[f.key]" :placeholder="f.ph" :autocomplete="f.auto || 'off'" :required="f.req" :aria-required="f.req ? 'true' : 'false'">
 						<p class="<?php nca_class( 'hint' ); ?>" x-show="f.hint && !errors[f.key]" x-text="'Format: ' + f.hint"></p>
 						<p class="<?php nca_class( 'err' ); ?>" x-show="errors[f.key]" x-text="errors[f.key]"></p>
 					</div>
