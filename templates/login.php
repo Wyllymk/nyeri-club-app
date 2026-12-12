@@ -97,9 +97,9 @@ $site  = $s['club_website'] ?? '';
 			</div>
 
 			<?php if ( $phone ) : ?>
-				<div class="relative mt-5 grid gap-2 rounded-2xl border border-slate-200/70 bg-white/60 p-4 text-center text-sm text-slate-600 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+				<div class="relative mt-5 grid gap-2 rounded-2xl border border-slate-200/70 bg-white/70 p-4 text-center text-sm text-slate-700 backdrop-blur dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-100">
 					<p class="font-medium">Trouble signing in?</p>
-					<a class="<?php nca_class( 'primary' ); ?> mx-auto w-full max-w-xs justify-center" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php nca_icon( 'phone', 'size-4' ); ?>Call</a>
+					<a class="<?php nca_class( 'primary' ); ?> mx-auto w-full max-w-xs justify-center" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php nca_icon( 'phone', 'size-4' ); ?>Call office</a>
 				</div>
 			<?php else : ?>
 				<p class="relative mt-5 text-center text-sm text-slate-500">New here? The club office creates your account.</p>
