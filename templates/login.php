@@ -96,16 +96,10 @@ $site  = $s['club_website'] ?? '';
 				</div>
 			</div>
 
-			<?php if ( $phone || $email || $site ) : ?>
-				<div class="relative mt-5 grid gap-2 rounded-2xl border border-slate-200/70 bg-white/60 p-4 text-center text-sm text-slate-600 backdrop-blur">
-					<?php if ( $phone ) : ?>
-						<p class="font-medium">Trouble signing in?</p>
-						<a class="<?php nca_class( 'primary' ); ?> mx-auto w-full max-w-xs justify-center" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php nca_icon( 'phone', 'size-4' ); ?>Call the club office: <?php echo esc_html( $phone ); ?></a>
-					<?php endif; ?>
-					<div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
-						<?php if ( $email ) : ?><a class="<?php nca_class( 'link' ); ?>" href="mailto:<?php echo esc_attr( $email ); ?>"><?php echo esc_html( $email ); ?></a><?php endif; ?>
-						<?php if ( $site ) : ?><a class="<?php nca_class( 'link' ); ?>" href="<?php echo esc_url( $site ); ?>" target="_blank" rel="noopener">Club website</a><?php endif; ?>
-					</div>
+			<?php if ( $phone ) : ?>
+				<div class="relative mt-5 grid gap-2 rounded-2xl border border-slate-200/70 bg-white/60 p-4 text-center text-sm text-slate-600 backdrop-blur dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
+					<p class="font-medium">Trouble signing in?</p>
+					<a class="<?php nca_class( 'primary' ); ?> mx-auto w-full max-w-xs justify-center" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php nca_icon( 'phone', 'size-4' ); ?>Call</a>
 				</div>
 			<?php else : ?>
 				<p class="relative mt-5 text-center text-sm text-slate-500">New here? The club office creates your account.</p>
