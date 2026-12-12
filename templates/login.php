@@ -15,7 +15,7 @@ $site  = $s['club_website'] ?? '';
 
 			<div class="relative">
 				<div class="flex items-center gap-3">
-					<span class="grid size-14 place-items-center rounded-2xl bg-white/12 ring-1 ring-white/25 backdrop-blur-md"><?php nca_logo( 'size-11' ); ?></span>
+					<span class="grid size-14 place-items-center rounded-2xl bg-transparent ring-1 ring-white/25"><?php nca_logo( 'size-11' ); ?></span>
 					<span class="text-sm font-semibold uppercase tracking-[0.22em] text-gold-200"><?php echo esc_html( $s['club_name'] ); ?></span>
 				</div>
 				<h1 class="mt-10 text-[42px] font-bold leading-[1.05] tracking-tight">
