@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 		</span>
 		<div class="grid gap-2">
 			<label class="<?php nca_class( 'soft', 'sm' ); ?> cursor-pointer"><?php nca_icon( 'camera', 'size-4' ); ?>Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label>
-			<button type="button" class="text-left text-[13px] font-semibold text-rose-600" x-show="avatar" @click="dropAvatar">Remove picture</button>
+			<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="avatar" @click="dropAvatar">Remove picture</button>
 		</div>
 	</div>
 

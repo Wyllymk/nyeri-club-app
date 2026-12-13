@@ -4,11 +4,21 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.8.4' );
+define( 'NCA_THEME_VERSION', '2.8.6' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
 NCA_Theme_Updater::init();
+
+/** Let WordPress update this theme on its own. */
+add_filter(
+	'auto_update_theme',
+	static function ( $update, $item ) {
+		return ( is_object( $item ) && NCA_Theme_Updater::SLUG === ( $item->theme ?? '' ) ) ? true : $update;
+	},
+	10,
+	2
+);
 
 add_action(
 	'after_setup_theme',

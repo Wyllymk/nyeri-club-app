@@ -7,7 +7,7 @@ const NAME = [REQ(F('first_name', 'First name', 'text', { auto: 'off' })), REQ(F
 const CFG = {
   members: {
     label: 'members', one: 'member', off: 'suspended', invite: true,
-    fields: [...NAME, REQ(F('member_no', 'Member number')), F('phone', 'Phone', 'tel', { mode: 'tel', ph: '0712 345 678' }), F('email', 'Email', 'email', { wide: true, mode: 'email' })],
+    fields: [...NAME, REQ(F('member_no', 'Member number')), F('phone', 'Phone', 'tel', { mode: 'tel', ph: '0712 345 678' }), REQ(F('email', 'Email', 'email', { wide: true, mode: 'email' }))],
     sub: (m) => `#${m.member_no} · ${m.email}`,
     rows: (m) => [['Member number', m.member_no], ['Email', m.email], ['Phone', m.phone || 'None'], ['Chairman', m.chairman ? 'Yes' : 'No'], ['SMS reminders', m.optout_sms ? 'Opted out' : 'On'], ['Email reminders', m.optout_email ? 'Opted out' : 'On'], ['Joined', shortDay(m.created)]],
   },
@@ -19,7 +19,7 @@ const CFG = {
   },
   staff: {
     label: 'staff', one: 'staff member', off: 'suspended', invite: true,
-    fields: [...NAME, REQ(F('title', 'Title', 'text', { wide: true, list: 'nca-titles', ph: 'Club admin, General manager, Chairman' })), F('phone', 'Phone', 'tel', { mode: 'tel' }), F('email', 'Email', 'email', { mode: 'email' })],
+    fields: [...NAME, REQ(F('title', 'Title', 'text', { wide: true, list: 'nca-titles', ph: 'Club admin, General manager' })), F('phone', 'Phone', 'tel', { mode: 'tel' }), REQ(F('email', 'Email', 'email', { mode: 'email' }))],
     sub: (m) => `${m.title} · ${m.email}`,
     rows: (m) => [['Title', m.title], ['Email', m.email], ['Phone', m.phone || 'None'], ['SMS reminders', m.optout_sms ? 'Opted out' : 'On'], ['Email reminders', m.optout_email ? 'Opted out' : 'On']],
   },

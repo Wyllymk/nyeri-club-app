@@ -98,7 +98,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 								</span>
 								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="visit(m)">Book today</button>
 								<button type="button" class="<?php nca_class( 'icon_btn', 'sm' ); ?> !size-9" @click="editMember(m)" aria-label="Edit member"><?php nca_icon( 'pencil', 'size-4' ); ?></button>
-								<button type="button" class="inline-flex size-9 items-center justify-center rounded-2xl text-rose-600 hover:bg-rose-50" @click="removeMember(m)" aria-label="Delete member" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'trash-2', 'size-4' ); ?></button>
+								<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?> !size-9 !min-h-9 !px-0" @click="removeMember(m)" aria-label="Delete member" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'trash-2', 'size-4' ); ?></button>
 							</li>
 						</template>
 						<li x-show="!members.length" class="rounded-xl bg-surface/70 p-3 text-sm text-slate-500">No members yet. Add the people from this club.</li>
@@ -111,7 +111,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<div class="grid gap-4 sm:grid-cols-2">
 					<template x-for="f in fields" :key="f.key">
 						<div :class="f.wide ? 'sm:col-span-2' : ''">
-							<label class="<?php nca_class( 'label' ); ?>" x-text="f.label"></label>
+							<label class="<?php nca_class( 'label' ); ?>"><span x-text="f.label"></span><span class="nca-req" x-show="f.req" aria-hidden="true">*</span></label>
 							<textarea x-show="f.area" class="<?php nca_class( 'input' ); ?> min-h-20 py-3" x-model="drawer.form[f.key]"></textarea>
 							<label x-show="!f.area && f.check" class="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3">
 								<span class="text-sm font-semibold">Reciprocating</span>
@@ -133,7 +133,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<div class="grid gap-4 sm:grid-cols-2">
 					<template x-for="f in memberFields" :key="f.key">
 						<div>
-							<label class="<?php nca_class( 'label' ); ?>" x-text="f.label"></label>
+							<label class="<?php nca_class( 'label' ); ?>"><span x-text="f.label"></span><span class="nca-req" x-show="f.req" aria-hidden="true">*</span></label>
 							<input :type="f.type || 'text'" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" autocomplete="off">
 							<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors[f.key]" x-text="drawer.errors[f.key]"></p>
 						</div>

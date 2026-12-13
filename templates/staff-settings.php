@@ -119,7 +119,7 @@ $field = static function () {
 					<span class="grid size-24 place-items-center overflow-hidden rounded-full bg-slate-100"><img x-show="logo" :src="logo" alt="" class="size-24 object-contain" width="96" height="96"><span x-show="!logo" class="text-slate-400"><?php nca_icon( 'image', 'size-8' ); ?></span></span>
 					<div class="grid gap-2">
 						<label class="<?php nca_class( 'soft', 'sm' ); ?> cursor-pointer"><?php nca_icon( 'upload', 'size-4' ); ?>Upload logo<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickLogo"></label>
-						<button type="button" class="text-left text-[13px] font-semibold text-rose-600" x-show="logo" @click="dropLogo">Remove logo</button>
+						<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="logo" @click="dropLogo">Remove logo</button>
 					</div>
 				</div>
 			</div>

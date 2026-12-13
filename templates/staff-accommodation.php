@@ -51,7 +51,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 
 			<div x-show="drawer.mode === 'create'" class="grid gap-4">
 				<label>
-					<span class="<?php nca_class( 'label' ); ?>">Guest</span>
+					<span class="<?php nca_class( 'label' ); ?>">Guest<?php nca_req(); ?></span>
 					<select class="<?php nca_class( 'input' ); ?>" x-model="drawer.form.guest_id">
 						<option value="">Pick a guest</option>
 						<template x-for="g in guests" :key="g.id"><option :value="g.id" x-text="g.name + ' · ' + g.phone"></option></template>
@@ -61,7 +61,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<div class="grid gap-4 sm:grid-cols-2">
 					<template x-for="f in fields" :key="f.key">
 						<div :class="f.wide ? 'sm:col-span-2' : ''">
-							<label class="<?php nca_class( 'label' ); ?>" x-text="f.label"></label>
+							<label class="<?php nca_class( 'label' ); ?>"><span x-text="f.label"></span><span class="nca-req" x-show="f.req" aria-hidden="true">*</span></label>
 							<textarea x-show="f.area" class="<?php nca_class( 'input' ); ?> min-h-24 py-3" x-model="drawer.form[f.key]"></textarea>
 							<input x-show="!f.area" :type="f.type" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]">
 							<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors[f.key]" x-text="drawer.errors[f.key]"></p>

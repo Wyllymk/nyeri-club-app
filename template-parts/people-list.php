@@ -62,7 +62,7 @@ $filter = ! empty( $args['filter'] );
 
 <!-- View, edit and create modal -->
 <div x-data="personModal('<?php echo esc_attr( $type ); ?>')" x-show="open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close" @nca-person.window="show">
-	<datalist id="nca-titles"><option value="Club admin"></option><option value="General manager"></option><option value="Chairman"></option><option value="Golf admin"></option><option value="Captain"></option></datalist>
+	<datalist id="nca-titles"><option value="Club admin"></option><option value="General manager"></option><option value="Captain"></option></datalist>
 	<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="open" aria-modal="true" :aria-label="title">
 		<div class="mb-4 flex items-start justify-between gap-3">
 			<h2 class="text-xl font-bold tracking-tight" x-text="title"></h2>
@@ -76,7 +76,7 @@ $filter = ! empty( $args['filter'] );
 			<div class="flex items-center gap-3.5">
 				<img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 shrink-0 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 shrink-0 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span>
 				<div class="min-w-0"><div class="truncate text-lg font-bold" x-text="record.name"></div><span class="<?php nca_class( 'pill' ); ?> mt-1" :class="pillClass(record)" x-text="pillText(record)"></span>
-				<div class="mt-1.5 flex flex-wrap items-center gap-3" x-show="hasAvatar"><label class="cursor-pointer text-[13px] font-semibold text-brand-600">Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="text-[13px] font-semibold text-rose-600" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
+				<div class="mt-1.5 flex flex-wrap items-center gap-3" x-show="hasAvatar"><label class="cursor-pointer text-[13px] font-semibold text-brand-600">Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
 			</div>
 			<dl class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
 				<template x-for="r in rows" :key="r.label"><div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="r.value"></dd></div></template>
@@ -113,7 +113,7 @@ $filter = ! empty( $args['filter'] );
 				<button type="button" class="<?php nca_class( 'danger' ); ?> col-span-2" @click="toggleStatus" :disabled="saving"><span x-text="record.status === 'active' ? 'Suspend' : 'Reactivate'"></span></button>
 			</div>
 			<div x-show="canDelete" class="grid gap-2">
-				<button type="button" class="text-center text-sm font-semibold text-rose-600" x-show="!confirming" @click="confirming = true">Delete permanently</button>
+				<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?> w-full" x-show="!confirming" @click="confirming = true">Delete permanently</button>
 				<div x-show="confirming" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl border border-rose-200 bg-rose-50 p-3.5">
 					<p class="text-sm font-semibold text-rose-700">Delete this record for good? Upcoming bookings lose this person. Past bookings keep the name only as a former member. This cannot be undone.</p>
 					<div class="mt-3 grid grid-cols-2 gap-2"><button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="confirming = false">Keep</button><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" @click="remove" :disabled="saving">Delete</button></div>
@@ -123,10 +123,10 @@ $filter = ! empty( $args['filter'] );
 
 		<!-- Form -->
 		<div x-show="!loading && (mode === 'edit' || mode === 'create')" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
-			<div class="flex items-center gap-3" x-show="mode === 'edit' && hasAvatar"><img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span><div class="flex flex-wrap items-center gap-3"><label class="<?php nca_class( 'soft', 'sm' ); ?> cursor-pointer"><?php nca_icon( 'camera', 'size-4' ); ?>Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="text-[13px] font-semibold text-rose-600" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
+			<div class="flex items-center gap-3" x-show="mode === 'edit' && hasAvatar"><img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span><div class="flex flex-wrap items-center gap-3"><label class="<?php nca_class( 'soft', 'sm' ); ?> cursor-pointer"><?php nca_icon( 'camera', 'size-4' ); ?>Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
 			<?php if ( 'staff' === $type ) : ?>
 				<div>
-					<label class="<?php nca_class( 'label' ); ?>" for="pf-staff_role">Staff role</label>
+					<label class="<?php nca_class( 'label' ); ?>" for="pf-staff_role">Staff role<?php nca_req(); ?></label>
 					<select id="pf-staff_role" class="<?php nca_class( 'input' ); ?>" x-model="form.staff_role" x-show="mode === 'create' || canSwitchRole">
 						<option value="reception">Reception</option>
 						<option value="gate">Gate</option>
@@ -136,7 +136,7 @@ $filter = ! empty( $args['filter'] );
 					<p class="<?php nca_class( 'hint' ); ?>">Reception and gate work at the front desk. Club admin and the general manager see the office pages.</p>
 				</div>
 			<?php endif; ?>
-			<?php if ( 'members' === $type && current_user_can( 'manage_options' ) ) : ?>
+			<?php if ( 'members' === $type && ( current_user_can( 'manage_options' ) || in_array( 'general_manager', (array) wp_get_current_user()->roles, true ) ) ) : ?>
 				<label class="flex items-center justify-between gap-3 rounded-2xl border border-edge bg-surface/80 px-4 py-3">
 					<span><span class="block text-sm font-semibold">Chairman of the club</span><span class="block text-xs text-slate-500">The member keeps this account and gains the chairman rights.</span></span>
 					<input type="checkbox" class="size-5 accent-brand-500" x-model="form.chairman">

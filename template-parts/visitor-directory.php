@@ -115,7 +115,7 @@ $can_del  = $args['can_delete'] ?? true;
 				</div>
 				<?php if ( $can_del ) : ?>
 					<div class="grid gap-2">
-						<button type="button" class="text-center text-sm font-semibold text-rose-600" x-show="!drawer.confirming" @click="drawer.confirming = true">Delete permanently</button>
+						<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?> w-full" x-show="!drawer.confirming" @click="drawer.confirming = true">Delete permanently</button>
 						<div x-show="drawer.confirming" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl border border-rose-200 bg-rose-50 p-3.5">
 							<p class="text-sm font-semibold text-rose-700">Delete this record and its visits? This cannot be undone.</p>
 							<div class="mt-3 grid grid-cols-2 gap-2">
@@ -131,7 +131,7 @@ $can_del  = $args['can_delete'] ?? true;
 				<div class="grid gap-4 sm:grid-cols-2">
 					<template x-for="f in fields" :key="f.key">
 						<div :class="f.wide ? 'sm:col-span-2' : ''">
-							<label class="<?php nca_class( 'label' ); ?>" :for="'vf-' + f.key" x-text="f.label"></label>
+							<label class="<?php nca_class( 'label' ); ?>" :for="'vf-' + f.key"><span x-text="f.label"></span><span class="nca-req" x-show="f.req" aria-hidden="true">*</span></label>
 							<template x-if="f.area">
 								<textarea :id="'vf-' + f.key" class="<?php nca_class( 'input' ); ?> min-h-24 py-3" x-model="drawer.form[f.key]"></textarea>
 							</template>

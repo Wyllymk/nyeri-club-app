@@ -19,6 +19,29 @@ final class NCA_Theme_Updater {
 		add_filter( 'pre_set_site_transient_update_themes', array( __CLASS__, 'check' ) );
 		add_filter( 'themes_api', array( __CLASS__, 'info' ), 10, 3 );
 		add_action( 'init', array( __CLASS__, 'serve' ), 1 );
+		add_action( 'load-update-core.php', array( __CLASS__, 'refresh_check' ) );
+		add_action( 'load-themes.php', array( __CLASS__, 'refresh_check' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'token_notice' ) );
+	}
+
+	/** Say why updates cannot be checked, instead of failing in silence. */
+	public static function token_notice(): void {
+		if ( ! current_user_can( 'update_themes' ) || '' !== self::token() ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p><strong>Nyeri Club App updates:</strong> add <code>define( \'NCA_GITHUB_TOKEN\', \'github_pat_...\' );</code> to wp-config.php so WordPress can read the private GitHub releases.</p></div>';
+	}
+
+	/** Drop a stale WordPress update cache, so the Themes and Updates screens ask GitHub again. */
+	public static function refresh_check(): void {
+		if ( ! current_user_can( 'update_themes' ) ) {
+			return;
+		}
+		$t = get_site_transient( 'update_themes' );
+		if ( is_object( $t ) && ! empty( $t->last_checked ) && ( time() - (int) $t->last_checked ) < 5 * MINUTE_IN_SECONDS ) {
+			return;
+		}
+		delete_site_transient( 'update_themes' );
 	}
 
 	public static function repo(): string {
@@ -96,7 +119,8 @@ final class NCA_Theme_Updater {
 		if ( ! is_object( $transient ) || empty( $transient->checked ) ) {
 			return $transient;
 		}
-		$rel = self::release();
+		// Ask GitHub again on every update check, so a new release appears at once.
+		$rel = self::release( true );
 		if ( ! $rel || empty( $rel['asset'] ) || ! version_compare( NCA_THEME_VERSION, $rel['version'], '<' ) ) {
 			return $transient;
 		}
@@ -162,7 +186,7 @@ final class NCA_Theme_Updater {
 			exit( 'Forbidden' );
 		}
 
-		$rel = self::release();
+		$rel = self::release( true );
 		if ( ! $rel || empty( $rel['asset'] ) || version_compare( $rel['version'], $v, '<' ) ) {
 			status_header( 404 );
 			exit( 'Not found' );

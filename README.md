@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.8.4
+- **Version:** 2.8.6
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -40,7 +40,7 @@ define( 'NCA_GITHUB_TOKEN', 'github_pat_...' );
 The token stays on the server. The theme asks this site for the zip, and this site fetches
 it from GitHub with the token. The link is signed and tied to a version.
 
-Clear the check by deleting the transient `nca_release_theme`.
+The update screen asks GitHub on every check, so a new release appears at once. WordPress may auto-update this theme.
 
 ## Release a new version
 
@@ -74,6 +74,16 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.8.6 — 13 December 2026
+
+- The theme now allows WordPress to auto-update it.
+- The update check asks GitHub on every run, so a new release shows at once.
+- The chairman is a member, not staff. The general manager can make a member chairman and change him back.
+- Required inputs show a red asterisk across the app.
+- Every delete button uses the red danger button style.
+- The offline page, login page, help centre and privacy page now describe the Nyeri Club app for golf and visitor management, not only tee bookings.
+- Removed the white square behind the maskable app icon and the square ring around the desktop login logo. The manifest and browser icons now carry a version so a new icon is picked up.
 
 ### 2.8.4 — 12 December 2026
 

@@ -5,7 +5,7 @@ get_header();
 $user  = wp_get_current_user();
 $today = NCA\Core\Clock::today();
 $day   = NCA\Core\Clock::at( $today, '00:00' )->format( 'l j F' );
-nca_page_open( 'home', 'Home', 'Your golf and your guests' );
+nca_page_open( 'home', 'Home', 'Your tee times and your guests' );
 ?>
 <div x-data="memberHome" class="grid gap-6">
 	<section class="<?php nca_class( 'card_pad' ); ?> relative overflow-hidden">

@@ -1,5 +1,5 @@
 <?php
-/** Slim frame for members on pages other than the booking page. */
+/** Slim frame for members on pages other than the tee sheet. */
 defined( 'ABSPATH' ) || exit;
 $user = wp_get_current_user();
 ?>

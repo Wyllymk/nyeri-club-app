@@ -17,7 +17,7 @@ function nca_util( string $key ): string {
 			'primary'     => $btn . ' bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-[0_16px_34px_-16px_rgba(15,97,69,0.95)] ring-1 ring-white/25 hover:brightness-[1.06]',
 			'soft'        => $btn . ' nca-soft',
 			'gold'        => $btn . ' bg-gradient-to-br from-gold-300 to-gold-500 text-brand-900 shadow-[0_16px_34px_-18px_rgba(171,132,56,0.9)] ring-1 ring-white/40 hover:brightness-[1.04]',
-			'danger'      => $btn . ' border border-rose-200/80 bg-rose-50/80 text-rose-700 backdrop-blur-xl hover:bg-rose-100',
+			'danger'      => $btn . ' border border-rose-200/80 bg-rose-50/80 text-rose-700 backdrop-blur-xl hover:bg-rose-100 dark:border-rose-700/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:bg-rose-900/50',
 			'green'       => $btn . ' bg-fairway-500 text-white shadow-[0_8px_20px_-6px_rgba(28,155,107,0.55)] hover:bg-fairway-600',
 			'sm'          => '!min-h-9 !px-3.5 !text-[13px]',
 			'input'       => 'nca-field w-full min-h-12 rounded-xl px-4 text-base disabled:opacity-60',

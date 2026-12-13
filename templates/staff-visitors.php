@@ -59,36 +59,37 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 
 	<ul x-show="!loading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5">
 		<template x-for="r in rows" :key="r.kind + '-' + r.id">
-			<li class="<?php nca_class( 'glass' ); ?> flex flex-wrap items-center gap-3 rounded-3xl p-3.5">
-				<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-white" x-text="initials(r)"></span>
-				<span class="min-w-0 flex-1">
-					<span class="flex flex-wrap items-center gap-2">
-						<span class="truncate text-[15px] font-bold" x-text="r.name"></span>
-						<span class="<?php nca_class( 'pill' ); ?>" :class="kindTone(r.kind)" x-text="kindPill(r.kind)"></span>
-					</span>
-					<span class="block truncate text-sm text-slate-500" x-text="r.detail + (r.phone ? ' · ' + r.phone : '')"></span>
-				</span>
-				<span class="flex flex-col items-end gap-1">
-					<span class="<?php nca_class( 'pill' ); ?>" :class="statusTone(r)" x-text="statusText(r)"></span>
+			<li class="<?php nca_class( 'glass' ); ?> rounded-3xl p-3.5">
+				<div class="flex items-start gap-3">
+					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-white" x-text="initials(r)"></span>
+					<div class="min-w-0 flex-1">
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="break-words text-[15px] font-bold" x-text="r.name"></span>
+							<span class="<?php nca_class( 'pill' ); ?>" :class="kindTone(r.kind)" x-text="kindPill(r.kind)"></span>
+						</div>
+						<span class="mt-0.5 block break-words text-sm text-slate-500" x-text="r.detail"></span>
+						<span class="mt-0.5 block break-words text-xs text-slate-400" x-show="r.phone" x-text="r.phone"></span>
+					</div>
+					<span class="<?php nca_class( 'pill' ); ?> shrink-0" :class="statusTone(r)" x-text="statusText(r)"></span>
+				</div>
+				<div class="mt-2 flex flex-wrap items-center gap-2">
 					<span class="text-xs font-medium text-slate-500" x-show="r.in" x-text="'In ' + time(r.in)"></span>
 					<span class="text-xs font-medium text-slate-500" x-show="r.out" x-text="'Out ' + time(r.out)"></span>
-				</span>
-				<span class="flex flex-wrap items-center gap-2">
 					<template x-if="r.kind === 'stay'">
-						<span class="flex gap-2">
+						<span class="flex flex-wrap gap-2">
 							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="!r.in" @click="stayPunch(r, 'in')"><?php nca_icon( 'log-in', 'size-4' ); ?>Check in</button>
 							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'away')"><?php nca_icon( 'footprints', 'size-4' ); ?>Out for a while</button>
 							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'out')"><?php nca_icon( 'log-out', 'size-4' ); ?>Check out</button>
 						</span>
 					</template>
 					<template x-if="r.kind !== 'stay'">
-						<span class="flex gap-2">
+						<span class="flex flex-wrap gap-2">
 							<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?>" x-show="!r.in && r.status !== 'unapproved'" @click="ask(r)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
 							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="out(r)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
 							<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?>" x-show="r.status === 'unapproved'" @click="approve(r)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
 						</span>
 					</template>
-				</span>
+				</div>
 			</li>
 		</template>
 	</ul>
@@ -138,10 +139,10 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 
 		<div x-show="reg.step === 'new'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
 			<div class="grid gap-3 sm:grid-cols-2">
-				<label><span class="<?php nca_class( 'label' ); ?>">First name</span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.first_name" autocomplete="off"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.first_name" x-text="reg.errors.first_name"></span></label>
-				<label><span class="<?php nca_class( 'label' ); ?>">Last name</span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.last_name" autocomplete="off"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.last_name" x-text="reg.errors.last_name"></span></label>
+				<label><span class="<?php nca_class( 'label' ); ?>">First name<?php nca_req(); ?></span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.first_name" autocomplete="off"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.first_name" x-text="reg.errors.first_name"></span></label>
+				<label><span class="<?php nca_class( 'label' ); ?>">Last name<?php nca_req(); ?></span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.last_name" autocomplete="off"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.last_name" x-text="reg.errors.last_name"></span></label>
 				<label>
-					<span class="<?php nca_class( 'label' ); ?>">Phone</span>
+					<span class="<?php nca_class( 'label' ); ?>">Phone<?php nca_req(); ?></span>
 					<div class="flex gap-2">
 						<input type="tel" class="<?php nca_class( 'input' ); ?>" x-model="reg.form.phone" placeholder="0712 345 678">
 						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" x-show="hasContacts" @click="fromContacts()" aria-label="Pick from contacts"><?php nca_icon( 'phone', 'size-4' ); ?><span class="hidden sm:inline">Contacts</span></button>
@@ -156,9 +157,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 		<div x-show="reg.step === 'details' || reg.step === 'new'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
 			<div class="rounded-2xl bg-brand-50/80 p-3 text-sm font-semibold text-brand-800" x-show="reg.guest" x-text="reg.guest ? reg.guest.name + ' · ' + reg.guest.phone : ''"></div>
 			<div class="grid gap-3 sm:grid-cols-2">
-				<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="reg.date"></label>
+				<label><span class="<?php nca_class( 'label' ); ?>">Visit date<?php nca_req(); ?></span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="reg.date"></label>
 				<div>
-					<span class="<?php nca_class( 'label' ); ?>">Who is the host?</span>
+					<span class="<?php nca_class( 'label' ); ?>">Who is the host?<?php nca_req(); ?></span>
 					<div x-show="canCourtesy" class="nca-seg grid-cols-2" role="tablist">
 						<button type="button" role="tab" :aria-selected="reg.hostMode === 'member'" @click="setHostMode('member')">Member</button>
 						<button type="button" role="tab" :aria-selected="reg.hostMode === 'courtesy'" @click="setHostMode('courtesy')">Courtesy</button>

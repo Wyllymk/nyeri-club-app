@@ -15,7 +15,7 @@ $site  = $s['club_website'] ?? '';
 
 			<div class="relative">
 				<div class="flex items-center gap-3">
-					<span class="grid size-14 place-items-center rounded-2xl bg-transparent ring-1 ring-white/25"><?php nca_logo( 'size-11' ); ?></span>
+					<?php nca_logo( 'size-12' ); ?>
 					<span class="text-sm font-semibold uppercase tracking-[0.22em] text-gold-200"><?php echo esc_html( $s['club_name'] ); ?></span>
 				</div>
 				<h1 class="mt-10 text-[42px] font-bold leading-[1.05] tracking-tight">
@@ -38,7 +38,7 @@ $site  = $s['club_website'] ?? '';
 			<div class="relative flex flex-col items-center text-center lg:hidden">
 				<?php nca_logo( 'size-20 drop-shadow-[0_14px_26px_rgba(15,97,69,0.35)]' ); ?>
 				<h1 class="mt-3 text-2xl font-bold tracking-tight"><?php echo esc_html( $s['club_name'] ); ?></h1>
-				<p class="text-sm text-slate-600">Sign in to book your tee time</p>
+				<p class="text-sm text-slate-600">Sign in to the Nyeri Club app</p>
 			</div>
 
 			<div class="relative mt-5 hidden lg:block">

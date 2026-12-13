@@ -171,8 +171,8 @@ const DIR = {
   guests: {
     one: 'guest', label: 'guests', endpoint: 'guests', load: (q, page, status, by) => api('guests', { query: { q, page, per_page: 20, status, by } }),
     fields: [
-      { key: 'first_name', label: 'First name' }, { key: 'last_name', label: 'Last name' },
-      { key: 'phone', label: 'Phone', type: 'tel', ph: '0712 345 678' }, { key: 'email', label: 'Email', type: 'email' },
+      { key: 'first_name', label: 'First name', req: true }, { key: 'last_name', label: 'Last name', req: true },
+      { key: 'phone', label: 'Phone', type: 'tel', ph: '0712 345 678', req: true }, { key: 'email', label: 'Email', type: 'email' },
       { key: 'id_number', label: 'Identity number' }, { key: 'notes', label: 'Notes', area: true, wide: true },
     ],
     sub: (g) => `${g.phone}${g.id_number ? ' · ' + g.id_number : ''}`,
@@ -191,8 +191,8 @@ const DIR = {
   suppliers: {
     one: 'supplier', label: 'suppliers', endpoint: 'suppliers', load: (q, page, status) => api('suppliers', { query: { q, page, per_page: 20, status } }),
     fields: [
-      { key: 'company', label: 'Company', wide: true }, { key: 'contact_first_name', label: 'Contact first name' },
-      { key: 'contact_last_name', label: 'Contact last name' }, { key: 'phone', label: 'Phone', type: 'tel' },
+      { key: 'company', label: 'Company', wide: true, req: true }, { key: 'contact_first_name', label: 'Contact first name', req: true },
+      { key: 'contact_last_name', label: 'Contact last name', req: true }, { key: 'phone', label: 'Phone', type: 'tel', req: true },
       { key: 'email', label: 'Email', type: 'email' }, { key: 'vehicle', label: 'Vehicle number' },
       { key: 'id_number', label: 'Identity number' }, { key: 'notes', label: 'Notes', area: true, wide: true },
     ],
@@ -204,8 +204,8 @@ const DIR = {
   'accom-guests': {
     one: 'guest', label: 'guests', endpoint: 'accommodation/guests', load: (q, page) => api('accommodation/guests', { query: { q, page, per_page: 20 } }),
     fields: [
-      { key: 'first_name', label: 'First name' }, { key: 'last_name', label: 'Last name' },
-      { key: 'phone', label: 'Phone', type: 'tel' }, { key: 'email', label: 'Email', type: 'email' },
+      { key: 'first_name', label: 'First name', req: true }, { key: 'last_name', label: 'Last name', req: true },
+      { key: 'phone', label: 'Phone', type: 'tel', req: true }, { key: 'email', label: 'Email', type: 'email' },
       { key: 'id_number', label: 'Identity number' }, { key: 'vehicle', label: 'Vehicle number' },
     ],
     sub: (g) => `${g.phone}${g.vehicle ? ' · ' + g.vehicle : ''}`,
@@ -216,8 +216,8 @@ const DIR = {
   'club-members': {
     one: 'member', label: 'members', endpoint: 'club-members', load: (q, page) => api('club-members', { query: { q, page, per_page: 20 } }),
     fields: [
-      { key: 'first_name', label: 'First name' }, { key: 'last_name', label: 'Last name' },
-      { key: 'id_number', label: 'Identity number' }, { key: 'member_number', label: 'Home member number' },
+      { key: 'first_name', label: 'First name', req: true }, { key: 'last_name', label: 'Last name', req: true },
+      { key: 'id_number', label: 'Identity number', req: true }, { key: 'member_number', label: 'Home member number' },
       { key: 'phone', label: 'Phone', type: 'tel' }, { key: 'email', label: 'Email', type: 'email' },
     ],
     sub: (m) => `${m.club}${m.member_number ? ' · #' + m.member_number : ''}`,
@@ -344,14 +344,14 @@ export function clubBook() {
     active: null, tab: 'clubs',
     drawer: { open: false, mode: 'view', record: {}, history: [], loading: false, form: {}, errors: {}, saving: false, confirming: false },
     fields: [
-      { key: 'name', label: 'Club name', wide: true }, { key: 'country', label: 'Country' },
+      { key: 'name', label: 'Club name', wide: true, req: true }, { key: 'country', label: 'Country' },
       { key: 'email', label: 'Email', type: 'email' }, { key: 'phone', label: 'Phone', type: 'tel' },
       { key: 'website', label: 'Website' }, { key: 'active', label: 'Reciprocating', check: true },
       { key: 'address', label: 'Address', area: true, wide: true }, { key: 'notes', label: 'Notes', area: true, wide: true },
     ],
     memberFields: [
-      { key: 'first_name', label: 'First name' }, { key: 'last_name', label: 'Last name' },
-      { key: 'id_number', label: 'Identity number' }, { key: 'member_number', label: 'Home member number' },
+      { key: 'first_name', label: 'First name', req: true }, { key: 'last_name', label: 'Last name', req: true },
+      { key: 'id_number', label: 'Identity number', req: true }, { key: 'member_number', label: 'Home member number' },
       { key: 'phone', label: 'Phone', type: 'tel' }, { key: 'email', label: 'Email', type: 'email' },
     ],
     init() { this.loadClubs(); },
@@ -429,7 +429,7 @@ export function stayBook() {
     stays: [], guests: [], loading: true, error: '', q: '',
     drawer: { open: false, mode: 'view', record: {}, loading: false, form: {}, errors: {}, saving: false },
     fields: [
-      { key: 'check_in', label: 'Check in', type: 'date' }, { key: 'check_out', label: 'Check out', type: 'date' },
+      { key: 'check_in', label: 'Check in', type: 'date', req: true }, { key: 'check_out', label: 'Check out', type: 'date' },
       { key: 'room', label: 'Room' }, { key: 'notes', label: 'Notes', area: true, wide: true },
     ],
     init() { this.load(); },

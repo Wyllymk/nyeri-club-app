@@ -19,7 +19,7 @@ $words = array( 'id' => 'words', 'title' => 'Words used here', 'icon' => 'book-o
 ) );
 
 $member = array(
-	'id' => 'member', 'label' => 'Members', 'intro' => 'Book, change and cancel your tee times.',
+	'id' => 'member', 'label' => 'Members', 'intro' => 'Book tee times and manage your guests in the Nyeri Club app.',
 	'quick' => array(
 		array( 'icon' => 'key-round', 'title' => 'Sign in', 'text' => 'Use your email or member number with a password, or ask for a link or code.' ),
 		array( 'icon' => 'calendar-days', 'title' => 'Pick a slot', 'text' => 'Tap a day, then tap Book on an open time.' ),
@@ -27,15 +27,15 @@ $member = array(
 	),
 	'sections' => array(
 		array( 'id' => 'start', 'title' => 'Getting started', 'icon' => 'key-round', 'items' => array(
-			$i( 'm1', 'Sign in with a password', array( 'Your email address or member number works as your user name.' ), array( 'Open the club booking site.', 'Type your email or member number.', 'Type your password and tap Sign in.' ), 'Tick Keep me signed in on your own phone only.' ),
+			$i( 'm1', 'Sign in with a password', array( 'Your email address or member number works as your user name.' ), array( 'Open the Nyeri Club app.', 'Type your email or member number.', 'Type your password and tap Sign in.' ), 'Tick Keep me signed in on your own phone only.' ),
 			$i( 'm2', 'Sign in without a password', array( 'If you have no password, or forgot it, use a link or a code. The link works once. A code has six digits.' ), array( 'Tap the Link or code tab.', 'Type your email or member number.', 'Tap Email me a link, or Text me a code.', 'Tap the link in the email, or type the code on the sign in page.' ), 'Set a password in your profile if you would rather not wait for a message each time.' ),
-			$i( 'm3', 'Put the app on your phone', array( 'The booking site works like an app. It opens full screen and loads fast.' ), array( 'Android: open your profile and tap Install.', 'iPhone: in Safari tap Share, then Add to Home Screen.' ) ),
+			$i( 'm3', 'Put the app on your phone', array( 'The Nyeri Club app opens full screen and loads fast.' ), array( 'Android: open your profile and tap Install.', 'iPhone: in Safari tap Share, then Add to Home Screen.' ) ),
 			$i( 'm4', 'Light, dark or auto', array( 'The round button at the bottom right changes the look. Each tap moves to the next choice: Light, Dark, then Auto. Auto follows your phone.' ) ),
 		) ),
 		array( 'id' => 'book', 'title' => 'Booking a tee time', 'icon' => 'calendar-days', 'items' => array(
 			$i( 'm5', 'Book a slot', array( 'The tee sheet opens on today. Slots that have passed are hidden.' ), array( 'Tap a day at the top to see another day.', 'Tap Book on an open slot.', 'Check the players. You are in already.', 'Tap Confirm booking.' ), 'Slots update every minute. Pull the refresh button if you think the sheet is out of date.' ),
 			$i( 'm6', 'Join a flight that has room', array( 'A slot with some players already in it shows Join. You join the same flight. A flight holds up to four players.' ) ),
-			$i( 'm7', 'Add playing partners', array( 'Search by name or member number in the booking sheet and tap the person. They get the same confirmation you do.' ), array(), 'You can only add active members. For a visitor from another club, ask the club office.' ),
+			$i( 'm7', 'Add playing partners', array( 'Search by name or member number on the tee sheet and tap the person. They get the same confirmation you do.' ), array(), 'You can only add active members. For a visitor from another club, ask the club office.' ),
 			$i( 'm8', 'Back 9', array( 'When the club uses back 9 booking, the sheet shows the back 9 time before you confirm. It is booked for the same players. If that time is full, the sheet offers the nearest free times.' ), array(), 'Tick Skip if you only want the front 9.' ),
 			$i( 'm9', 'Why can I not book a slot?', array( 'Open slots have a Book or Join button. Anything else has a reason.', 'Full: four players are in. Reserved: the time is held for a group. Blocked: the club closed that time. Time passed: the slot started already. Booked: you are in this slot. Flight closed: the group asked not to take more players.', 'You may also have reached a limit. The club sets how far ahead you can book, how many bookings you can hold and, at some clubs, one slot per day.' ) ),
 		) ),
@@ -62,7 +62,7 @@ $member = array(
 );
 
 $staffg = array(
-	'id' => 'staff', 'label' => 'Club staff', 'intro' => 'Run the tee sheet, the people and the messages.',
+	'id' => 'staff', 'label' => 'Club staff', 'intro' => 'Run the tee sheet, the front desk, the people and the messages.',
 	'quick' => array(
 		array( 'icon' => 'calendar-days', 'title' => 'Open the tee sheet', 'text' => 'Tap a time to see who is in and to add players.' ),
 		array( 'icon' => 'user-plus', 'title' => 'Add players', 'text' => 'Search a member or a reciprocal visitor, then Save.' ),
@@ -94,11 +94,11 @@ $staffg = array(
 			$i( 's16', 'Edit, suspend or reactivate', array( 'Tap a person. Edit changes details and message settings. Suspend stops them signing in and booking. Their history stays.' ) ),
 			$i( 's17', 'Change a picture', array( 'Open the person, tap Change picture and choose a JPG, PNG or WebP under 2 MB. Members and staff can also change their own.' ) ),
 			$i( 's18', 'Reciprocal visitors', array( 'Add visitors under Reciprocal with their home club and the dates they may play. They have no login. Tick Notify on a booking if they should get messages.' ) ),
-			$i( 's19', 'Staff accounts', array( 'Team, then Add staff. Pick a title such as club admin, general manager or chairman. All staff have the same rights.' ) ),
+			$i( 's19', 'Staff accounts', array( 'Team, then Add staff. Pick a role such as reception, gate, club admin or general manager. The chairman is a member, not staff. The general manager or administrator sets the chairman on the Members page.' ) ),
 		) ),
 		array( 'id' => 'messages', 'title' => 'Messages and logs', 'icon' => 'message-square-text', 'items' => array(
 			$i( 's20', 'How messages work', array( 'A booking sends a confirmation by email and SMS. Reminders follow. Members who opted out get nothing on that channel. Visitors only get messages when Notify is ticked.' ) ),
-			$i( 's21', 'What the SMS statuses mean', array( 'The status comes from the SMS provider, not from this system.', 'Delivered: the phone has it. Accepted by network: the provider passed it on. Queued at provider or On its way: not there yet. Undelivered, Expired or Rejected: it did not arrive, and the reason shows when the provider gives one. Skipped: nothing was sent, for example the member opted out or SMS is off.' ), array( 'Open SMS logs.', 'Tap an entry, then Check with SMS Leopard, to ask the provider for the latest report.' ) ),
+			$i( 's21', 'What the SMS statuses mean', array( 'The status comes from the SMS provider, not from the Nyeri Club app.', 'Delivered: the phone has it. Accepted by network: the provider passed it on. Queued at provider or On its way: not there yet. Undelivered, Expired or Rejected: it did not arrive, and the reason shows when the provider gives one. Skipped: nothing was sent, for example the member opted out or SMS is off.' ), array( 'Open SMS logs.', 'Tap an entry, then Check with SMS Leopard, to ask the provider for the latest report.' ) ),
 			$i( 's22', 'Audit logs', array( 'Every sign in and sign out with IP address and browser, every booking change, every edit to people and settings, and the pages people open. Tap an entry to see what changed.' ) ),
 		) ),
 		array( 'id' => 'fix', 'title' => 'Troubleshooting', 'icon' => 'life-buoy', 'items' => array(
@@ -111,7 +111,7 @@ $staffg = array(
 );
 
 $adming = array(
-	'id' => 'admin', 'label' => 'Administrator', 'intro' => 'Set the system up, keep it secure and keep it tidy.',
+	'id' => 'admin', 'label' => 'Administrator', 'intro' => 'Set the app up, keep it secure and keep it tidy.',
 	'quick' => array(
 		array( 'icon' => 'smartphone', 'title' => 'Connect SMS', 'text' => 'Settings, SMS Leopard: keys, sender name and balance.' ),
 		array( 'icon' => 'settings', 'title' => 'Set the rules', 'text' => 'Slot times, back 9 and booking rules.' ),
@@ -120,7 +120,7 @@ $adming = array(
 	'sections' => array(
 		array( 'id' => 'setup', 'title' => 'First setup', 'icon' => 'settings', 'items' => array(
 			$i( 'a1', 'Activate and set permalinks', array( 'Settings, Permalinks, choose Post name. Then deactivate and activate the plugin once so the pages register.' ) ),
-			$i( 'a2', 'Create the first staff account', array( 'In WordPress, add a user with the role Golf admin. They sign in on the site with their email or user name. After that, staff add members and other staff on the site.' ) ),
+			$i( 'a2', 'Create the first staff account', array( 'In WordPress, add a user with the role Club admin. They sign in on the site with their email or user name. After that, staff add members and other staff on the site.' ) ),
 			$i( 'a3', 'Logo and club details', array( 'Settings, Club details. Upload a square logo. It shows on the sign in page, in the app and at the top of every email. Add the club phone number for the sign in page.' ) ),
 			$i( 'a4', 'Connect SMS Leopard', array( 'Settings, SMS Leopard. Paste the API key and API secret. They are stored encrypted and never shown again. Set the sender name. The balance shows on the same page. Send a test.', 'SMS stays off until keys are saved. Then switch Send SMS on under Messages.' ), array( 'Open Settings, SMS Leopard.', 'Paste the key and secret, set the sender name, Save.', 'Check the balance and send a test.', 'Open Settings, Messages and switch Send SMS on.' ), 'The sender name must be approved in your SMS Leopard account. An unapproved name is accepted by the provider but never delivered. Leave it empty to use their test sender.' ),
 			$i( 'a5', 'Keep reminders on time', array( 'Reminders send from a job that runs every five minutes. Ask your host to call wp-cron.php from a real cron job, then set DISABLE_WP_CRON to true in wp-config.php.' ) ),
@@ -137,7 +137,7 @@ $adming = array(
 			$i( 'a12', 'Passwords, links and codes', array( 'Settings, Sign in and security. Allow passwords, links and codes, or only one. Accounts the club creates start with no known password, so people sign in with a link or code until they set one in their profile.' ) ),
 			$i( 'a13', 'Cloudflare Turnstile', array( 'Turnstile adds a quick check to sign in and code requests. It only runs when it is switched on and both keys are saved.' ), array( 'In the Cloudflare dashboard open Turnstile and add this site.', 'Copy the site key and the secret key.', 'Settings, Bot protection: paste both keys and switch it on. Save.', 'Open the sign in page in a private window and check the widget shows.' ), 'If you lock yourself out, add define( \'NCA_TURNSTILE_OFF\', true ); to wp-config.php, sign in, fix the keys, then remove the line.' ),
 			$i( 'a14', 'Sessions and lockouts', array( 'Set how long members and staff stay signed in, how many wrong passwords lock an account and for how long. Sign in links last a short time and work once.' ) ),
-			$i( 'a15', 'Who sees what', array( 'Members see the booking page. Staff see everything except deleting. Only the administrator sees the WordPress top bar and admin, and only the administrator can delete members, visitors and logs.' ) ),
+			$i( 'a15', 'Who sees what', array( 'Members see their tee times and guests. Staff see the tee sheet, the front desk, members, suppliers, accommodation and reports. Only the administrator sees the WordPress top bar and admin, and only the administrator can delete members, visitors and logs.' ) ),
 		) ),
 		array( 'id' => 'records', 'title' => 'Records and logs', 'icon' => 'scroll-text', 'items' => array(
 			$i( 'a16', 'Delete members and logs', array( 'Open a member or visitor and tap Delete permanently. In the logs use Delete entry, or Delete all matching after filtering. Each deletion is itself recorded.', 'Deleting a member removes them from upcoming bookings. Past bookings keep the name only as a former member. Suspend is safer if you may want the history.' ) ),
@@ -147,7 +147,7 @@ $adming = array(
 			$i( 'a18', 'SMS is not delivered', array( 'Open SMS logs. A status of Undelivered or Rejected comes from the provider. Check the sender name is approved, the balance is not empty and the number is a Kenyan mobile number. Skipped with no provider means keys are missing.' ) ),
 			$i( 'a19', 'Pages show not found', array( 'Save the permalinks again, or deactivate and activate the plugin. Old links with /staff redirect to the new addresses.' ) ),
 			$i( 'a20', 'Emails do not arrive', array( 'Check spam first. If your host blocks mail, install an SMTP plugin. The email text and sender name are under Settings, Messages.' ) ),
-			$i( 'a21', 'The app does not work offline', array( 'The booking sheet needs a connection. Offline, the app shows a short offline page. The service worker needs a normal browser and HTTPS.' ) ),
+			$i( 'a21', 'The app does not work offline', array( 'The app needs a connection. Offline, it shows a short offline page. The service worker needs a normal browser and HTTPS.' ) ),
 		) ),
 		$words,
 	),
@@ -155,7 +155,7 @@ $adming = array(
 
 $guides = $admin ? array( $adming, $staffg, $member ) : ( $staff ? array( $staffg ) : array( $member ) );
 $flags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
-nca_page_open( 'help', 'Help', 'How to use the ' . $club . ' golf booking system' );
+nca_page_open( 'help', 'Help', 'How to use the ' . $club . ' app for golf and visitors' );
 ?>
 <script type="application/json" id="nca-help"><?php echo wp_json_encode( array( 'guides' => $guides ), $flags ); // phpcs:ignore WordPress.Security.EscapeOutput ?></script>
 

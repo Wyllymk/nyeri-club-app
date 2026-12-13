@@ -9,14 +9,14 @@ get_template_part(
 	null,
 	array(
 		'title'    => 'Privacy policy',
-		'intro'    => $club . ' uses this system to run tee time bookings. This page explains what it keeps and why.',
+		'intro'    => $club . ' uses the Nyeri Club app to run tee times, guest visits and the gate desk. This page explains what it keeps and why.',
 		'sections' => array(
 			array(
 				'title' => 'Your data',
 				'open'  => true,
 				'items' => array(
-					array( 'What we keep', array( 'Your name, email address, phone number and member number. Your profile picture if you add one. Your bookings. Your message settings. A record of your sign ins, with the IP address and browser, and of what you do in the system.' ) ),
-					array( 'Why we keep it', array( 'To book your tee times, to send confirmations and reminders by email and SMS, to keep your account secure, and to run the club fairly. We do not sell your data and we do not use it for advertising.' ) ),
+					array( 'What we keep', array( 'Your name, email address, phone number and member number. Your profile picture if you add one. Your tee times, guest visits and stays. Your message settings. A record of your sign ins, with the IP address and browser, and of what you do in the app.' ) ),
+					array( 'Why we keep it', array( 'To book your tee times, to record your guests and visits at the gate, to send confirmations and reminders by email and SMS, to keep your account secure, and to run the club fairly. We do not sell your data and we do not use it for advertising.' ) ),
 					array( 'Who sees it', array( 'Club staff who manage bookings and members. The system administrator. Our SMS provider receives your phone number and the text of a message so it can deliver it. Other members see your name only when you play in the same flight or add you as a partner.' ) ),
 					array( 'Reciprocal visitors', array( 'For visitors from other clubs we keep a name, home club, home member number and, if given, a phone number and email, for the days they may play.' ) ),
 				),
