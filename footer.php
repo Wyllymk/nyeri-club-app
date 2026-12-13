@@ -7,7 +7,7 @@
 		</div>
 	</template>
 </div>
-<?php $pos = ( $GLOBALS['nca_mode'] ?? '' ) === 'staff' ? 'bottom-[calc(env(safe-area-inset-bottom)+5.75rem)]' : 'bottom-[calc(env(safe-area-inset-bottom)+1rem)]'; ?>
+<?php $pos = in_array( $GLOBALS['nca_mode'] ?? '', array( 'staff', 'member' ), true ) ? 'bottom-[calc(env(safe-area-inset-bottom)+5.75rem)]' : 'bottom-[calc(env(safe-area-inset-bottom)+1rem)]'; ?>
 <button type="button" x-data="themeToggle" @click="next" :aria-label="'Theme: ' + label + '. Tap to change.'" class="<?php nca_class( 'glass' ); ?> <?php echo esc_attr( $pos ); ?> fixed right-3 z-40 flex size-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-slate-600 transition active:scale-95 sm:w-auto sm:px-4 lg:bottom-5 lg:right-4 print:hidden">
 	<svg class="size-5 fill-none stroke-current stroke-2 sm:size-4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + icon"/></svg><span x-text="label" class="hidden sm:inline"></span>
 </button>

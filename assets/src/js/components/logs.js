@@ -39,7 +39,7 @@ export default function logsPage(kind) {
     reload() { this.page = 1; this.load(); },
     go(p) { this.page = p; this.load(); window.scrollTo({ top: 0, behavior: 'smooth' }); },
     toggle(id) { this.openId = this.openId === id ? 0 : id; },
-    key: (r) => (sms ? 'sms' : r.action.split('.')[0]),
+    key: (r) => (sms ? 'sms' : String(r.action || 'logs').split('.')[0]),
     icon(r) { return sms ? (r.channel === 'sms' ? 'smartphone' : 'mail') : (TONE[this.key(r)] || TONE.logs)[0]; },
     tone(r) { return sms ? 'bg-brand-50 text-brand-600' : (TONE[this.key(r)] || TONE.logs)[1]; },
     title: (r) => (sms ? r.message : r.summary || r.action),

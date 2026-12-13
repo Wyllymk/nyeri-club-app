@@ -76,8 +76,9 @@ $site  = $s['club_website'] ?? '';
 
 					<div x-show="tab === 'link'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
 						<div x-show="!sent" class="grid gap-2.5">
-							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="send('email')" :disabled="busy"><?php nca_icon( 'mail' ); ?>Email me a link</button>
-							<button type="button" class="<?php nca_class( 'soft' ); ?> w-full" @click="send('sms')" :disabled="busy" x-show="smsOn"><?php nca_icon( 'smartphone' ); ?>Text me a code</button>
+							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="send()" :disabled="busy"><?php nca_icon( 'mail' ); ?>Send me a code</button>
+							<p class="text-center text-xs text-slate-500" x-show="smsOn">We send the same code by email and, if we have your phone number, by SMS.</p>
+							<p class="text-center text-xs text-slate-500" x-show="!smsOn">We send the code by email.</p>
 						</div>
 						<div x-show="sent" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
 							<p class="rounded-2xl bg-fairway-50 p-3.5 text-sm font-medium text-fairway-700" x-text="notice"></p>

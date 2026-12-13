@@ -73,6 +73,17 @@ function nca_icon( string $name, string $size = 'size-5' ): void {
 	);
 }
 
+/** Member menu, shown in the phone bottom bar. */
+function nca_member_nav(): array {
+	return array(
+		array( 'slug' => 'home', 'label' => 'Home', 'url' => '/home', 'icon' => 'layout-dashboard' ),
+		array( 'slug' => 'book', 'label' => 'Book', 'url' => '/book', 'icon' => 'flag' ),
+		array( 'slug' => 'my-guests', 'label' => 'My guests', 'url' => '/my-guests', 'icon' => 'users' ),
+		array( 'slug' => 'profile', 'label' => 'Profile', 'url' => '/profile', 'icon' => 'circle-user' ),
+		array( 'slug' => 'help', 'label' => 'Help', 'url' => '/help', 'icon' => 'life-buoy' ),
+	);
+}
+
 /** Menu items, each with the capability that shows it. */
 function nca_nav(): array {
 	$items = array(

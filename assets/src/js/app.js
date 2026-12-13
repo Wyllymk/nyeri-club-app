@@ -30,10 +30,10 @@ Alpine.store('toast', {
 
 Alpine.data('toasts', toasts);
 Alpine.data('themeToggle', () => ({
-  mode: window.ncaTheme.get(),
+  mode: (window.ncaTheme && window.ncaTheme.get()) || 'system',
   get icon() { return { light: 'sun', dark: 'moon', system: 'monitor' }[this.mode]; },
   get label() { return { light: 'Light', dark: 'Dark', system: 'Auto' }[this.mode]; },
-  next() { this.mode = { light: 'dark', dark: 'system', system: 'light' }[this.mode]; window.ncaTheme.set(this.mode); },
+  next() { this.mode = { light: 'dark', dark: 'system', system: 'light' }[this.mode]; if (window.ncaTheme) window.ncaTheme.set(this.mode); },
 }));
 Alpine.data('shell', shell);
 Alpine.data('profileModal', profileModal);

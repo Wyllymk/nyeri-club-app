@@ -6,7 +6,7 @@ export function loginPage() {
   return {
     tab: s.password === false ? 'link' : 'password',
     showTabs: s.password !== false && s.passwordless !== false,
-    smsOn: s.sms_enabled !== false,
+    smsOn: s.sms_login === true,
     turnstileOn: !!s.turnstile, cf: '', wid: null,
     identifier: '', password: '', remember: true, show: false,
     sent: false, notice: '', code: '', busy: false, error: '',
@@ -36,13 +36,13 @@ export function loginPage() {
         location.assign(r.redirect);
       } catch (e) { this.error = e.message; this.busy = false; this.fresh(); }
     },
-    async send(channel) {
+    async send() {
       this.error = '';
       if (!this.identifier.trim()) { this.error = 'Enter your email, member number or username first.'; return; }
       if (this.blocked()) return;
       this.busy = true;
       try {
-        const r = await api('auth/link', { method: 'POST', body: { identifier: this.identifier.trim(), channel, cf_token: this.cf } });
+        const r = await api('auth/link', { method: 'POST', body: { identifier: this.identifier.trim(), cf_token: this.cf } });
         this.sent = true; this.notice = r.message; this.code = '';
       } catch (e) { this.error = e.message; }
       this.fresh(); this.busy = false;

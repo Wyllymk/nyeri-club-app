@@ -10,8 +10,8 @@ $user = wp_get_current_user();
 				<?php nca_logo( 'size-10' ); ?>
 				<span class="min-w-0"><span class="block truncate text-[15px] font-bold leading-tight"><?php echo esc_html( $args['title'] ); ?></span><span class="block truncate text-xs text-slate-500"><?php echo esc_html( NCA\Core\Settings::get( 'display.club_name', 'Nyeri Club' ) ); ?></span></span>
 			</a>
-			<a href="<?php echo esc_url( home_url( '/book' ) ); ?>" class="<?php nca_class( 'icon_btn' ); ?>" aria-label="Book a tee time"><?php nca_icon( 'flag' ); ?></a>
-			<a href="<?php echo esc_url( home_url( '/my-guests' ) ); ?>" class="<?php nca_class( 'icon_btn' ); ?>" aria-label="My guests"><?php nca_icon( 'users' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/book' ) ); ?>" class="<?php nca_class( 'icon_btn' ); ?> max-lg:hidden" aria-label="Book a tee time"><?php nca_icon( 'flag' ); ?></a>
+			<a href="<?php echo esc_url( home_url( '/my-guests' ) ); ?>" class="<?php nca_class( 'icon_btn' ); ?> max-lg:hidden" aria-label="My guests"><?php nca_icon( 'users' ); ?></a>
 			<a href="<?php echo esc_url( home_url( '/profile' ) ); ?>" class="rounded-full" aria-label="Your profile"><?php nca_avatar( $user, 'size-11' ); ?></a>
 		</div>
 	</header>

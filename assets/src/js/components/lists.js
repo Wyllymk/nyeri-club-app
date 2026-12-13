@@ -161,22 +161,6 @@ export function importModal() {
     open: false, rows: [], fileName: '', invite: false, busy: false, done: null, error: '', skipped: [],
     show() { Object.assign(this, { open: true, rows: [], fileName: '', done: null, error: '', skipped: [] }); },
     close() { this.open = false; },
-    async loadActivity() {
-      if (!this.record || !this.record.id) return;
-      this.activityBusy = true;
-      try { const kind = type === 'members' ? 'member' : type; const r = await api('activity', { query: { type: kind, id: this.record.id } }); this.activity = r.items || []; }
-      catch { this.activity = []; }
-      this.activityBusy = false;
-    },
-    when(at) {
-      const s = String(at || '');
-      const day = s.slice(0, 10), hm = s.slice(11, 16);
-      return (day ? shortDay(day) : '') + (hm ? ', ' + clockText(hm) : '');
-    },
-    async profilePdf() {
-      try { await pdf('profile', { subject_type: type === 'members' ? 'member' : type, subject_id: this.record.id }); }
-      catch (e) { toast(e.message, 'error'); }
-    },
     async pick(e) {
       const f = e.target.files[0]; if (!f) return;
       this.error = ''; this.done = null; this.fileName = f.name;

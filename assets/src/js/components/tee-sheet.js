@@ -120,7 +120,12 @@ export default function teeSheet() {
 
     /* print and CSV for the selected day */
     printSheet() { window.print(); },
-    csvCell: (v) => { const t = String(v == null ? '' : v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; },
+    csvCell: (v) => {
+      const t = String(v == null ? '' : v);
+      // Stop a name or note from running as a formula in a spreadsheet.
+      const safe = /^[=+\-@\t\r]/.test(t) ? "'" + t : t;
+      return /[",\r\n]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
+    },
     exportCsv() {
       if (!this.sheet) return;
       const flights = this.sheet.slots.flatMap((s) => s.flights.map((f) => ({ ...f, time: s.time })));

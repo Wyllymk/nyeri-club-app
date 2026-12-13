@@ -108,8 +108,8 @@ $can_del  = $args['can_delete'] ?? true;
 					<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="visitToday" :disabled="drawer.saving"><?php nca_icon( 'truck' ); ?>Book a visit today</button>
 				<?php endif; ?>
 				<div class="grid grid-cols-2 gap-2.5">
-					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="edit"><?php nca_icon( 'pencil' ); ?>Edit</button>
 					<?php if ( $can_add ) : ?>
+						<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="edit"><?php nca_icon( 'pencil' ); ?>Edit</button>
 						<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="toggle" :disabled="drawer.saving"><span x-text="drawer.record.status === 'active' ? 'Suspend' : 'Reactivate'"></span></button>
 					<?php endif; ?>
 				</div>

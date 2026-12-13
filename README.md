@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.8.6
+- **Version:** 2.9.0
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,14 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.0 — 13 December 2026
+
+- Members now get the phone bottom bar: Home, Book and My guests as tabs, and the rest under **More**. It is the same bar administrators use.
+- Staff screens show the profile picture at the top right on a phone, not a generic icon.
+- The theme switch sits above the bottom bar, so it no longer covers **More**.
+- The app icons now sit on the club green `#0f6145`, with no white square, and the manifest starts in portrait with the same green splash. Remove and reinstall an installed app once to pick up the new icon.
+- Sign in sends one six-digit code by email and by SMS. The email also holds the sign-in link.
 
 ### 2.8.6 — 13 December 2026
 

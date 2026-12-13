@@ -11,7 +11,6 @@ export function visitorDesk() {
     reg: { open: false, step: 'search', q: '', results: [], searching: false, guest: null, date: BOOT.today, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false },
     get canCourtesy() { return !!(BOOT.user && BOOT.user.courtesy); },
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
-    get hasActivity() { return this.type === 'guests' && Boolean( this.drawer.activity && ( this.drawer.activity.length || this.drawer.loading ) ); },
     punch: { open: false, row: null, id_number: '', error: '', saving: false },
     init() { this.load(); },
     get today() { return this.date === BOOT.today; },
@@ -296,9 +295,8 @@ export function directory(type) {
       d.saving = true; d.errors = {};
       try {
         if (d.mode === 'create') {
-          const r = await api(c.endpoint, { method: 'POST', body: d.form });
+          await api(c.endpoint, { method: 'POST', body: d.form });
           toast('Added'); this.close(); this.load();
-          void r;
         } else {
           const r = await api(`${c.endpoint}/${d.record.id}`, { method: 'PATCH', body: d.form });
           this.drawer.record = { ...d.record, ...r }; this.drawer.mode = 'view'; toast('Saved'); this.load();
@@ -516,14 +514,15 @@ export function reportsPage() {
     dayLabel(d) { return shortDay(d); },
     async download(type) {
       try {
-        const res = await fetch(`${BOOT.rest}reports/visitors/export?type=${type}&from=${this.from}&to=${this.to}`, { credentials: 'same-origin', headers: { 'X-WP-Nonce': BOOT.nonce } });
+        const q = new URLSearchParams({ type, from: this.from, to: this.to });
+        const res = await fetch(`${BOOT.rest}reports/visitors/export?${q}`, { credentials: 'same-origin', headers: { 'X-WP-Nonce': BOOT.nonce } });
         if (!res.ok) throw new Error('The file could not be made. Try again.');
         const blob = await res.blob();
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = `nyeri-club-${type}-${this.from}-${this.to}.csv`;
         document.body.appendChild(a); a.click(); a.remove();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch (e) { toast(e.message, 'error'); }
     },
   };

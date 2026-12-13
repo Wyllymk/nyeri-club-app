@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.8.6' );
+define( 'NCA_THEME_VERSION', '2.9.0' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
@@ -42,10 +42,11 @@ add_action(
 add_action(
 	'wp_enqueue_scripts',
 	static function () {
-		$css = get_theme_file_path( 'assets/dist/app.css' );
-		$js  = get_theme_file_path( 'assets/dist/app.js' );
+		$css  = get_theme_file_path( 'assets/dist/app.css' );
+		$js   = get_theme_file_path( 'assets/dist/app.js' );
+		$init = get_theme_file_path( 'assets/dist/theme-init.js' );
 		wp_enqueue_style( 'nca-app', get_theme_file_uri( 'assets/dist/app.css' ), array(), file_exists( $css ) ? (string) filemtime( $css ) : NCA_THEME_VERSION );
-		wp_enqueue_script( 'nca-theme', get_theme_file_uri( 'assets/dist/theme-init.js' ), array(), NCA_THEME_VERSION . ( file_exists( $js ) ? filemtime( $js ) : '' ), array( 'in_footer' => false ) );
+		wp_enqueue_script( 'nca-theme', get_theme_file_uri( 'assets/dist/theme-init.js' ), array(), file_exists( $init ) ? (string) filemtime( $init ) : NCA_THEME_VERSION, array( 'in_footer' => false ) );
 		wp_enqueue_script( 'nca-app', get_theme_file_uri( 'assets/dist/app.js' ), array(), file_exists( $js ) ? (string) filemtime( $js ) : NCA_THEME_VERSION, array( 'in_footer' => true, 'strategy' => 'defer' ) );
 
 		// Nothing else loads on the front end.

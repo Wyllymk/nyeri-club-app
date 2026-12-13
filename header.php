@@ -1,5 +1,10 @@
 <?php defined( 'ABSPATH' ) || exit; ?>
-<?php $nca_icon_v = (string) filemtime( get_theme_file_path( 'assets/icons/favicon.png' ) ); ?>
+<?php
+$nca_icon_file  = get_theme_file_path( 'assets/icons/favicon.png' );
+$nca_apple_file = get_theme_file_path( 'assets/icons/apple-touch-icon.png' );
+$nca_icon_v     = is_readable( $nca_icon_file ) ? (string) filemtime( $nca_icon_file ) : NCA_THEME_VERSION;
+$nca_apple_v    = is_readable( $nca_apple_file ) ? (string) filemtime( $nca_apple_file ) : NCA_THEME_VERSION;
+?>
 <!doctype html>
 <html <?php language_attributes(); ?> class="h-full scroll-smooth">
 <head>
@@ -13,9 +18,9 @@
 <meta name="description" content="Nyeri Club app: tee times, guest visits, the gate desk and club records.">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="<?php echo esc_url( home_url( '/?nca_asset=manifest' ) ); ?>">
+<link rel="manifest" href="<?php echo esc_url( add_query_arg( 'v', NCA_THEME_VERSION, home_url( '/?nca_asset=manifest' ) ) ); ?>">
 <link rel="icon" href="<?php echo esc_url( add_query_arg( 'v', $nca_icon_v, get_theme_file_uri( 'assets/icons/favicon.png' ) ) ); ?>" type="image/png">
-<link rel="apple-touch-icon" href="<?php echo esc_url( add_query_arg( 'v', $nca_icon_v, get_theme_file_uri( 'assets/icons/apple-touch-icon.png' ) ) ); ?>">
+<link rel="apple-touch-icon" sizes="180x180" href="<?php echo esc_url( add_query_arg( 'v', $nca_apple_v, get_theme_file_uri( 'assets/icons/apple-touch-icon.png' ) ) ); ?>">
 <?php wp_head(); ?>
 </head>
 <body class="min-h-dvh bg-mist font-sans text-ink antialiased print:bg-white">

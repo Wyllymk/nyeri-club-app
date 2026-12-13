@@ -9,7 +9,7 @@ nca_page_open( 'profile', 'Profile', 'Your details and how we reach you' );
 	<section class="<?php nca_class( 'card_pad' ); ?>">
 		<div class="mb-5 flex items-center justify-between gap-3">
 			<div>
-				<h1 class="text-xl font-bold tracking-tight"><?php echo esc_html( $user->first_name . ' ' . $user->last_name ?: $user->display_name ); ?></h1>
+				<h1 class="text-xl font-bold tracking-tight"><?php echo esc_html( trim( $user->first_name . ' ' . $user->last_name ) ?: $user->display_name ); ?></h1>
 				<p class="text-sm text-slate-500"><?php echo esc_html( NCA\Core\Roles::label( $user ) ); ?></p>
 			</div>
 			<a href="<?php echo esc_url( home_url( '/home' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?>"><?php nca_icon( 'layout-dashboard', 'size-4' ); ?>Home</a>

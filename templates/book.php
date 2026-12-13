@@ -13,6 +13,8 @@ if ( $is_staff ) {
 	get_footer();
 	return;
 }
+
+$GLOBALS['nca_mode'] = 'member';
 ?>
 <div x-data="bookPage" class="min-h-dvh">
 	<header class="<?php nca_class( 'glass' ); ?> sticky top-0 z-20 border-x-0 border-t-0 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
@@ -33,6 +35,7 @@ if ( $is_staff ) {
 		<?php get_template_part( 'template-parts/book-body' ); ?>
 	</main>
 	<?php get_template_part( 'template-parts/site-footer' ); ?>
+	<div x-data="shell"><?php get_template_part( 'template-parts/layout/member-mobile-menu', null, array( 'active' => 'book' ) ); ?></div>
 </div>
 <?php get_template_part( 'template-parts/modals/profile' ); ?>
 <?php get_footer(); ?>

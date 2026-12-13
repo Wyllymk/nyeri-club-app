@@ -56,7 +56,7 @@ export async function pdf(type, { from = '', to = '', q = '', subject_type = '',
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function toast(text, kind = 'ok') {

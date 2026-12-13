@@ -15,7 +15,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<input type="date" class="<?php nca_class( 'input' ); ?>" x-model="to">
 		</label>
 		<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="load" :disabled="loading"><?php nca_icon( 'chart-column' ); ?>Show</button>
-		<button type="button" class="<?php nca_class( 'gold' ); ?>" @click="downloadPdf('visitors')"><?php nca_icon( 'download' ); ?>PDF report</button>
+		<?php if ( $can_export ) : ?>
+			<button type="button" class="<?php nca_class( 'gold' ); ?>" @click="downloadPdf('visitors')"><?php nca_icon( 'download' ); ?>PDF report</button>
+		<?php endif; ?>
 	</div>
 
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
