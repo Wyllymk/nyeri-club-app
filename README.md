@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.0
+- **Version:** 2.9.1
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,11 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.1 — 13 December 2026
+
+- Added a maskable 192px app icon. Android pads a plain icon with a white plate, which showed as a ring around the splash icon and the home screen icon. A maskable icon keeps the club green to the edge at both sizes.
+- The browser tab icon is the club logo on its own, with no background and no border.
 
 ### 2.9.0 — 13 December 2026
 
