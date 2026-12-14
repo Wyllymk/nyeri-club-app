@@ -66,8 +66,8 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						<li class="flex items-center gap-3 rounded-2xl bg-surface/70 p-3">
 							<span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700" x-text="r.name.charAt(0)"></span>
 							<span class="min-w-0 flex-1">
-								<span class="block truncate text-sm font-bold" x-text="r.name"></span>
-								<span class="block truncate text-xs text-slate-500" x-text="r.detail"></span>
+								<span class="block break-words text-sm font-bold leading-snug" x-text="r.name"></span>
+								<span class="block break-words text-xs leading-snug text-slate-500" x-text="r.detail"></span>
 							</span>
 							<span class="<?php nca_class( 'pill' ); ?> hidden sm:inline-flex" :class="kindTone(r.kind)" x-text="kindLabel(r.kind)"></span>
 							<span class="<?php nca_class( 'pill' ); ?>" :class="stateTone(r)" x-text="state(r)"></span>
@@ -90,7 +90,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						<template x-for="n in data.next" :key="n.time + n.nine + n.players.length">
 							<li class="flex items-center gap-3 rounded-2xl bg-surface/70 p-3">
 								<span class="w-16 shrink-0 text-center text-sm font-bold" x-text="clock(n.time).t + ' ' + clock(n.time).p"></span>
-								<span class="min-w-0 flex-1 truncate text-sm font-medium text-slate-600" x-text="names(n)"></span>
+								<span class="min-w-0 flex-1 break-words text-sm font-medium leading-snug text-slate-600" x-text="names(n)"></span>
 								<span class="<?php nca_class( 'pill' ); ?>" :class="n.nine === 'back' ? 'bg-fairway-50 text-fairway-700' : 'bg-brand-50 text-brand-700'" x-text="n.nine === 'back' ? 'Back 9' : 'Front 9'"></span>
 							</li>
 						</template>

@@ -8,7 +8,7 @@ export function visitorDesk() {
   return {
     date: BOOT.today,
     items: [], loading: true, error: '', tab: 'all', q: '', busy: 0,
-    reg: { open: false, step: 'search', q: '', results: [], searching: false, guest: null, date: BOOT.today, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false },
+    reg: { open: false, step: 'search', q: '', results: [], searching: false, guest: null, date: BOOT.today, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false, lookup: [], lookupBusy: false, lookupHidden: false, lookupFor: '' },
     get canCourtesy() { return !!(BOOT.user && BOOT.user.courtesy); },
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
     punch: { open: false, row: null, id_number: '', error: '', saving: false },
@@ -86,7 +86,7 @@ export function visitorDesk() {
 
     // Register a visit
     openRegister() {
-      this.reg = { open: true, step: 'search', q: '', results: [], searching: false, guest: null, date: this.date, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false };
+      this.reg = { open: true, step: 'search', q: '', results: [], searching: false, guest: null, date: this.date, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false, lookup: [], lookupBusy: false, lookupHidden: false, lookupFor: '' };
     },
     closeRegister() { this.reg.open = false; },
     async searchGuests() {
@@ -98,7 +98,36 @@ export function visitorDesk() {
       this.reg.searching = false;
     },
     pick(g) { this.reg.guest = g; this.reg.step = 'details'; },
-    newGuest() { this.reg.guest = null; this.reg.step = 'new'; this.reg.errors = {}; this.reg.form = {}; },
+    newGuest() {
+      this.reg.guest = null; this.reg.step = 'new'; this.reg.errors = {}; this.reg.form = {};
+      this.reg.lookup = []; this.reg.lookupBusy = false; this.reg.lookupHidden = false; this.reg.lookupFor = '';
+    },
+    /**
+     * The phone number is how the desk knows a guest. While the operator types
+     * it, find any record that already uses the number so the visit can go on
+     * that record instead of making a second one.
+     */
+    async lookupPhone() {
+      const phone = String(this.reg.form.phone || '').trim();
+      const digits = phone.replace(/\D/g, '');
+      this.reg.lookupFor = phone;
+      this.reg.lookupHidden = false;
+      if (digits.length < 7) { this.reg.lookup = []; return; }
+      this.reg.lookupBusy = true;
+      try {
+        const items = (await api('guests/search', { query: { q: phone, limit: 5 } })).items || [];
+        if (this.reg.lookupFor !== phone) return;
+        const tail = (v) => String(v || '').replace(/\D/g, '').slice(-9);
+        this.reg.lookup = items.filter((g) => g.phone && tail(g.phone) === tail(phone));
+      } catch { this.reg.lookup = []; }
+      this.reg.lookupBusy = false;
+    },
+    /** Use the record already on file, then book the visit like a normal one. */
+    useExisting(g) {
+      this.reg.guest = g; this.reg.step = 'details'; this.reg.lookup = [];
+      this.reg.lookupBusy = false; this.reg.errors = {};
+    },
+    hideLookup() { this.reg.lookupHidden = true; },
     back() { this.reg.step = 'search'; },
     async searchHosts() {
       const q = this.reg.host.trim();
@@ -118,7 +147,7 @@ export function visitorDesk() {
         if (parts[0]) this.reg.form.first_name = parts.shift();
         if (parts.length) this.reg.form.last_name = parts.join(' ');
         const tel = (c.tel || [])[0] || '';
-        if (tel) this.reg.form.phone = tel.replace(/\s+/g, ' ').trim();
+        if (tel) { this.reg.form.phone = tel.replace(/\s+/g, ' ').trim(); await this.lookupPhone(); }
       } catch (e) { toast(e.message === 'The user cancelled.' ? 'No contact picked' : 'The phone did not share a contact.', 'error'); }
     },
     async register() {
@@ -135,12 +164,24 @@ export function visitorDesk() {
         return;
       }
       r.saving = true;
+      let reused = false;
       try {
         if (r.step === 'new') {
-          r.guest = await api('guests', { method: 'POST', body: r.form });
+          try {
+            r.guest = await api('guests', { method: 'POST', body: r.form });
+          } catch (e) {
+            // The number is already on record. Use that guest and book the visit,
+            // the same way the old system did, instead of making a second record.
+            if (e.code !== 'nca_duplicate_phone' || !e.data || !e.data.guest) throw e;
+            r.guest = e.data.guest;
+            r.step = 'details';
+            r.lookup = [];
+            reused = true;
+          }
         }
         const res = await api('visits', { method: 'POST', body: { guest_id: r.guest.id, visit_date: r.date, host_id: r.hostMode === 'member' ? r.host_id : null, courtesy: r.hostMode === 'courtesy' ? r.courtesy.trim() : '', notes: r.notes } });
-        toast(res.warning ? 'Visit saved, but: ' + res.warning : 'Visit saved', res.warning ? 'error' : 'ok');
+        if (reused) toast('Visit saved for the guest already on record: ' + r.guest.name);
+        else toast(res.warning ? 'Visit saved, but: ' + res.warning : 'Visit saved', res.warning ? 'error' : 'ok');
         r.open = false;
         this.date = r.date;
         this.load();
@@ -166,6 +207,8 @@ export function visitorDesk() {
 /* ------------------------------------------------------------------ *
  * Directory: guests, suppliers, accommodation guests, club members.
  * ------------------------------------------------------------------ */
+/** Status labels read like a sentence: Active, not active. */
+const cap = (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : '');
 const DIR = {
   guests: {
     one: 'guest', label: 'guests', endpoint: 'guests', load: (q, page, status, by) => api('guests', { query: { q, page, per_page: 20, status, by } }),
@@ -175,7 +218,7 @@ const DIR = {
       { key: 'id_number', label: 'Identity number' }, { key: 'notes', label: 'Notes', area: true, wide: true },
     ],
     sub: (g) => `${g.phone}${g.id_number ? ' · ' + g.id_number : ''}`,
-    pill: (g) => g.status,
+    pill: (g) => cap(g.status),
     tone: (g) => (g.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'),
     rows: (g) => {
       const u = g.usage || { month_used: 0, month_limit: 0, year_used: 0, year_limit: 0 };
@@ -196,7 +239,7 @@ const DIR = {
       { key: 'id_number', label: 'Identity number' }, { key: 'notes', label: 'Notes', area: true, wide: true },
     ],
     sub: (s) => `${s.name} · ${s.phone}`,
-    pill: (s) => s.status,
+    pill: (s) => cap(s.status),
     tone: (s) => (s.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'),
     rows: (s) => [['Company', s.company], ['Contact', s.name], ['Phone', s.phone], ['Email', s.email || 'None'], ['Vehicle', s.vehicle || 'None'], ['Visits', s.visits]],
   },
@@ -220,7 +263,7 @@ const DIR = {
       { key: 'phone', label: 'Phone', type: 'tel' }, { key: 'email', label: 'Email', type: 'email' },
     ],
     sub: (m) => `${m.club}${m.member_number ? ' · #' + m.member_number : ''}`,
-    pill: (m) => m.status,
+    pill: (m) => cap(m.status),
     tone: (m) => (m.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'),
     rows: (m) => [['Club', m.club], ['Member number', m.member_number || 'None'], ['Identity number', m.id_number], ['Phone', m.phone || 'None'], ['Email', m.email || 'None']],
   },
@@ -233,11 +276,13 @@ export function directory(type) {
     drawer: { open: false, mode: 'view', record: {}, history: [], loading: false, form: {}, errors: {}, saving: false, confirming: false },
     fields: c.fields,
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
-    get hasActivity() { return this.type === 'guests' && Boolean( this.drawer.activity && ( this.drawer.activity.length || this.drawer.loading ) ); },
+    get activityKind() { return { guests: 'guest', suppliers: 'supplier', 'accom-guests': 'accommodation' }[this.type] || ''; },
+    get hasActivity() { return Boolean(this.activityKind) && this.drawer.mode === 'view' && Boolean(this.drawer.activity && (this.drawer.activity.length || this.drawer.loading)); },
     init() { this.load(); },
     get countText() { return this.total === 1 ? `1 ${c.one}` : `${this.total} ${c.label}`; },
-    sub: c.sub, pill: c.pill, tone: c.tone, initials: (r) => initials(r.name),
-    get rows() { return (c.rows(this.drawer.record) || []).map(([label, value]) => ({ label, value })); },
+    sub: c.sub, pill: c.pill, tone: c.tone, initials: (r) => initials(r.name), cap,
+    day: (d) => (d ? shortDay(d) : ''),
+    get rows() { return (c.rows(this.drawer.record) || []).map(([label, value]) => ({ label, value: value === '' || value == null ? 'None' : value })); },
     async load() {
       this.error = '';
       try { const r = await c.load(this.q.trim(), this.page, '', this.by); Object.assign(this, { items: r.items, pages: r.pages, total: r.total }); }
@@ -260,10 +305,8 @@ export function directory(type) {
       try {
         const r = await api(`${c.endpoint}/${record.id}`);
         this.drawer.record = r; this.drawer.history = r.history || [];
-        if (this.type === 'guests') {
-          try { const a = await api('activity', { query: { type: 'guest', id: record.id } }); this.drawer.activity = a.items || []; }
-          catch { this.drawer.activity = []; }
-        }
+        try { const a = await api('activity', { query: { type: this.activityKind, id: record.id } }); this.drawer.activity = a.items || []; }
+        catch { this.drawer.activity = []; }
       } catch (e) { toast(e.message, 'error'); }
       this.drawer.loading = false;
     },
@@ -355,6 +398,7 @@ export function clubBook() {
     init() { this.loadClubs(); },
     get countText() { return this.total === 1 ? '1 club' : `${this.total} clubs`; },
     initials: (r) => initials(r.name),
+    statusLabel: (s) => cap(s),
     async loadClubs() {
       this.loading = true; this.error = '';
       try { const r = await api('clubs', { query: { q: this.q.trim(), page: this.page, per_page: 20 } }); Object.assign(this, { clubs: r.items, pages: r.pages, total: r.total }); }
@@ -365,9 +409,21 @@ export function clubBook() {
     go(p) { this.page = p; this.loadClubs(); },
     async openClub(c) {
       this.active = c; this.tab = 'members';
-      this.drawer = { open: true, mode: 'view', record: c, history: [], loading: true, form: {}, errors: {}, saving: false, confirming: false };
+      this.drawer = { open: true, mode: 'view', record: c, history: [], activity: [], loading: true, form: {}, errors: {}, saving: false, confirming: false };
       await this.loadMembers();
+      this.loadActivity();
       this.drawer.loading = false;
+    },
+    /** Everything done for this club and its members, newest first. */
+    async loadActivity() {
+      const id = this.drawer.record && this.drawer.record.id;
+      if (!id) return;
+      try { const r = await api('activity', { query: { type: 'club', id } }); this.drawer.activity = r.items || []; }
+      catch { this.drawer.activity = []; }
+    },
+    when(at) {
+      const s = String(at || '');
+      return (s.slice(0, 10) ? shortDay(s.slice(0, 10)) : '') + (s.slice(11, 16) ? ', ' + clockText(s.slice(11, 16)) : '');
     },
     async loadMembers() {
       try { this.members = (await api('club-members', { query: { club_id: this.active.id, per_page: 100 } })).items; }
@@ -439,6 +495,7 @@ export function stayBook() {
     },
     reload() { this.load(); },
     get filtered() { return this.stays; },
+    day: (d) => (d ? shortDay(d) : ''),
     initials: (r) => initials(r.guest),
     async openNew() {
       this.drawer = { open: true, mode: 'create', record: {}, loading: false, form: { check_in: BOOT.today }, errors: {}, saving: false };

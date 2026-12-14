@@ -44,7 +44,7 @@ export default function teeSheet() {
       return `${players} players · ${free} spots open`;
     },
     get slotClock() { return this.slot ? clockText(this.slot.time) : ''; },
-    get newReciprocalUrl() { return '/reciprocal?new=1'; },
+    get newReciprocalUrl() { return '/clubs'; },
     dots(s) { return Array.from({ length: this.sheet.capacity }, (_, i) => i < s.taken); },
     rowTone(s) {
       if (s.block) return 'ring-1 ring-amber-300';

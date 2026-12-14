@@ -20,7 +20,7 @@ nca_page_open( 'my-guests', 'My guests', 'People you bring to the club' );
 				<li class="<?php nca_class( 'card' ); ?> p-4">
 					<div class="flex items-start gap-3">
 						<span class="min-w-0 flex-1">
-							<span class="block truncate font-semibold" x-text="v.guest"></span>
+							<span class="block break-words font-semibold" x-text="v.guest"></span>
 							<span class="block text-sm text-slate-500" x-text="longDay(v.date) + (v.phone ? ' · ' + v.phone : '')"></span>
 							<span class="block text-xs text-slate-500" x-show="v.in" x-text="(v.in && !v.out ? 'In at ' : 'Signed in at ') + time(v.in) + (v.out ? ' · out at ' + time(v.out) : '')"></span>
 						</span>
@@ -53,8 +53,8 @@ nca_page_open( 'my-guests', 'My guests', 'People you bring to the club' );
 					<li class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3">
 						<span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700" x-text="g.name.charAt(0)"></span>
 						<span class="min-w-0 flex-1">
-							<span class="block truncate font-semibold" x-text="g.name"></span>
-							<span class="block truncate text-xs text-slate-500" x-text="g.phone + (g.status !== 'active' ? ' · ' + g.status : '')"></span>
+							<span class="block break-words font-semibold" x-text="g.name"></span>
+							<span class="block break-words text-xs text-slate-500" x-text="g.phone + (g.status !== 'active' ? ' · ' + g.status.charAt(0).toUpperCase() + g.status.slice(1) : '')"></span>
 						</span>
 					</li>
 				</template>

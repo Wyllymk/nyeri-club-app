@@ -126,7 +126,7 @@
 						<template x-for="p in players" :key="p.id">
 							<li class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-3.5 py-2.5">
 								<span class="grid size-9 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700" x-text="p.name.charAt(0)"></span>
-								<span class="min-w-0 flex-1 truncate text-[15px] font-semibold" x-text="p.name + (p.self ? ' (you)' : '')"></span>
+								<span class="min-w-0 flex-1 break-words text-[15px] font-semibold leading-snug" x-text="p.name + (p.self ? ' (you)' : '')"></span>
 								<button type="button" x-show="!p.self" class="grid size-9 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" @click="removePlayer(p.id)" aria-label="Remove player"><?php nca_icon( 'x', 'size-4' ); ?></button>
 							</li>
 						</template>

@@ -6,13 +6,13 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 ?>
 <div x-data="stayBook" class="grid gap-5">
 	<div class="flex flex-wrap items-center gap-2">
-		<label class="relative min-w-[12rem] flex-1">
+		<label class="relative w-full min-w-0 sm:min-w-[12rem] sm:flex-1">
 			<span class="sr-only">Search stays</span>
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
 			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Guest, phone or room" x-model="q" @input.debounce.300ms="reload">
 		</label>
 		<?php if ( $can_manage ) : ?>
-			<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="openNew"><?php nca_icon( 'plus' ); ?>New stay</button>
+			<button type="button" class="<?php nca_class( 'primary' ); ?> grow justify-center sm:grow-0" @click="openNew"><?php nca_icon( 'plus' ); ?>New stay</button>
 		<?php endif; ?>
 	</div>
 
@@ -25,11 +25,13 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<button type="button" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left" @click="openStay(s)">
 					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700" x-text="initials(s)"></span>
 					<span class="min-w-0 flex-1">
-						<span class="block truncate text-[15px] font-bold" x-text="s.guest"></span>
-						<span class="block truncate text-sm text-slate-500" x-text="'Room ' + (s.room || 'unset') + ' · ' + s.check_in + ' to ' + (s.check_out || 'open')"></span>
+						<span class="flex items-start gap-2">
+							<span class="min-w-0 flex-1 break-words text-[15px] font-bold leading-snug" x-text="s.guest"></span>
+							<span class="<?php nca_class( 'pill' ); ?> mt-0.5 shrink-0" :class="s.inside ? 'bg-fairway-50 text-fairway-700' : s.out ? 'bg-slate-100 text-slate-500' : 'bg-amber-50 text-amber-700'" x-text="s.inside ? 'Inside' : s.out ? 'Checked out' : 'Expected'"></span>
+						</span>
+						<span class="mt-1 block break-words text-[13px] leading-snug text-slate-500" x-text="'Room ' + (s.room || 'unset') + ' · ' + day(s.check_in) + ' to ' + (s.check_out ? day(s.check_out) : 'open')"></span>
 					</span>
-					<span class="<?php nca_class( 'pill' ); ?>" :class="s.inside ? 'bg-fairway-50 text-fairway-700' : s.out ? 'bg-slate-100 text-slate-500' : 'bg-amber-50 text-amber-700'" x-text="s.inside ? 'Inside' : s.out ? 'Checked out' : 'Expected'"></span>
-					<span class="text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
+					<span class="self-center text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
 				</button>
 			</li>
 		</template>

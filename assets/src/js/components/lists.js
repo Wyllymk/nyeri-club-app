@@ -28,15 +28,16 @@ const ACTIVE = 'bg-fairway-50 text-fairway-700', OFF = 'bg-slate-100 text-slate-
 const shared = {
   initials: (m) => initials(m.name || ''),
   clock: (t) => clockText(t),
+  cap: (s) => (s ? String(s).charAt(0).toUpperCase() + String(s).slice(1) : ''),
   shortDay,
   pillText(m) { return m.chairman ? 'Chairman' : m.role === 'administrator' ? 'Administrator' : m.status === 'active' ? 'Active' : m.status === 'archived' ? 'Archived' : 'Suspended'; },
   pillClass(m) { return m.chairman || m.role === 'administrator' ? ADMIN : m.status === 'active' ? ACTIVE : OFF; },
 };
 
-export function dataList(type) {
+export function dataList(type, opts = {}) {
   const c = CFG[type];
   return {
-    ...shared, type, q: '', by: '', status: 'all', page: 1, pages: 1, total: 0, items: [], loading: true, stale: false, error: '',
+    ...shared, type, readOnly: !!opts.readOnly, q: '', by: '', status: 'all', page: 1, pages: 1, total: 0, items: [], loading: true, stale: false, error: '',
     init() {
       this.load();
       window.addEventListener('nca-person-saved', () => this.load());
@@ -64,13 +65,13 @@ export function dataList(type) {
   };
 }
 
-export function personModal(type) {
+export function personModal(type, opts = {}) {
   const c = CFG[type];
   return {
-    ...shared, type, isAdmin: !!(BOOT.user && BOOT.user.admin), canDelete: !!(BOOT.user && BOOT.user.admin) && type !== 'staff', canSwitchRole: type === 'staff', confirming: false, open: false, mode: 'view', loading: false, saving: false, record: {}, history: [], activity: [], activityBusy: false, form: {}, errors: {}, formError: '',
+    ...shared, type, readOnly: !!opts.readOnly, isAdmin: !!(BOOT.user && BOOT.user.admin), canDelete: !!(BOOT.user && BOOT.user.admin) && type !== 'staff' && !opts.readOnly, canSwitchRole: type === 'staff', confirming: false, open: false, mode: 'view', loading: false, saving: false, record: {}, history: [], activity: [], activityBusy: false, form: {}, errors: {}, formError: '',
     fields: c.fields, canInvite: c.invite, hasOptouts: type !== 'reciprocal', hasAvatar: type !== 'reciprocal',
     get title() { return this.mode === 'create' ? 'Add ' + { members: 'member', reciprocal: 'visitor', staff: 'staff member' }[type] : this.mode === 'edit' ? 'Edit details' : 'Details'; },
-    get rows() { return (c.rows(this.record) || []).map(([label, value]) => ({ label, value })); },
+    get rows() { return (c.rows(this.record) || []).map(([label, value]) => ({ label, value: value === '' || value == null ? 'None' : value })); },
     async show(e) {
       const d = e.detail; if (d.type !== type) return;
       this.open = true; this.errors = {}; this.formError = ''; this.confirming = false;

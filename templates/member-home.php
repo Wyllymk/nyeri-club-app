@@ -63,7 +63,7 @@ nca_page_open( 'home', 'Home', 'Your tee times and your guests' );
 			<template x-for="b in later" :key="b.id">
 				<li class="<?php nca_class( 'card' ); ?> flex items-center gap-3 p-4">
 					<span class="text-lg font-bold" x-text="clock(b.time).t + ' ' + clock(b.time).p"></span>
-					<span class="min-w-0 flex-1 truncate text-sm text-slate-600" x-text="longDay(b.date)"></span>
+					<span class="min-w-0 flex-1 break-words text-sm text-slate-600" x-text="longDay(b.date)"></span>
 					<a href="<?php echo esc_url( home_url( '/book' ) ); ?>" class="text-sm font-semibold text-brand-600">View</a>
 				</li>
 			</template>
@@ -79,7 +79,7 @@ nca_page_open( 'home', 'Home', 'Your tee times and your guests' );
 			<template x-for="v in guests" :key="v.id">
 				<li class="<?php nca_class( 'card' ); ?> flex items-center gap-3 p-4">
 					<span class="min-w-0 flex-1">
-						<span class="block truncate font-semibold" x-text="v.guest"></span>
+						<span class="block break-words font-semibold" x-text="v.guest"></span>
 						<span class="block text-sm text-slate-500" x-text="shortDay(v.date) + (v.in ? ' · in at ' + time(v.in) : '')"></span>
 					</span>
 					<span class="<?php nca_class( 'pill' ); ?>" :class="guestTone(v)" x-text="guestStatus(v)"></span>

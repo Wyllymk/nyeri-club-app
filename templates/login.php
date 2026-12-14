@@ -98,12 +98,13 @@ $site  = $s['club_website'] ?? '';
 			</div>
 
 			<?php if ( $phone ) : ?>
-				<div class="relative mt-5 grid gap-2 rounded-2xl border border-slate-200/70 bg-white/70 p-4 text-center text-sm text-slate-700 backdrop-blur dark:border-white/10 dark:bg-slate-900/70 dark:text-slate-100">
-					<p class="font-medium">Trouble signing in?</p>
+				<div class="relative mt-5 grid gap-2.5 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-center dark:border-white/15 dark:bg-white/[0.08]">
+					<p class="text-sm font-semibold text-brand-900 dark:text-white">Trouble signing in?</p>
+					<p class="text-[13px] leading-snug text-brand-800 dark:text-slate-700">Call the office and the desk will help you in.</p>
 					<a class="<?php nca_class( 'primary' ); ?> mx-auto w-full max-w-xs justify-center" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php nca_icon( 'phone', 'size-4' ); ?>Call office</a>
 				</div>
 			<?php else : ?>
-				<p class="relative mt-5 text-center text-sm text-slate-500">New here? The club office creates your account.</p>
+				<p class="relative mt-5 text-center text-sm text-slate-600 dark:text-slate-600">New here? The club office creates your account.</p>
 			<?php endif; ?>
 		</section>
 	</div>

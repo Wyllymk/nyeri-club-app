@@ -19,7 +19,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<span :class="loading ? 'animate-spin' : ''"><?php nca_icon( 'refresh-cw' ); ?></span>
 		</button>
 		<span class="flex-1"></span>
-		<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
+		<button type="button" class="<?php nca_class( 'primary' ); ?> w-full justify-center sm:w-auto" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
 	</div>
 
 	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -125,8 +125,8 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						<button type="button" class="flex w-full items-center gap-3 rounded-2xl bg-surface/80 p-3 text-left transition hover:bg-brand-50" @click="pick(g)">
 							<span class="grid size-10 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700" x-text="initials(g)"></span>
 							<span class="min-w-0 flex-1">
-								<span class="block truncate text-sm font-bold" x-text="g.name"></span>
-								<span class="block truncate text-xs text-slate-500" x-text="g.phone + ' · ' + g.usage.month_used + ' of ' + g.usage.month_limit + ' this month'"></span>
+								<span class="block break-words text-sm font-bold leading-snug" x-text="g.name"></span>
+								<span class="block break-words text-xs leading-snug text-slate-500" x-text="g.phone + ' · ' + g.usage.month_used + ' of ' + g.usage.month_limit + ' this month'"></span>
 							</span>
 							<span class="<?php nca_class( 'pill' ); ?>" :class="g.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'" x-text="g.status"></span>
 						</button>
@@ -144,13 +144,28 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<label>
 					<span class="<?php nca_class( 'label' ); ?>">Phone<?php nca_req(); ?></span>
 					<div class="flex gap-2">
-						<input type="tel" class="<?php nca_class( 'input' ); ?>" x-model="reg.form.phone" placeholder="0712 345 678">
+						<input type="tel" class="<?php nca_class( 'input' ); ?>" x-model="reg.form.phone" @input.debounce.400ms="lookupPhone" placeholder="0712 345 678">
 						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" x-show="hasContacts" @click="fromContacts()" aria-label="Pick from contacts"><?php nca_icon( 'phone', 'size-4' ); ?><span class="hidden sm:inline">Contacts</span></button>
 					</div>
 					<span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.phone" x-text="reg.errors.phone"></span>
 				</label>
 				<label><span class="<?php nca_class( 'label' ); ?>">Identity number</span><input class="<?php nca_class( 'input' ); ?>" x-model="reg.form.id_number"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.id_number" x-text="reg.errors.id_number"></span></label>
 				<label class="sm:col-span-2"><span class="<?php nca_class( 'label' ); ?>">Email</span><input type="email" class="<?php nca_class( 'input' ); ?>" x-model="reg.form.email"><span class="<?php nca_class( 'err' ); ?>" x-show="reg.errors.email" x-text="reg.errors.email"></span></label>
+			</div>
+
+			<!-- The number is already on record. Use that guest, or hide the notice. -->
+			<div x-show="!reg.lookupHidden && (reg.lookupBusy || reg.lookup.length)" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl border border-amber-200 bg-amber-50 p-3.5">
+				<p class="text-sm font-semibold text-amber-900" x-show="reg.lookupBusy">Checking this number</p>
+				<template x-for="(g, i) in reg.lookup" :key="g.id">
+					<div class="grid gap-2" :class="i ? 'mt-3 border-t border-amber-200 pt-3' : ''">
+						<p class="text-sm font-semibold text-amber-900" x-text="'This number is on record: ' + g.name"></p>
+						<p class="text-xs font-medium text-amber-800" x-text="g.phone + (g.status === 'active' ? '' : ' · ' + g.status) + (g.last_visit ? ' · last visit ' + g.last_visit : ' · no visits yet')"></p>
+						<div class="grid grid-cols-2 gap-2">
+							<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?>" @click="useExisting(g)">Use this guest</button>
+							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="hideLookup">Cancel</button>
+						</div>
+					</div>
+				</template>
 			</div>
 		</div>
 

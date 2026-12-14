@@ -50,8 +50,8 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<li class="<?php nca_class( 'glass' ); ?> flex flex-wrap items-center gap-3 rounded-3xl p-3.5">
 					<span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-bold text-white" x-text="initials(r)"></span>
 					<span class="min-w-0 flex-1">
-						<span class="block truncate text-[15px] font-bold" x-text="r.name"></span>
-						<span class="block truncate text-sm text-slate-500" x-text="r.detail + (r.in ? ' · in at ' + time(r.in) : '')"></span>
+						<span class="block break-words text-[15px] font-bold leading-snug" x-text="r.name"></span>
+						<span class="block break-words text-sm leading-snug text-slate-500" x-text="r.detail + (r.in ? ' · in at ' + time(r.in) : '')"></span>
 					</span>
 					<span class="<?php nca_class( 'pill' ); ?>" :class="statusTone(r)" x-text="statusText(r)"></span>
 					<span class="flex gap-2" x-show="r.kind === 'guest'">
@@ -79,7 +79,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						<span class="mt-1 block text-[11px] font-semibold uppercase text-slate-500" x-text="clock(f.time).p"></span>
 					</span>
 					<span class="min-w-0 flex-1">
-						<span class="block truncate font-semibold" x-text="guestNames(f)"></span>
+						<span class="block break-words font-semibold leading-snug" x-text="guestNames(f)"></span>
 						<span class="block text-xs text-slate-500" x-text="f.count + (f.count === 1 ? ' player' : ' players') + (f.nine === 'back' ? ' · back 9' : '')"></span>
 					</span>
 					<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="text-sm font-semibold text-brand-600">Tee sheet</a>

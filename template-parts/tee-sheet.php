@@ -126,7 +126,7 @@
 						<template x-for="p in players" :key="p.type + p.id">
 							<li class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-3.5 py-2.5">
 								<span class="grid size-9 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700" x-text="p.name.charAt(0)"></span>
-								<span class="min-w-0 flex-1"><span class="block truncate text-[15px] font-semibold" x-text="p.name"></span><span class="block truncate text-xs text-slate-500" x-text="p.type === 'reciprocal' ? 'Reciprocal, ' + p.detail : p.member_no"></span></span>
+								<span class="min-w-0 flex-1"><span class="block break-words text-[15px] font-semibold leading-snug" x-text="p.name"></span><span class="block break-words text-xs leading-snug text-slate-500" x-text="p.type === 'reciprocal' ? 'Reciprocal, ' + p.detail : p.member_no"></span></span>
 								<label x-show="p.type === 'reciprocal'" class="flex items-center gap-1.5 text-xs font-semibold text-slate-600"><input type="checkbox" class="size-4 accent-brand-500" x-model="p.notify">Notify</label>
 								<button type="button" class="grid size-9 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" @click="removePlayer(p)" aria-label="Remove player"><?php nca_icon( 'x', 'size-4' ); ?></button>
 							</li>

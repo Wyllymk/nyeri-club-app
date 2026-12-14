@@ -8,10 +8,10 @@ $can_del  = $args['can_delete'] ?? true;
 ?>
 <div x-data="directory('<?php echo esc_attr( $type ); ?>')" class="grid gap-4">
 	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-2 p-2.5">
-		<label class="relative min-w-[12rem] flex-1">
+		<label class="relative w-full min-w-0 sm:min-w-[12rem] sm:flex-1">
 			<span class="sr-only">Search</span>
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
-			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" x-bind:placeholder="by === 'name' ? 'Search by name' : by === 'phone' ? 'Search by phone' : by === 'email' ? 'Search by email' : by === 'id' ? 'Search by identity number' : 'Search name, phone, email or identity number'" x-model="q" @input.debounce.300ms="reload">
+			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" x-bind:placeholder="by === 'name' ? 'Search by name' : by === 'phone' ? 'Search by phone' : by === 'email' ? 'Search by email' : by === 'id' ? 'Search by identity number' : 'Name, phone or identity'" x-model="q" @input.debounce.300ms="reload">
 		</label>
 		<select x-show="type === 'guests'" class="<?php nca_class( 'input' ); ?> !w-auto" x-model="by" @change="reload" aria-label="Search by">
 			<option value="">Everything</option><option value="name">Name</option><option value="phone">Phone</option><option value="email">Email</option><option value="id">Identity number</option>
@@ -20,7 +20,7 @@ $can_del  = $args['can_delete'] ?? true;
 			<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="makePdf"><?php nca_icon( 'download' ); ?>PDF</button>
 		<?php endif; ?>
 		<?php if ( $can_add ) : ?>
-			<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="create"><?php nca_icon( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
+			<button type="button" class="<?php nca_class( 'primary' ); ?> grow justify-center sm:grow-0" @click="create"><?php nca_icon( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
 		<?php endif; ?>
 	</div>
 
@@ -34,11 +34,13 @@ $can_del  = $args['can_delete'] ?? true;
 				<button type="button" @click="view(m)" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left transition active:scale-[0.995]">
 					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700" x-text="initials(m)"></span>
 					<span class="min-w-0 flex-1">
-						<span class="block truncate text-[15px] font-bold" x-text="m.name"></span>
-						<span class="block truncate text-sm text-slate-500" x-text="sub(m)"></span>
+						<span class="flex items-start gap-2">
+							<span class="min-w-0 flex-1 break-words text-[15px] font-bold leading-snug" x-text="m.name"></span>
+							<span class="<?php nca_class( 'pill' ); ?> mt-0.5 shrink-0" :class="tone(m)" x-text="pill(m)"></span>
+						</span>
+						<span class="mt-1 block break-words text-[13px] leading-snug text-slate-500" x-text="sub(m)"></span>
 					</span>
-					<span class="<?php nca_class( 'pill' ); ?>" :class="tone(m)" x-text="pill(m)"></span>
-					<span class="text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
+					<span class="self-center text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
 				</button>
 			</li>
 		</template>
@@ -73,15 +75,15 @@ $can_del  = $args['can_delete'] ?? true;
 					</div>
 				</div>
 				<dl class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
-					<template x-for="r in rows" :key="r.label"><div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="r.value"></dd></div></template>
+					<template x-for="r in rows" :key="r.label"><div class="flex items-start justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="shrink-0 text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 break-words text-right text-sm font-semibold" x-text="r.value"></dd></div></template>
 				</dl>
 				<div x-show="drawer.history.length">
 					<h3 class="<?php nca_class( 'label' ); ?>">Recent visits</h3>
 					<ul class="grid gap-1.5">
 						<template x-for="h in drawer.history" :key="h.id">
 							<li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm">
-								<span class="font-semibold" x-text="h.date"></span>
-								<span class="<?php nca_class( 'pill' ); ?>" :class="h.status === 'completed' ? 'bg-slate-100 text-slate-500' : 'bg-fairway-50 text-fairway-700'" x-text="h.status"></span>
+								<span class="font-semibold" x-text="day(h.date)"></span>
+								<span class="<?php nca_class( 'pill' ); ?>" :class="h.status === 'completed' ? 'bg-slate-100 text-slate-500' : 'bg-fairway-50 text-fairway-700'" x-text="cap(h.status)"></span>
 							</li>
 						</template>
 					</ul>

@@ -6,13 +6,13 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 ?>
 <div x-data="clubBook" class="grid gap-5">
 	<div class="flex flex-wrap items-center gap-2">
-		<label class="relative min-w-[12rem] flex-1">
+		<label class="relative w-full min-w-0 sm:min-w-[12rem] sm:flex-1">
 			<span class="sr-only">Search clubs</span>
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
 			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Club or country" x-model="q" @input.debounce.300ms="reload">
 		</label>
 		<?php if ( $can_manage ) : ?>
-			<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="createClub"><?php nca_icon( 'plus' ); ?>Add club</button>
+			<button type="button" class="<?php nca_class( 'primary' ); ?> grow justify-center sm:grow-0" @click="createClub"><?php nca_icon( 'plus' ); ?>Add club</button>
 		<?php endif; ?>
 	</div>
 
@@ -25,11 +25,13 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<button type="button" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left" @click="openClub(c)">
 					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700" x-text="initials(c)"></span>
 					<span class="min-w-0 flex-1">
-						<span class="block truncate text-[15px] font-bold" x-text="c.name"></span>
-						<span class="block truncate text-sm text-slate-500" x-text="(c.country || 'Club') + ' · ' + c.members + (c.members === 1 ? ' member' : ' members')"></span>
+						<span class="flex items-start gap-2">
+							<span class="min-w-0 flex-1 break-words text-[15px] font-bold leading-snug" x-text="c.name"></span>
+							<span class="<?php nca_class( 'pill' ); ?> mt-0.5 shrink-0" :class="c.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'" x-text="statusLabel(c.status)"></span>
+						</span>
+						<span class="mt-1 block break-words text-[13px] leading-snug text-slate-500" x-text="(c.country ? c.country + ' · ' : '') + c.members + (c.members === 1 ? ' member' : ' members')"></span>
 					</span>
-					<span class="<?php nca_class( 'pill' ); ?>" :class="c.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'" x-text="c.status"></span>
-					<span class="text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
+					<span class="self-center text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
 				</button>
 			</li>
 		</template>
@@ -48,8 +50,8 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<template x-for="v in visits" :key="v.id">
 				<li class="flex flex-wrap items-center gap-3 rounded-2xl bg-surface/80 p-3">
 					<span class="min-w-0 flex-1">
-						<span class="block truncate text-sm font-bold" x-text="v.name"></span>
-						<span class="block truncate text-xs text-slate-500" x-text="v.club + ' · ' + v.date"></span>
+						<span class="block break-words text-sm font-bold leading-snug" x-text="v.name"></span>
+						<span class="block break-words text-xs leading-snug text-slate-500" x-text="v.club + ' · ' + v.date"></span>
 					</span>
 					<span class="text-xs font-medium text-slate-500" x-show="v.in" x-text="'In ' + time(v.in)"></span>
 					<span class="<?php nca_class( 'pill' ); ?>" :class="v.out ? 'bg-slate-100 text-slate-500' : v.in ? 'bg-fairway-50 text-fairway-700' : 'bg-amber-50 text-amber-700'" x-text="v.out ? 'Signed out' : v.in ? 'Inside' : 'Expected'"></span>
@@ -65,7 +67,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<div class="mb-4 flex items-start justify-between gap-3">
 				<div>
 					<h2 class="text-xl font-bold tracking-tight" x-text="drawer.mode === 'create' ? 'Add club' : drawer.mode === 'edit' ? 'Edit club' : (drawer.record.name || 'Club')"></h2>
-					<p class="mt-1 text-sm text-slate-500" x-show="drawer.mode === 'view' && active" x-text="active ? active.country + ' · ' + active.members + (active.members === 1 ? ' member' : ' members') : ''"></p>
+					<p class="mt-1 text-sm text-slate-500" x-show="drawer.mode === 'view' && active" x-text="active ? (active.country ? active.country + ' · ' : '') + active.members + (active.members === 1 ? ' member' : ' members') : ''"></p>
 				</div>
 				<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
 			</div>
@@ -73,15 +75,15 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<!-- Club view -->
 			<div x-show="drawer.mode === 'view'" class="grid gap-4">
 				<div class="flex flex-wrap items-center gap-2">
-					<span class="<?php nca_class( 'pill' ); ?>" :class="drawer.record.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'" x-text="drawer.record.status"></span>
+					<span class="<?php nca_class( 'pill' ); ?>" :class="drawer.record.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'" x-text="statusLabel(drawer.record.status)"></span>
 					<span class="<?php nca_class( 'pill' ); ?> bg-brand-50 text-brand-700" x-show="drawer.record.active">Reciprocating</span>
 					<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="editClub" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'pencil', 'size-4' ); ?>Edit club</button>
 				</div>
 				<dl class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
 					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Email</dt><dd class="text-sm font-semibold" x-text="drawer.record.email || 'None'"></dd></div>
 					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Phone</dt><dd class="text-sm font-semibold" x-text="drawer.record.phone || 'None'"></dd></div>
-					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Website</dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="drawer.record.website || 'None'"></dd></div>
-					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Address</dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="drawer.record.address || 'None'"></dd></div>
+					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Website</dt><dd class="min-w-0 break-words text-right text-sm font-semibold" x-text="drawer.record.website || 'None'"></dd></div>
+					<div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500">Address</dt><dd class="min-w-0 break-words text-right text-sm font-semibold" x-text="drawer.record.address || 'None'"></dd></div>
 				</dl>
 
 				<div>
@@ -93,8 +95,8 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						<template x-for="m in members" :key="m.id">
 							<li class="flex flex-wrap items-center gap-2 rounded-xl bg-surface/80 px-3.5 py-2.5">
 								<span class="min-w-0 flex-1">
-									<span class="block truncate text-sm font-bold" x-text="m.name"></span>
-									<span class="block truncate text-xs text-slate-500" x-text="(m.member_number ? '#' + m.member_number + ' · ' : '') + m.id_number"></span>
+									<span class="block break-words text-sm font-bold leading-snug" x-text="m.name"></span>
+									<span class="block break-words text-xs leading-snug text-slate-500" x-text="(m.member_number ? '#' + m.member_number + ' · ' : '') + m.id_number"></span>
 								</span>
 								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="visit(m)">Book today</button>
 								<button type="button" class="<?php nca_class( 'icon_btn', 'sm' ); ?> !size-9" @click="editMember(m)" aria-label="Edit member" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'pencil', 'size-4' ); ?></button>
@@ -103,6 +105,24 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						</template>
 						<li x-show="!members.length" class="rounded-xl bg-surface/70 p-3 text-sm text-slate-500">No members yet. Add the people from this club.</li>
 					</ul>
+				</div>
+
+				<div>
+					<h3 class="mb-2 text-sm font-bold">Activity</h3>
+					<p class="mb-2 text-[13px] text-slate-500">Visits, sign in and out, and every change, with who did it and when.</p>
+					<ol class="grid max-h-80 gap-2 overflow-y-auto pr-1">
+						<template x-for="(e, i) in (drawer.activity || [])" :key="i">
+							<li class="flex items-start gap-3">
+								<span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700"><svg class="size-4 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + e.icon"/></svg></span>
+								<span class="min-w-0 flex-1">
+									<span class="block break-words text-sm font-semibold" x-text="e.title"></span>
+									<span class="block break-words text-[13px] text-slate-500" x-text="e.detail"></span>
+									<span class="block text-[11px] font-medium uppercase tracking-wide text-slate-400" x-text="when(e.at)"></span>
+								</span>
+							</li>
+						</template>
+						<li x-show="!(drawer.activity || []).length" class="rounded-xl bg-surface/70 p-3 text-sm text-slate-500">No activity recorded yet.</li>
+					</ol>
 				</div>
 			</div>
 

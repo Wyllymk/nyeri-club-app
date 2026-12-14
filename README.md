@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.1
+- **Version:** 2.9.2
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -74,6 +74,14 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.2 — 14 December 2026
+
+- Every reciprocal member, club, supplier and accommodation guest sheet now shows an activity log: each visit and stay in their name, the time, the result and the staff member who did it.
+- Reciprocal member history shows the real check-in time and the Approved state.
+- Card text no longer cuts a name, an email, a club or a number on a phone. Search boxes and the main buttons fill the width.
+- Report dates and settings opening hours stack on a phone instead of running into each other.
+- An empty value shows None, and a club with no country no longer leaves a stray dot.
 
 ### 2.9.1 — 13 December 2026
 

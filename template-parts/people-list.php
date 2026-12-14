@@ -1,16 +1,19 @@
 <?php
-/** List page with search, rows, paging and a view/edit/create modal. Args: type (members|reciprocal|staff), add, filter (bool). */
+/** List page with search, rows, paging and a view/edit/create modal. Args: type (members|reciprocal|staff), add, filter (bool), can_add (bool), read_only (bool). */
 defined( 'ABSPATH' ) || exit;
-$type   = $args['type'] ?? 'members';
-$add    = $args['add'] ?? 'Add';
-$filter = ! empty( $args['filter'] );
+$type      = $args['type'] ?? 'members';
+$add       = $args['add'] ?? 'Add';
+$filter    = ! empty( $args['filter'] );
+$can_add   = $args['can_add'] ?? true;
+$read_only = ! empty( $args['read_only'] );
+$opts      = $read_only ? "{ readOnly: true }" : '{}';
 ?>
-<div x-data="dataList('<?php echo esc_attr( $type ); ?>')" class="grid min-w-0 gap-4">
+<div x-data="dataList('<?php echo esc_attr( $type ); ?>', <?php echo $opts; // phpcs:ignore WordPress.Security.EscapeOutput ?>)" class="grid min-w-0 gap-4">
 	<div class="<?php nca_class( 'card' ); ?> flex min-w-0 flex-wrap items-center gap-2 p-2.5">
-		<label class="relative min-w-[12rem] flex-1">
+		<label class="relative w-full min-w-0 sm:min-w-[12rem] sm:flex-1">
 			<span class="sr-only">Search</span>
 			<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
-			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" x-bind:placeholder="by === 'name' ? 'Search by name' : by === 'number' ? 'Search by member number' : by === 'phone' ? 'Search by phone' : by === 'email' ? 'Search by email' : 'Search name, number, phone or email'" x-model="q" @input.debounce.300ms="reload">
+			<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" x-bind:placeholder="by === 'name' ? 'Search by name' : by === 'number' ? 'Search by member number' : by === 'phone' ? 'Search by phone' : by === 'email' ? 'Search by email' : 'Name, phone or email'" x-model="q" @input.debounce.300ms="reload">
 		</label>
 		<?php if ( 'staff' !== $type ) : ?>
 			<select class="<?php nca_class( 'input' ); ?> !w-auto" x-model="by" @change="reload" aria-label="Search by">
@@ -26,7 +29,9 @@ $filter = ! empty( $args['filter'] );
 		<?php if ( current_user_can( 'nca_export' ) || current_user_can( 'nca_manage_members' ) ) : ?>
 			<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="makePdf"><?php nca_icon( 'download' ); ?>PDF</button>
 		<?php endif; ?>
-		<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="create"><?php nca_icon( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
+		<?php if ( $can_add ) : ?>
+				<button type="button" class="<?php nca_class( 'primary' ); ?> grow justify-center sm:grow-0" @click="create"><?php nca_icon( 'plus' ); ?><?php echo esc_html( $add ); ?></button>
+		<?php endif; ?>
 	</div>
 
 	<p class="px-1 text-sm font-medium text-slate-500" x-show="!loading" x-text="countText"></p>
@@ -39,11 +44,13 @@ $filter = ! empty( $args['filter'] );
 				<button type="button" @click="view(m)" class="<?php nca_class( 'glass' ); ?> flex w-full items-center gap-3.5 rounded-3xl p-3.5 text-left transition active:scale-[0.995]">
 					<img x-show="m.avatar" :src="m.avatar" alt="" width="48" height="48" class="size-12 shrink-0 rounded-full object-cover"><span x-show="!m.avatar" class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-100 text-base font-bold text-brand-700" x-text="initials(m)"></span>
 					<span class="min-w-0 flex-1">
-						<span class="block truncate text-[15px] font-bold" x-text="m.name"></span>
-						<span class="block truncate text-sm text-slate-500" x-text="sub(m)"></span>
+						<span class="flex items-start gap-2">
+							<span class="min-w-0 flex-1 break-words text-[15px] font-bold leading-snug" x-text="m.name"></span>
+							<span class="<?php nca_class( 'pill' ); ?> mt-0.5 shrink-0" :class="pillClass(m)" x-text="pillText(m)"></span>
+						</span>
+						<span class="mt-1 block break-words text-[13px] leading-snug text-slate-500" x-text="sub(m)"></span>
 					</span>
-					<span class="<?php nca_class( 'pill' ); ?>" :class="pillClass(m)" x-text="pillText(m)"></span>
-					<span class="text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
+					<span class="self-center text-slate-400"><?php nca_icon( 'chevron-right', 'size-4' ); ?></span>
 				</button>
 			</li>
 		</template>
@@ -61,7 +68,7 @@ $filter = ! empty( $args['filter'] );
 </div>
 
 <!-- View, edit and create modal -->
-<div x-data="personModal('<?php echo esc_attr( $type ); ?>')" x-show="open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close" @nca-person.window="show">
+<div x-data="personModal('<?php echo esc_attr( $type ); ?>', <?php echo $opts; // phpcs:ignore WordPress.Security.EscapeOutput ?>)" x-show="open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close" @nca-person.window="show">
 	<datalist id="nca-titles"><option value="Club admin"></option><option value="General manager"></option><option value="Captain"></option></datalist>
 	<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="open" aria-modal="true" :aria-label="title">
 		<div class="mb-4 flex items-start justify-between gap-3">
@@ -75,16 +82,16 @@ $filter = ! empty( $args['filter'] );
 		<div x-show="!loading && mode === 'view'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
 			<div class="flex items-center gap-3.5">
 				<img x-show="record.avatar" :src="record.avatar" alt="" width="56" height="56" class="size-14 shrink-0 rounded-full object-cover"><span x-show="!record.avatar" class="grid size-14 shrink-0 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(record)"></span>
-				<div class="min-w-0"><div class="truncate text-lg font-bold" x-text="record.name"></div><span class="<?php nca_class( 'pill' ); ?> mt-1" :class="pillClass(record)" x-text="pillText(record)"></span>
-				<div class="mt-1.5 flex flex-wrap items-center gap-3" x-show="hasAvatar"><label class="cursor-pointer text-[13px] font-semibold text-brand-600">Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
+				<div class="min-w-0"><div class="break-words text-lg font-bold leading-snug" x-text="record.name"></div><span class="<?php nca_class( 'pill' ); ?> mt-1" :class="pillClass(record)" x-text="pillText(record)"></span>
+				<div class="mt-1.5 flex flex-wrap items-center gap-3" x-show="hasAvatar && !readOnly"><label class="cursor-pointer text-[13px] font-semibold text-brand-600">Change picture<input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="pickAvatar"></label><button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" x-show="record.avatar" @click="dropAvatar">Remove</button></div></div>
 			</div>
 			<dl class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
-				<template x-for="r in rows" :key="r.label"><div class="flex items-center justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 truncate text-sm font-semibold" x-text="r.value"></dd></div></template>
+				<template x-for="r in rows" :key="r.label"><div class="flex items-start justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="shrink-0 text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 break-words text-right text-sm font-semibold" x-text="r.value"></dd></div></template>
 			</dl>
 			<div x-show="history.length">
 				<h3 class="<?php nca_class( 'label' ); ?>">Recent bookings</h3>
 				<ul class="grid gap-1.5">
-					<template x-for="h in history" :key="h.id"><li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="shortDay(h.date) + ', ' + clock(h.time)"></span><span class="<?php nca_class( 'pill' ); ?>" :class="h.status === 'booked' ? 'bg-fairway-50 text-fairway-700' : 'bg-slate-100 text-slate-500'" x-text="h.status"></span></li></template>
+					<template x-for="h in history" :key="h.id"><li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="h.time ? shortDay(h.date) + ', ' + clock(h.time) : shortDay(h.date)"></span><span class="<?php nca_class( 'pill' ); ?>" :class="h.status === 'booked' || h.status === 'approved' ? 'bg-fairway-50 text-fairway-700' : 'bg-slate-100 text-slate-500'" x-text="cap(h.status)"></span></li></template>
 				</ul>
 			</div>
 			<div x-show="activity.length || activityBusy" class="rounded-xl border border-slate-200 bg-surface/70 p-4">
@@ -107,7 +114,7 @@ $filter = ! empty( $args['filter'] );
 				</ol>
 				<p x-show="!activityBusy && !activity.length" class="text-sm text-slate-500">No activity recorded yet.</p>
 			</div>
-			<div class="grid grid-cols-2 gap-2.5">
+			<div class="grid grid-cols-2 gap-2.5" x-show="!readOnly">
 				<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="edit"><?php nca_icon( 'pencil' ); ?>Edit</button>
 				<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="invite" x-show="canInvite" :disabled="saving"><?php nca_icon( 'send' ); ?>Send invite</button>
 				<button type="button" class="<?php nca_class( 'danger' ); ?> col-span-2" @click="toggleStatus" :disabled="saving"><span x-text="record.status === 'active' ? 'Suspend' : 'Reactivate'"></span></button>
@@ -184,7 +191,7 @@ $filter = ! empty( $args['filter'] );
 			</div>
 			<div x-show="count" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2">
 				<p class="text-sm font-semibold" x-text="count + (count === 1 ? ' member found. First rows:' : ' members found. First rows:')"></p>
-				<ul class="grid gap-1.5"><template x-for="r in preview" :key="r.member_no + r.email"><li class="flex items-center justify-between gap-3 rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="r.first_name + ' ' + r.last_name"></span><span class="truncate text-slate-500" x-text="r.member_no + ' · ' + r.email"></span></li></template></ul>
+				<ul class="grid gap-1.5"><template x-for="r in preview" :key="r.member_no + r.email"><li class="flex items-center justify-between gap-3 rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm"><span class="font-semibold" x-text="r.first_name + ' ' + r.last_name"></span><span class="min-w-0 break-words text-right text-slate-500" x-text="r.member_no + ' · ' + r.email"></span></li></template></ul>
 				<label class="mt-1 flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3"><span class="text-sm font-semibold">Email each member a sign in invite</span><input type="checkbox" class="size-5 accent-brand-500" x-model="invite"></label>
 			</div>
 			<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="error" x-text="error" role="alert"></p>

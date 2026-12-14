@@ -6,11 +6,11 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 ?>
 <div x-data="reportsPage" class="grid gap-5">
 	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-end gap-3 p-4">
-		<label class="min-w-[9rem] flex-1">
+		<label class="w-full min-w-0 sm:min-w-[9rem] sm:flex-1">
 			<span class="<?php nca_class( 'label' ); ?>">From</span>
 			<input type="date" class="<?php nca_class( 'input' ); ?>" x-model="from">
 		</label>
-		<label class="min-w-[9rem] flex-1">
+		<label class="w-full min-w-0 sm:min-w-[9rem] sm:flex-1">
 			<span class="<?php nca_class( 'label' ); ?>">To</span>
 			<input type="date" class="<?php nca_class( 'input' ); ?>" x-model="to">
 		</label>
@@ -76,7 +76,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<ul class="grid gap-1.5">
 					<template x-for="g in data.top_guests" :key="g.id">
 						<li class="flex items-center justify-between gap-3 rounded-xl bg-surface/80 px-3.5 py-2.5">
-							<span class="min-w-0"><span class="block truncate text-sm font-semibold" x-text="g.name"></span><span class="block truncate text-xs text-slate-500" x-text="g.phone"></span></span>
+							<span class="min-w-0"><span class="block break-words text-sm font-semibold leading-snug" x-text="g.name"></span><span class="block break-words text-xs leading-snug text-slate-500" x-text="g.phone"></span></span>
 							<span class="<?php nca_class( 'pill' ); ?> bg-brand-50 text-brand-700" x-text="g.visits"></span>
 						</li>
 					</template>
@@ -89,7 +89,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				<ul class="grid gap-1.5">
 					<template x-for="h in data.top_hosts" :key="h.id">
 						<li class="flex items-center justify-between gap-3 rounded-xl bg-surface/80 px-3.5 py-2.5">
-							<span class="truncate text-sm font-semibold" x-text="h.name"></span>
+							<span class="min-w-0 break-words text-sm font-semibold" x-text="h.name"></span>
 							<span class="<?php nca_class( 'pill' ); ?> bg-fairway-50 text-fairway-700" x-text="h.guests"></span>
 						</li>
 					</template>
