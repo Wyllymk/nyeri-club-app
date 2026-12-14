@@ -145,19 +145,29 @@ final class NCA_Theme_Updater {
 		if ( ! $rel ) {
 			return $result;
 		}
+		$base = 'https://raw.githubusercontent.com/' . self::repo() . '/main/assets/';
+		$changelog = '<h4>2.9.3 — 14 December 2026</h4><ul><li>Updates now download the release asset straight from GitHub.</li><li>The server-side token is attached to the download request only.</li></ul>'
+			. '<h4>2.9.2 — 14 December 2026</h4><ul><li>Activity log on every person and club sheet.</li><li>Mobile card fixes.</li></ul>';
+		$faq = '<h4>Does it update itself?</h4><p>Yes. It checks GitHub releases and downloads the zip straight from GitHub.</p>'
+			. '<h4>Is a token needed?</h4><p>Only if the repo is private. Set NCA_GITHUB_TOKEN in wp-config.php. The token stays on the server.</p>'
+			. '<h4>What does it include?</h4><p>Light glass interface for the Nyeri Club app: sign in, book a tee time, my bookings, my guests, the tee sheet, the gate desk, members, suppliers, accommodation, reports, audit log and settings.</p>';
 		return (object) array(
-			'name'          => 'Nyeri Club App',
-			'slug'          => self::SLUG,
-			'version'       => $rel['version'],
-			'author'        => '<a href="https://wilsondevops.com">Wilson Mbuthia</a>',
-			'homepage'      => 'https://wilsondevops.com',
-			'download_link' => $rel['asset'],
-			'last_updated'  => $rel['date'],
-			'requires'      => '6.4',
-			'requires_php'  => '8.0',
-			'sections'      => array(
-				'description' => 'The Nyeri Club app interface for members, the gate desk and club admins.',
-				'changelog'   => '' !== $rel['notes'] ? wpautop( $rel['notes'] ) : 'See the releases page.',
+			'name'           => 'Nyeri Club App',
+			'slug'           => self::SLUG,
+			'version'        => $rel['version'],
+			'author'         => '<a href="https://wilsondevops.com">Wilson Mbuthia</a>',
+			'author_profile' => 'https://wilsondevops.com',
+			'homepage'       => 'https://wilsondevops.com',
+			'screenshot_url' => $base . 'screenshots/01-login.png',
+			'preview_url'    => 'https://app.nyericlub.co.ke',
+			'download_link'  => $rel['asset'],
+			'last_updated'   => $rel['date'],
+			'requires'       => '6.4',
+			'requires_php'   => '8.0',
+			'sections'       => array(
+				'description' => 'Light glass interface for the Nyeri Club app. Tee times, guests, the gate desk, suppliers and club records in one place. Pairs with the Nyeri Club App plugin. Book and move tee times, register guests, gate desk sign in and out, members, suppliers, accommodation, reports, audit log and settings. Installable as a PWA.',
+				'faq'         => $faq,
+				'changelog'   => $changelog,
 			),
 		);
 	}
