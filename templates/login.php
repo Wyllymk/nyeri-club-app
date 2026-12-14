@@ -97,15 +97,6 @@ $site  = $s['club_website'] ?? '';
 				</div>
 			</div>
 
-			<?php if ( $phone ) : ?>
-				<div class="relative mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-center dark:border-brand-700 dark:bg-brand-900/40">
-					<p class="text-sm font-semibold text-brand-900 dark:text-white">Trouble signing in?</p>
-					<p class="text-[13px] text-brand-800 dark:text-brand-100">Call the office.</p>
-					<a class="inline-flex items-center gap-1.5 rounded-lg bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-brand-700 dark:bg-brand-500 dark:hover:bg-brand-400" href="tel:<?php echo esc_attr( preg_replace( '/[^\d+]/', '', $phone ) ); ?>"><?php nca_icon( 'phone', 'size-3.5' ); ?>Call office</a>
-				</div>
-			<?php else : ?>
-				<p class="relative mt-5 text-center text-sm text-slate-600 dark:text-slate-600">New here? The club office creates your account.</p>
-			<?php endif; ?>
 		</section>
 	</div>
 	<?php get_template_part( 'template-parts/site-footer' ); ?>
