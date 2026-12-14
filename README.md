@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.2
+- **Version:** 2.9.3
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -30,15 +30,17 @@ npm run dev        # Tailwind in watch mode
 
 ## Updates
 
-The theme updates itself from GitHub releases. The repo is private, so the site needs a token:
+The theme updates itself from GitHub releases. The release asset is downloaded
+straight from GitHub, so the update works even when this site is not reachable
+from the internet. When the repo is private, set a server-side token so the
+download can authenticate:
 
 ```php
 // wp-config.php
 define( 'NCA_GITHUB_TOKEN', 'github_pat_...' );
 ```
 
-The token stays on the server. The theme asks this site for the zip, and this site fetches
-it from GitHub with the token. The link is signed and tied to a version.
+The token stays on the server and is attached to the download request only.
 
 The update screen asks GitHub on every check, so a new release appears at once. WordPress may auto-update this theme.
 
@@ -74,6 +76,11 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.3 — 14 December 2026
+
+- Updates now download the release asset straight from GitHub instead of through this site. This removes the "Service Unavailable" failure when the site is not live, and lets the update work on a local or offline site.
+- The server-side token is attached to the download request only, when the repo is private.
 
 ### 2.9.2 — 14 December 2026
 
