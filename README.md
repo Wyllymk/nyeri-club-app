@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.6
+- **Version:** 2.9.7
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -76,6 +76,15 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.7 — 15 December 2026
+
+- Better contrast in light and dark mode.
+- The profile avatar now shows a tap hint.
+- Members get a Profile tab in the phone bottom menu.
+- The tee times page no longer scrolls sideways on a phone.
+- Slot labels wrap instead of being cut off.
+- Styles and scripts update at once after an update.
 
 ### 2.9.6 — 14 December 2026
 
