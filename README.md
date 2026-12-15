@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.12
+- **Version:** 2.9.13
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -76,6 +76,12 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.13 — 15 December 2026
+
+- Sign in button shows Checking browser while Cloudflare runs.
+- Disabled buttons stay visible with a muted background.
+- Cloudflare card: set the Turnstile widget to Invisible in the Cloudflare dashboard to hide the card. The code already uses interaction-only.
 
 ### 2.9.12 — 15 December 2026
 

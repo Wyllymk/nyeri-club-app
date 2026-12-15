@@ -7,7 +7,7 @@ defined( 'ABSPATH' ) || exit;
 function nca_util( string $key ): string {
 	static $m = null;
 	if ( null === $m ) {
-		$btn = 'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:pointer-events-none disabled:opacity-50';
+		$btn = 'inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 disabled:pointer-events-none disabled:opacity-70';
 		$g   = 'nca-glass';
 		$m   = array(
 			'glass'       => $g,

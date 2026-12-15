@@ -71,12 +71,12 @@ $site  = $s['club_website'] ?? '';
 							</div>
 						</div>
 						<label class="flex items-center gap-3 text-sm font-medium text-slate-600"><input type="checkbox" class="size-5 accent-brand-500" x-model="remember">Keep me signed in</label>
-						<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="submit" :disabled="busy || cfBusy"><span x-text="busy ? 'Signing in' : (cfBusy ? 'Checking…' : 'Sign in')"></span><?php nca_icon( 'arrow-right', 'size-4' ); ?></button>
+						<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="submit" :disabled="busy || cfBusy"><span x-text="busy ? 'Signing in' : (cfBusy ? 'Checking browser…' : 'Sign in')"></span><?php nca_icon( 'arrow-right', 'size-4' ); ?></button>
 					</div>
 
 					<div x-show="tab === 'link'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
 						<div x-show="!sent" class="grid gap-2.5">
-							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="send()" :disabled="busy || cfBusy"><?php nca_icon( 'mail' ); ?><span x-text="cfBusy ? 'Checking…' : 'Send me a code'"></span></button>
+							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="send()" :disabled="busy || cfBusy"><?php nca_icon( 'mail' ); ?><span x-text="cfBusy ? 'Checking browser…' : 'Send me a code'"></span></button>
 							<p class="text-center text-xs text-slate-500" x-show="smsOn">We send the same code by email and, if we have your phone number, by SMS.</p>
 							<p class="text-center text-xs text-slate-500" x-show="!smsOn">We send the code by email.</p>
 						</div>
@@ -86,13 +86,12 @@ $site  = $s['club_website'] ?? '';
 								<label class="<?php nca_class( 'label' ); ?>" for="lg-code">Six digit code<?php nca_req(); ?></label>
 								<input id="lg-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" class="<?php nca_class( 'input' ); ?> text-center text-2xl font-bold tracking-[0.5em]" x-model="code" @keydown.enter="verifyCode" placeholder="000000">
 							</div>
-							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="verifyCode" :disabled="busy || cfBusy || code.length < 6"><span x-text="busy ? 'Signing in' : (cfBusy ? 'Checking…' : 'Sign in')"></span></button>
+							<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="verifyCode" :disabled="busy || cfBusy || code.length < 6"><span x-text="busy ? 'Signing in' : (cfBusy ? 'Checking browser…' : 'Sign in')"></span></button>
 							<button type="button" class="text-sm font-semibold text-brand-600" @click="again">Send another</button>
 						</div>
 					</div>
 
 					<div x-ref="cf" x-show="turnstileOn" x-cloak class="<?php nca_class( 'cloak' ); ?>"></div>
-					<p class="text-center text-xs text-slate-500" x-show="cfBusy" x-cloak>Checking your browser…</p>
 
 					<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="error" x-text="error" role="alert"></p>
 				</div>
