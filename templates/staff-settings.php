@@ -30,7 +30,7 @@ $field = static function () {
 	<nav class="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:overflow-visible lg:px-0" aria-label="Settings sections">
 		<div class="flex gap-1.5 lg:grid">
 			<template x-for="t in tabs" :key="t.id">
-				<button type="button" @click="setTab(t.id)" :class="tab === t.id ? 'bg-brand-500 text-white shadow-[0_8px_20px_-8px_rgba(29,143,225,0.7)]' : 'bg-surface/80 text-slate-600 border border-slate-200'" class="shrink-0 whitespace-nowrap rounded-2xl px-4 py-3 text-left text-sm font-semibold transition" x-text="t.label"></button>
+				<button type="button" @click="setTab(t.id)" :class="tab === t.id ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-slate-600 border border-slate-200'" class="shrink-0 whitespace-nowrap rounded-2xl px-4 py-3 text-left text-sm font-semibold transition" x-text="t.label"></button>
 			</template>
 		</div>
 	</nav>

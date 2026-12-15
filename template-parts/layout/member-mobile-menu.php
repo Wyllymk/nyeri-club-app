@@ -6,8 +6,8 @@ $nav    = nca_member_nav();
 $tab    = static function ( bool $on ): string {
 	return $on ? 'flex flex-1 flex-col items-center gap-1 rounded-2xl bg-brand-50 py-2 text-[11px] font-semibold text-brand-600' : 'flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold text-slate-500';
 };
-$main        = array_slice( $nav, 0, 3 );
-$rest        = array_slice( $nav, 3 );
+$main        = array_slice( $nav, 0, 4 );
+$rest        = array_slice( $nav, 4 );
 $more_active = false;
 foreach ( $rest as $n ) {
 	if ( $n['slug'] === $active ) {

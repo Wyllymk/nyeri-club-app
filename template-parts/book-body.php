@@ -15,7 +15,7 @@
 				<div class="overflow-x-auto pb-1 [scrollbar-width:none]" role="tablist" aria-label="Pick a day">
 					<div class="flex gap-2">
 						<template x-for="d in days" :key="d.iso">
-							<button type="button" role="tab" :aria-selected="d.iso === date" @click="setDate(d.iso)" :class="d.iso === date ? 'bg-brand-500 text-white shadow-[0_8px_20px_-8px_rgba(29,143,225,0.7)]' : 'bg-surface/80 text-ink border border-slate-200'" class="flex min-w-[4.25rem] flex-col items-center rounded-2xl px-3 py-2.5 transition active:scale-95">
+							<button type="button" role="tab" :aria-selected="d.iso === date" @click="setDate(d.iso)" :class="d.iso === date ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-ink border border-slate-200'" class="flex min-w-[4.25rem] flex-col items-center rounded-2xl px-3 py-2.5 transition active:scale-95">
 								<span class="text-xs font-semibold opacity-80" x-text="d.dow"></span>
 								<span class="text-xl font-bold leading-tight" x-text="d.day"></span>
 								<span class="text-[11px] font-medium opacity-80" x-text="d.today ? 'Today' : d.mon"></span>
@@ -46,12 +46,12 @@
 
 				<div x-show="!loading && !closedDay" x-cloak :class="stale ? 'opacity-60 transition-opacity' : 'transition-opacity'" class="<?php nca_class( 'cloak' ); ?> mt-3 grid gap-5">
 					<template x-for="g in groups" :key="g.key">
-						<div>
+						<div class="min-w-0">
 							<h3 class="sticky top-[calc(env(safe-area-inset-top)+4.25rem)] z-10 mb-2 w-fit rounded-full bg-mist/90 px-3 py-1 text-xs font-bold uppercase tracking-wider text-slate-500 backdrop-blur" x-text="g.label"></h3>
-							<ul class="grid gap-2.5">
+							<ul class="grid min-w-0 grid-cols-1 gap-2.5">
 								<template x-for="s in g.slots" :key="s.time">
 									<li>
-										<button type="button" @click="pick(s)" :disabled="!s.can_book || s.mine" :class="rowClass(s)" class="<?php nca_class( 'glass' ); ?> nca-slot flex w-full items-center gap-4 rounded-2xl p-3.5 text-left transition enabled:active:scale-[0.99] disabled:cursor-default">
+										<button type="button" @click="pick(s)" :disabled="!s.can_book || s.mine" :class="rowClass(s)" class="<?php nca_class( 'glass' ); ?> nca-slot flex w-full min-w-0 items-center gap-4 rounded-2xl p-3.5 text-left transition enabled:active:scale-[0.99] disabled:cursor-default">
 											<span class="nca-slot-time w-[4.5rem] shrink-0 text-center">
 												<span class="block text-2xl font-bold leading-none tracking-tight" x-text="clock(s.time).t"></span>
 												<span class="mt-1 block text-[11px] font-semibold uppercase text-slate-500" x-text="clock(s.time).p"></span>
@@ -60,7 +60,7 @@
 												<span class="flex items-center gap-1.5" aria-hidden="true">
 													<template x-for="(on, i) in dots(s)" :key="i"><span :class="on ? 'bg-brand-500' : 'bg-slate-200'" class="size-3 rounded-full"></span></template>
 												</span>
-												<span class="mt-1.5 block truncate text-sm font-semibold" :class="s.mine ? 'text-fairway-700' : 'text-slate-600'" x-text="label(s)"></span>
+												<span class="mt-1.5 block break-words text-sm font-semibold" :class="s.mine ? 'text-fairway-700' : 'text-slate-600'" x-text="label(s)"></span>
 											</span>
 											<span x-text="actionText(s)" :class="actionClass(s)" class="nca-slot-act shrink-0 rounded-xl px-4 py-2.5 text-sm font-bold"></span>
 										</button>

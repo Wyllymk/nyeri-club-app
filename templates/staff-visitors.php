@@ -44,7 +44,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 	<div class="flex flex-wrap items-center gap-2">
 		<div class="flex flex-wrap gap-1.5" role="tablist" aria-label="Filter">
 			<template x-for="t in [['all','All'],['inside','Inside'],['waiting','Not arrived'],['out','Signed out'],['unapproved','Approval']]" :key="t[0]">
-				<button type="button" role="tab" :aria-selected="tab === t[0]" @click="tab = t[0]" class="rounded-full px-3.5 py-2 text-[13px] font-semibold transition" :class="tab === t[0] ? 'bg-brand-600 text-white shadow-[0_10px_24px_-14px_rgba(15,97,69,0.9)]' : 'nca-soft'" x-text="t[1]"></button>
+				<button type="button" role="tab" :aria-selected="tab === t[0]" @click="tab = t[0]" class="rounded-full px-3.5 py-2 text-[13px] font-semibold transition" :class="tab === t[0] ? 'nca-strong shadow-[0_10px_24px_-14px_rgba(15,97,69,0.9)]' : 'nca-soft'" x-text="t[1]"></button>
 			</template>
 		</div>
 		<label class="relative min-w-[12rem] flex-1">

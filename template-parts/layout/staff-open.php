@@ -19,7 +19,7 @@ $link   = static function ( array $n, bool $on ): string {
 			<div class="pointer-events-none absolute -right-16 -top-20 size-52 rounded-full bg-gold-300/20 blur-3xl" aria-hidden="true"></div>
 			<a href="<?php echo esc_url( home_url( '/dashboard' ) ); ?>" class="relative flex items-center gap-3 px-2 py-2">
 				<?php nca_logo( 'size-11' ); ?>
-				<span><span class="block text-[15px] font-bold leading-tight">Nyeri Club</span><span class="block text-xs text-white/55">Club app</span></span>
+				<span><span class="block text-[15px] font-bold leading-tight">Nyeri Club</span><span class="block text-xs text-white/75">Club app</span></span>
 			</a>
 			<nav class="nca-scroll relative -mr-1 mt-4 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain pr-1" aria-label="Main">
 				<?php foreach ( $nav as $n ) : ?>
@@ -31,7 +31,7 @@ $link   = static function ( array $n, bool $on ): string {
 			<div class="relative mt-4 rounded-2xl border border-white/10 bg-white/10 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
 				<div class="flex items-center gap-3">
 					<?php nca_avatar( $user, 'size-10 shrink-0' ); ?>
-					<span class="min-w-0"><span class="block truncate text-sm font-semibold"><?php echo esc_html( $user->display_name ); ?></span><span class="block truncate text-xs text-white/55"><?php echo esc_html( $role ); ?></span></span>
+					<span class="min-w-0"><span class="block truncate text-sm font-semibold"><?php echo esc_html( $user->display_name ); ?></span><span class="block truncate text-xs text-white/75"><?php echo esc_html( $role ); ?></span></span>
 				</div>
 				<div class="mt-3 grid grid-cols-2 gap-2">
 					<button type="button" class="flex min-h-9 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/15 bg-white/10 px-2 text-[13px] font-semibold text-white transition hover:bg-white/20" @click="openProfile"><?php nca_icon( 'circle-user', 'size-4' ); ?>Profile</button>

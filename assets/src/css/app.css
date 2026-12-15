@@ -27,7 +27,7 @@
   --color-brand-300: #72d2a5;
   --color-brand-400: #3fb884;
   --color-brand-500: #1c9b6b;
-  --color-brand-600: #137c56;
+  --color-brand-600: #0f6b4a;
   --color-brand-700: #0f6145;
   --color-brand-800: #0b4a35;
   --color-brand-900: #083a2a;
@@ -48,6 +48,11 @@
   --color-fairway-500: #1c9b6b;
   --color-fairway-600: #137c56;
   --color-fairway-700: #0f6145;
+
+  /* Muted text: dark enough to pass 4.5:1 on white, mist and glass. */
+  --color-slate-400: #556675;
+  --color-slate-500: #485966;
+  --color-amber-600: #a15c07;
 
   --color-ink: #0c211a;
   --color-mist: #eef5f0;
@@ -148,7 +153,7 @@
 @layer components {
   .nca-glass {
     background:
-      linear-gradient(135deg, rgba(255, 255, 255, 0.86), rgba(255, 255, 255, 0.6));
+      linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.86));
     border: 1px solid rgba(255, 255, 255, 0.72);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -188,12 +193,19 @@
   }
 
   .dark .nca-glass {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.045));
-    border-color: rgba(255, 255, 255, 0.12);
+    background: linear-gradient(135deg, rgba(19, 45, 35, 0.94), rgba(9, 25, 19, 0.94));
+    border-color: rgba(255, 255, 255, 0.14);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
       0 28px 70px -32px rgba(0, 0, 0, 0.85);
   }
+
+  /* Solid brand fill: the same dark green in both themes, so white text always passes. */
+  .nca-strong {
+    background-color: #0f6b4a;
+    color: #ffffff;
+  }
+  .nca-strong:hover { background-color: #0c5a3e; }
 
   /* Light behind the glass. Fixed, soft, slightly moving. */
   .nca-aurora {
@@ -258,7 +270,7 @@
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     backdrop-filter: blur(16px) saturate(150%);
   }
-  .nca-field::placeholder { color: #8aa697; }
+  .nca-field::placeholder { color: #5c7266; }
   .nca-field:focus {
     background: rgba(255, 255, 255, 0.95);
     border-color: var(--color-brand-400);
@@ -266,30 +278,30 @@
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-400) 22%, transparent), inset 0 1px 0 #fff;
   }
   .dark .nca-field {
-    background: rgba(255, 255, 255, 0.07);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    background: rgba(8, 24, 18, 0.78);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
     color: var(--color-ink);
   }
-  .dark .nca-field::placeholder { color: #6e8f7e; }
-  .dark .nca-field:focus { background: rgba(255, 255, 255, 0.11); border-color: var(--color-brand-400); }
+  .dark .nca-field::placeholder { color: #a3bdb0; }
+  .dark .nca-field:focus { background: rgba(8, 24, 18, 0.92); border-color: var(--color-brand-400); }
 
   .nca-soft {
-    background: rgba(255, 255, 255, 0.62);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.9);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 26px -24px rgba(8, 58, 42, 0.7);
     color: var(--color-ink);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
     backdrop-filter: blur(18px) saturate(150%);
   }
-  .nca-soft:hover { background: rgba(255, 255, 255, 0.85); }
+  .nca-soft:hover { background: rgba(255, 255, 255, 0.96); }
   .dark .nca-soft {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: rgba(19, 45, 35, 0.92);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
     color: var(--color-ink);
   }
-  .dark .nca-soft:hover { background: rgba(255, 255, 255, 0.14); }
+  .dark .nca-soft:hover { background: rgba(28, 62, 48, 0.96); }
 
   /* Segmented control, for tabs. */
   .nca-seg {
@@ -297,8 +309,8 @@
     gap: 0.25rem;
     padding: 0.25rem;
     border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.72);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
@@ -308,7 +320,7 @@
     border-radius: 0.75rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #5d7c6c;
+    color: #3d5547;
     transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
   }
   .nca-seg > button[aria-selected="true"] {
@@ -316,11 +328,11 @@
     color: var(--color-brand-700);
     box-shadow: 0 8px 18px -12px rgba(8, 58, 42, 0.8);
   }
-  .dark .nca-seg { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.1); }
-  .dark .nca-seg > button { color: #96b3a3; }
+  .dark .nca-seg { background: rgba(8, 24, 18, 0.8); border-color: rgba(255, 255, 255, 0.16); }
+  .dark .nca-seg > button { color: #b6cec0; }
   .dark .nca-seg > button[aria-selected="true"] {
-    background: rgba(255, 255, 255, 0.14);
-    color: #d8f7e6;
+    background: rgba(126, 224, 176, 0.18);
+    color: #e6faf0;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   }
 
@@ -331,7 +343,7 @@
     gap: 0.25rem;
     padding: 0.25rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.88);
     border: 1px solid rgba(255, 255, 255, 0.82);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 26px -24px rgba(8, 58, 42, 0.7);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
@@ -352,9 +364,9 @@
   .nca-stepper > button:active { transform: scale(0.94); }
   .nca-stepper > button:disabled { opacity: 0.35; pointer-events: none; }
   .dark .nca-stepper {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    background: rgba(19, 45, 35, 0.92);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   }
   .dark .nca-stepper > button { color: #a3ecc7; }
   .dark .nca-stepper > button:hover { background: rgba(255, 255, 255, 0.14); color: #ffffff; }
@@ -414,7 +426,7 @@
 .dark {
   --color-ink: #e9f5ee; --color-mist: #06120e; --color-surface: #0d1f18; --color-edge: #1b3a2c;
   --color-slate-50: #0a1a14; --color-slate-100: #10261d; --color-slate-200: #1a3a2c; --color-slate-300: #27503d;
-  --color-slate-400: #6e8f7e; --color-slate-500: #96b3a3; --color-slate-600: #b8cec1; --color-slate-700: #d3e3d9;
+  --color-slate-400: #9ab6a7; --color-slate-500: #b4cdbf; --color-slate-600: #cbdfd3; --color-slate-700: #deece4;
   --color-brand-50: #0b2b1f; --color-brand-100: #0f3a29; --color-brand-200: #145038; --color-brand-600: #7ee0b0; --color-brand-700: #a3ecc7;
   --color-fairway-50: #0b2b1f; --color-fairway-100: #0f3a29; --color-fairway-200: #145038; --color-fairway-600: #7ee0b0; --color-fairway-700: #a3ecc7;
   --color-amber-50: #2b2110; --color-amber-200: #5a431a; --color-amber-600: #f2b84b; --color-amber-700: #f5c46a; --color-amber-800: #f8d28a;

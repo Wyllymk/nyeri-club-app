@@ -160,13 +160,13 @@ nca_page_open( 'help', 'Help', 'How to use the ' . $club . ' app for golf and vi
 <script type="application/json" id="nca-help"><?php echo wp_json_encode( array( 'guides' => $guides ), $flags ); // phpcs:ignore WordPress.Security.EscapeOutput ?></script>
 
 <div x-data="helpPage" class="grid gap-6">
-	<section class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-brand-500 to-[#115d9a] p-6 text-white shadow-[0_24px_60px_-24px_rgba(17,93,154,0.8)] sm:p-8 print:hidden">
+	<section class="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#0f6145] to-[#0d4a7a] p-6 text-white shadow-[0_24px_60px_-24px_rgba(17,93,154,0.8)] sm:p-8 print:hidden">
 		<div class="pointer-events-none absolute -right-12 -top-12 size-56 rounded-full bg-white/10" aria-hidden="true"></div>
 		<div class="pointer-events-none absolute -bottom-16 left-1/3 size-56 rounded-full bg-fairway-400/25" aria-hidden="true"></div>
 		<div class="relative">
-			<p class="text-sm font-semibold text-white/80"><?php echo esc_html( $club ); ?></p>
+			<p class="text-sm font-semibold text-white/95"><?php echo esc_html( $club ); ?></p>
 			<h2 class="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">How can we help?</h2>
-			<p class="mt-2 max-w-xl text-white/85" x-text="guide.intro"></p>
+			<p class="mt-2 max-w-xl text-white/95" x-text="guide.intro"></p>
 			<label class="relative mt-5 block max-w-xl">
 				<span class="sr-only">Search the help</span>
 				<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-5' ); ?></span>
@@ -177,7 +177,7 @@ nca_page_open( 'help', 'Help', 'How to use the ' . $club . ' app for golf and vi
 
 	<div class="flex flex-wrap items-center gap-2 print:hidden" x-show="multi" role="tablist" aria-label="Guides">
 		<template x-for="g in data.guides" :key="g.id">
-			<button type="button" role="tab" :aria-selected="aud === g.id && !searching" @click="setAud(g.id)" :class="aud === g.id && !searching ? 'bg-brand-500 text-white shadow-[0_8px_20px_-8px_rgba(29,143,225,0.7)]' : 'bg-surface/80 text-slate-600 ring-1 ring-slate-200'" class="min-h-11 rounded-full px-5 text-sm font-semibold transition" x-text="g.label"></button>
+			<button type="button" role="tab" :aria-selected="aud === g.id && !searching" @click="setAud(g.id)" :class="aud === g.id && !searching ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-slate-600 ring-1 ring-slate-200'" class="min-h-11 rounded-full px-5 text-sm font-semibold transition" x-text="g.label"></button>
 		</template>
 	</div>
 
@@ -207,7 +207,7 @@ nca_page_open( 'help', 'Help', 'How to use the ' . $club . ' app for golf and vi
 		<template x-for="s in sections" :key="s.key">
 			<section :id="'h-' + s.key" class="scroll-mt-24">
 				<div class="mb-3 flex items-center gap-3">
-					<span class="grid size-10 place-items-center rounded-2xl bg-brand-500 text-white"><svg class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + s.icon"/></svg></span>
+					<span class="grid size-10 place-items-center rounded-2xl nca-strong"><svg class="size-5 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + s.icon"/></svg></span>
 					<h2 class="text-xl font-bold tracking-tight" x-text="s.title"></h2>
 					<span x-show="s.who" class="<?php nca_class( 'pill' ); ?> bg-brand-50 text-brand-700" x-text="s.who"></span>
 				</div>

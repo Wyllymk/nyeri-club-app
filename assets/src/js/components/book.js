@@ -75,7 +75,7 @@ export default function bookPage() {
       return { blocked: 'Blocked', reserved: 'Reserved', full: 'Full', past: 'Past' }[s.status] || 'Closed';
     },
     actionClass(s) {
-      if (s.can_book) return 'bg-brand-500 text-white shadow-[0_8px_18px_-8px_rgba(29,143,225,0.8)]';
+      if (s.can_book) return 'nca-strong shadow-[0_8px_18px_-8px_rgba(15,107,74,0.55)]';
       if (s.mine) return 'bg-fairway-50 text-fairway-700';
       return 'bg-slate-100 text-slate-500';
     },

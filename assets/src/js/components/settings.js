@@ -92,7 +92,7 @@ export default function settingsPage() {
     isClosed(iso) { const w = new Date(iso + 'T12:00:00Z').getUTCDay(); return this.rules.some((r) => String(r.is_closed) === '1' && (r.scope === 'date' ? r.date_from === iso : r.scope === 'range' ? iso >= r.date_from && iso <= r.date_to : Number(r.weekday) === w)); },
     cellClass(c) {
       if (!c.iso) return 'invisible';
-      if (c.iso === this.sel) return 'bg-brand-500 text-white shadow-[0_8px_18px_-8px_rgba(29,143,225,0.8)]';
+      if (c.iso === this.sel) return 'nca-strong shadow-[0_8px_18px_-8px_rgba(15,107,74,0.55)]';
       if (c.closed) return 'bg-rose-50 text-rose-700 ring-1 ring-rose-200';
       if (c.blocks) return 'bg-amber-50 text-amber-800 ring-1 ring-amber-200';
       return c.past ? 'text-slate-400' : 'bg-surface/80 text-ink ring-1 ring-slate-200 hover:ring-brand-300';

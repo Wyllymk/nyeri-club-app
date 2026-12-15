@@ -15,7 +15,7 @@
     const dark = mode === 'dark' || (mode === 'system' && mq.matches);
     document.documentElement.classList.toggle('dark', dark);
     const m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', dark ? '#08121d' : '#1d8fe1');
+    if (m) m.setAttribute('content', dark ? '#0b2b1f' : '#0f6145');
   };
   window.ncaTheme = { get: read, set(t) { write(t); apply(); } };
   if (mq.addEventListener) mq.addEventListener('change', apply);
