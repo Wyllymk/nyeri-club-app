@@ -44,7 +44,10 @@ $link   = static function ( array $n, bool $on ): string {
 	<header class="<?php nca_class( 'glass' ); ?> sticky top-0 z-20 flex items-center gap-3 border-x-0 border-t-0 px-4 pb-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] lg:hidden print:hidden">
 		<?php nca_logo( 'size-9' ); ?>
 		<h1 class="min-w-0 flex-1 truncate text-lg font-bold"><?php echo esc_html( $title ); ?></h1>
-		<button type="button" class="rounded-full p-0.5 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500" @click="openProfile" aria-label="Your profile"><?php nca_avatar( $user, 'size-10' ); ?></button>
+		<button type="button" class="relative inline-flex shrink-0 rounded-full p-0.5 ring-2 ring-white/80 shadow-[0_8px_18px_-10px_rgba(8,58,42,0.75)] transition hover:ring-brand-300 active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:ring-white/25 dark:hover:ring-brand-400" @click="openProfile" aria-label="Your profile">
+			<?php nca_avatar( $user, 'size-10' ); ?>
+			<span class="pointer-events-none absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full nca-strong ring-2 ring-white dark:ring-[#132d23]" aria-hidden="true"><?php nca_icon( 'chevron-right', 'size-3 rotate-90' ); ?></span>
+		</button>
 	</header>
 
 	<main class="mx-auto flex min-h-[calc(100dvh-2rem)] w-full max-w-6xl flex-col px-4 pb-32 pt-5 lg:px-8 lg:pb-12 lg:pt-8">

@@ -27,7 +27,10 @@ $GLOBALS['nca_mode'] = 'member';
 			<?php if ( $is_staff ) : ?>
 				<a href="<?php echo esc_url( home_url( '/dashboard' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?>"><?php nca_icon( 'layout-dashboard', 'size-4' ); ?>Staff</a>
 			<?php endif; ?>
-			<button type="button" class="rounded-full" @click="openProfile" aria-label="Your profile"><?php nca_avatar( $user, 'size-11' ); ?></button>
+			<button type="button" class="relative inline-flex shrink-0 rounded-full p-0.5 ring-2 ring-white/80 shadow-[0_8px_18px_-10px_rgba(8,58,42,0.75)] transition hover:ring-brand-300 active:scale-95 dark:ring-white/25 dark:hover:ring-brand-400" @click="openProfile" aria-label="Your profile">
+				<?php nca_avatar( $user, 'size-11' ); ?>
+				<span class="pointer-events-none absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full nca-strong ring-2 ring-white dark:ring-[#132d23]" aria-hidden="true"><?php nca_icon( 'chevron-right', 'size-3 rotate-90' ); ?></span>
+			</button>
 		</div>
 	</header>
 
