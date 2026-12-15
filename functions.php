@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.9.7' );
+define( 'NCA_THEME_VERSION', '2.9.8' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );

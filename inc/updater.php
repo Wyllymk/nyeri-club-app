@@ -147,7 +147,8 @@ final class NCA_Theme_Updater {
 			return $result;
 		}
 		$base = 'https://raw.githubusercontent.com/' . self::repo() . '/main/assets/';
-		$changelog = '<h4>2.9.7 — 15 December 2026</h4><ul><li>Better contrast in light and dark mode.</li><li>The profile avatar shows a tap hint.</li><li>Members get a Profile tab in the phone bottom menu.</li><li>The tee times page no longer scrolls sideways on a phone.</li><li>Slot labels wrap instead of being cut off.</li><li>Styles and scripts update at once after an update.</li></ul>'
+		$changelog = '<h4>2.9.8 — 15 December 2026</h4><ul><li>The security check no longer blocks sign-in before it finishes.</li><li>The check box shows only when Cloudflare needs it.</li><li>No empty space under the login form.</li></ul>'
+			. '<h4>2.9.7 — 15 December 2026</h4><ul><li>Better contrast in light and dark mode.</li><li>The profile avatar shows a tap hint.</li><li>Members get a Profile tab in the phone bottom menu.</li><li>The tee times page no longer scrolls sideways on a phone.</li><li>Slot labels wrap instead of being cut off.</li><li>Styles and scripts update at once after an update.</li></ul>'
 			. '<h4>2.9.3 — 14 December 2026</h4><ul><li>Updates now download the release asset straight from GitHub.</li><li>The server-side token is attached to the download request only.</li></ul>'
 			. '<h4>2.9.2 — 14 December 2026</h4><ul><li>Activity log on every person and club sheet.</li><li>Mobile card fixes.</li></ul>';
 		$faq = '<h4>Does it update itself?</h4><p>Yes. It checks GitHub releases and downloads the zip straight from GitHub.</p>'

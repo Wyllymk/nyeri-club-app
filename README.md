@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.7
+- **Version:** 2.9.8
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -76,6 +76,12 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.8 — 15 December 2026
+
+- The security check no longer blocks sign-in before it finishes.
+- The check box shows only when Cloudflare needs it.
+- No empty space under the login form.
 
 ### 2.9.7 — 15 December 2026
 
