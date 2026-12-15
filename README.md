@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.11
+- **Version:** 2.9.12
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -76,6 +76,11 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.12 — 15 December 2026
+
+- Staff form offers Golf admin.
+- Staff page is for the general manager only.
 
 ### 2.9.11 — 15 December 2026
 

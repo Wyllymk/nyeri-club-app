@@ -137,10 +137,11 @@ $opts      = $read_only ? "{ readOnly: true }" : '{}';
 					<select id="pf-staff_role" class="<?php nca_class( 'input' ); ?>" x-model="form.staff_role" x-show="mode === 'create' || canSwitchRole">
 						<option value="reception">Reception</option>
 						<option value="gate">Gate</option>
+						<option value="golf_admin">Golf admin</option>
 						<option value="club_admin">Club admin</option>
 						<option value="general_manager">General manager</option>
 					</select>
-					<p class="<?php nca_class( 'hint' ); ?>">Reception and gate work at the front desk. Club admin and the general manager see the office pages.</p>
+					<p class="<?php nca_class( 'hint' ); ?>">Reception and gate work at the front desk. Golf admin manages golf bookings and the tee sheet. Club admin manages visitors, guests, suppliers, accommodation, reciprocal, reports and export. The general manager sees all office pages.</p>
 				</div>
 			<?php endif; ?>
 			<?php if ( 'members' === $type && ( current_user_can( 'manage_options' ) || in_array( 'general_manager', (array) wp_get_current_user()->roles, true ) ) ) : ?>

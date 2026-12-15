@@ -97,7 +97,7 @@ function nca_nav(): array {
 		array( 'slug' => 'staff-reciprocal', 'label' => 'Reciprocal golf', 'url' => '/reciprocal', 'icon' => 'handshake', 'caps' => array( 'nca_manage_members', 'nca_manage_reciprocal' ) ),
 		array( 'slug' => 'staff-clubs', 'label' => 'Clubs', 'url' => '/clubs', 'icon' => 'building-2', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
 		array( 'slug' => 'staff-members', 'label' => 'Members', 'url' => '/members', 'icon' => 'user-round', 'caps' => array( 'nca_manage_members' ) ),
-		array( 'slug' => 'staff-staff', 'label' => 'Staff', 'url' => '/team', 'icon' => 'shield-check', 'caps' => array( 'nca_manage_staff', 'nca_manage_members' ) ),
+		array( 'slug' => 'staff-staff', 'label' => 'Staff', 'url' => '/team', 'icon' => 'shield-check', 'caps' => array( 'nca_manage_staff' ) ),
 		array( 'slug' => 'staff-reports', 'label' => 'Reports', 'url' => '/reports', 'icon' => 'chart-column', 'caps' => array( 'nca_view_reports' ) ),
 		array( 'slug' => 'staff-settings', 'label' => 'Settings', 'url' => '/settings', 'icon' => 'settings', 'caps' => array( 'nca_manage_settings' ) ),
 		array( 'slug' => 'staff-sms-logs', 'label' => 'Message logs', 'url' => '/sms-logs', 'icon' => 'message-square-text', 'caps' => array( 'nca_view_logs' ) ),
