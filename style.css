@@ -1,8 +1,14 @@
 /*
 Theme Name: Nyeri Club App
-Description: Light glass interface for the Nyeri Club app. Tee times, guests, the gate desk, suppliers and club records in one place. Pairs with the Nyeri Club App plugin.
-Version: 2.9.8
+Theme URI: https://wilsondevops.com
+Author: Wilson Mbuthia
+Author URI: https://wilsondevops.com
+Description: Light glass interface for the Nyeri Club App: tee times, members, guests, the gate desk, suppliers, accommodation, reports, settings and the audit log. Works with the Nyeri Club App plugin, the PWA and the Android app.
+Version: 2.9.9
 Requires at least: 6.4
+Tested up to: 7.2
 Requires PHP: 8.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: nyeri-club
 */

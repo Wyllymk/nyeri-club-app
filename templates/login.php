@@ -38,7 +38,7 @@ $site  = $s['club_website'] ?? '';
 			<div class="relative flex flex-col items-center text-center lg:hidden">
 				<?php nca_logo( 'size-20 drop-shadow-[0_14px_26px_rgba(15,97,69,0.35)]' ); ?>
 				<h1 class="mt-3 text-2xl font-bold tracking-tight"><?php echo esc_html( $s['club_name'] ); ?></h1>
-				<p class="text-sm text-slate-600">Sign in to the Nyeri Club app</p>
+				<p class="text-sm text-slate-600">Sign in to the Nyeri Club App</p>
 			</div>
 
 			<div class="relative mt-5 hidden lg:block">

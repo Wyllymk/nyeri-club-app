@@ -142,33 +142,42 @@ final class NCA_Theme_Updater {
 		if ( 'theme_information' !== $action || ! is_object( $args ) || self::SLUG !== ( $args->slug ?? '' ) ) {
 			return $result;
 		}
-		$rel = self::release();
-		if ( ! $rel ) {
-			return $result;
-		}
-		$base = 'https://raw.githubusercontent.com/' . self::repo() . '/main/assets/';
-		$changelog = '<h4>2.9.8 — 15 December 2026</h4><ul><li>The security check no longer blocks sign-in before it finishes.</li><li>The check box shows only when Cloudflare needs it.</li><li>No empty space under the login form.</li></ul>'
+		$rel     = self::release();
+		$version = $rel['version'] ?? NCA_THEME_VERSION;
+		$date    = $rel['date'] ?? '';
+		$download = $rel['asset'] ?? '';
+		$base = get_template_directory_uri() . '/assets/';
+		$changelog = '<h4>2.9.9 — 15 December 2026</h4><ul><li>The confirm sign-in page has better contrast in light and dark mode.</li><li>The Back to sign in button is visible in light mode.</li><li>The theme has a new screenshot and author details.</li><li>The name is Nyeri Club App on the login page.</li><li>Tested on WordPress 7.2.</li></ul>'
+			. '<h4>2.9.8 — 15 December 2026</h4><ul><li>The security check no longer blocks sign-in before it finishes.</li><li>The check box shows only when Cloudflare needs it.</li><li>No empty space under the login form.</li></ul>'
 			. '<h4>2.9.7 — 15 December 2026</h4><ul><li>Better contrast in light and dark mode.</li><li>The profile avatar shows a tap hint.</li><li>Members get a Profile tab in the phone bottom menu.</li><li>The tee times page no longer scrolls sideways on a phone.</li><li>Slot labels wrap instead of being cut off.</li><li>Styles and scripts update at once after an update.</li></ul>'
 			. '<h4>2.9.3 — 14 December 2026</h4><ul><li>Updates now download the release asset straight from GitHub.</li><li>The server-side token is attached to the download request only.</li></ul>'
 			. '<h4>2.9.2 — 14 December 2026</h4><ul><li>Activity log on every person and club sheet.</li><li>Mobile card fixes.</li></ul>';
 		$faq = '<h4>Does it update itself?</h4><p>Yes. It checks GitHub releases and downloads the zip straight from GitHub.</p>'
 			. '<h4>Is a token needed?</h4><p>Only if the repo is private. Set NCA_GITHUB_TOKEN in wp-config.php. The token stays on the server.</p>'
-			. '<h4>What does it include?</h4><p>Light glass interface for the Nyeri Club app: sign in, book a tee time, my bookings, my guests, the tee sheet, the gate desk, members, suppliers, accommodation, reports, audit log and settings.</p>';
+			. '<h4>What does it include?</h4><p>Light glass interface for the Nyeri Club App: sign in, book a tee time, my bookings, my guests, the tee sheet, the gate desk, members, suppliers, accommodation, reports, audit log and settings.</p>';
 		return (object) array(
 			'name'           => 'Nyeri Club App',
 			'slug'           => self::SLUG,
-			'version'        => $rel['version'],
+			'version'        => $version,
 			'author'         => '<a href="https://wilsondevops.com">Wilson Mbuthia</a>',
 			'author_profile' => 'https://wilsondevops.com',
 			'homepage'       => 'https://wilsondevops.com',
-			'screenshot_url' => $base . 'screenshots/01-login.png',
+			'screenshot_url' => get_template_directory_uri() . '/screenshot.png',
 			'preview_url'    => 'https://app.nyericlub.co.ke',
-			'download_link'  => $rel['asset'],
-			'last_updated'   => $rel['date'],
+			'download_link'  => $download,
+			'last_updated'   => $date,
 			'requires'       => '6.4',
 			'requires_php'   => '8.0',
 			'sections'       => array(
-				'description' => 'Light glass interface for the Nyeri Club app. Tee times, guests, the gate desk, suppliers and club records in one place. Pairs with the Nyeri Club App plugin. Book and move tee times, register guests, gate desk sign in and out, members, suppliers, accommodation, reports, audit log and settings. Installable as a PWA.',
+				'description' => '<h3>Nyeri Club App theme</h3>'
+					. '<p>The interface for the Nyeri Club App. It works with the Nyeri Club App plugin and the Android app. It installs as a PWA.</p>'
+					. '<ul>'
+					. '<li>Sign in with a password, a sign-in link or a six-digit code.</li>'
+					. '<li>Tee times, the tee sheet, bookings, guests, the gate desk, members, suppliers, accommodation, reports, settings and the audit log.</li>'
+					. '<li>Light and dark mode, a phone bottom menu and a profile tab for members.</li>'
+					. '<li>Installable on a phone with the web app manifest and service worker.</li>'
+					. '</ul>'
+					. '<p>Requires WordPress 6.4 or newer (tested on WordPress ' . esc_html( get_bloginfo( 'version' ) ) . ') and PHP 8.0 or newer. The Nyeri Club App plugin is required.</p>',
 				'faq'         => $faq,
 				'changelog'   => $changelog,
 			),

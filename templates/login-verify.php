@@ -6,7 +6,7 @@
 		<p class="mt-2 text-slate-600" x-show="!error">Tap the button to finish signing in on this device.</p>
 		<p class="mt-4 rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="error" x-text="error" role="alert"></p>
 		<button type="button" class="<?php nca_class( 'primary' ); ?> mt-6 w-full" @click="confirm" :disabled="busy || done" x-show="!error"><span x-text="done ? 'Signed in' : (busy ? 'Signing in' : 'Sign in')"></span></button>
-		<a href="<?php echo esc_url( home_url( '/login' ) ); ?>" class="<?php nca_class( 'soft' ); ?> mt-6 w-full" x-show="error" x-cloak>Back to sign in</a>
+		<a href="<?php echo esc_url( home_url( '/login' ) ); ?>" class="<?php nca_class( 'soft' ); ?> mt-6 w-full border border-slate-300/80 dark:border-white/20" x-show="error" x-cloak>Back to sign in</a>
 	</div>
 </main>
 <?php get_footer(); ?>

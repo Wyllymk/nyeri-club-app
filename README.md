@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.8
+- **Version:** 2.9.9
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -76,6 +76,14 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.9 — 15 December 2026
+
+- The confirm sign-in page has better contrast in light and dark mode.
+- The Back to sign in button is visible in light mode.
+- The theme has a new screenshot and author details.
+- The name is Nyeri Club App on the login page.
+- Tested on WordPress 7.2.
 
 ### 2.9.8 — 15 December 2026
 
