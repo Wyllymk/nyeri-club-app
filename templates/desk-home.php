@@ -55,21 +55,42 @@ $guests_on = nca_module_on( 'guests' );
 	<div x-show="loading" class="grid gap-2.5" aria-hidden="true"><?php nca_skel( 'h-20' ); nca_skel( 'h-20' ); nca_skel( 'h-20' ); ?></div>
 
 	<div x-show="!loading && tab === 'arrivals'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5">
-		<ul class="grid gap-2.5" x-show="arrivals.length">
+		<ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3" x-show="arrivals.length">
 			<template x-for="r in arrivals" :key="r.kind + '-' + r.id">
-				<li class="<?php nca_class( 'glass' ); ?> flex flex-wrap items-center gap-3 rounded-3xl p-3.5">
-					<span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-bold text-white" x-text="initials(r)"></span>
-					<span class="min-w-0 flex-1">
-						<span class="block break-words text-[15px] font-bold leading-snug" x-text="r.name"></span>
-						<span class="block break-words text-sm leading-snug text-slate-500" x-text="r.detail + (r.in ? ' · in at ' + time(r.in) : '')"></span>
-					</span>
-					<span class="<?php nca_class( 'pill' ); ?>" :class="statusTone(r)" x-text="statusText(r)"></span>
-					<span class="flex gap-2" x-show="r.kind === 'guest'">
-						<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?>" x-show="r.status === 'unapproved'" @click="approve(r)">Approve</button>
-						<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?>" x-show="!r.in && r.status !== 'unapproved'" @click="signIn(r)">Sign in</button>
-						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="signOut(r)">Sign out</button>
-					</span>
-					<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="text-sm font-semibold text-brand-600" x-show="r.kind !== 'guest'">Open desk</a>
+				<li class="<?php nca_class( 'glass' ); ?> flex min-w-0 flex-col rounded-3xl p-4 sm:p-5">
+					<div class="flex items-start gap-3">
+						<span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-bold text-white sm:size-12 sm:text-base" x-text="initials(r)"></span>
+						<div class="min-w-0 flex-1">
+							<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+								<span class="min-w-0 break-words text-[15px] font-bold leading-snug" x-text="r.name"></span>
+								<span class="<?php nca_class( 'pill' ); ?>" :class="kindTone(r.kind)" x-text="kindPill(r.kind)"></span>
+								<span class="<?php nca_class( 'pill' ); ?>" :class="statusTone(r)" x-text="statusText(r)"></span>
+							</div>
+							<p class="mt-1 break-words text-sm leading-snug text-slate-500" x-text="r.detail"></p>
+						</div>
+					</div>
+
+					<div class="mt-4 grid gap-2 rounded-2xl bg-surface/70 px-3.5 py-3" :class="r.out ? 'grid-cols-2' : 'grid-cols-1'" x-show="r.in || r.out">
+						<div class="min-w-0" x-show="r.in">
+							<span class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">In</span>
+							<span class="block truncate text-[13px] font-semibold text-slate-700" x-text="time(r.in)"></span>
+						</div>
+						<div class="min-w-0" x-show="r.out">
+							<span class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Out</span>
+							<span class="block truncate text-[13px] font-semibold text-slate-700" x-text="time(r.out)"></span>
+						</div>
+					</div>
+
+					<div class="mt-auto flex flex-wrap gap-2 pt-4" x-show="!r.out">
+						<span class="flex w-full flex-wrap gap-2" x-show="r.kind === 'guest'">
+							<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="r.status === 'unapproved'" @click="approve(r)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
+							<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="!r.in && r.status !== 'unapproved'" @click="signIn(r)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
+							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="r.in && !r.out" @click="signOut(r)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
+						</span>
+						<span class="flex w-full" x-show="r.kind !== 'guest'">
+							<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?> min-w-0 flex-1 justify-center"><?php nca_icon( 'door-open', 'size-4' ); ?>Open desk</a>
+						</span>
+					</div>
 				</li>
 			</template>
 		</ul>

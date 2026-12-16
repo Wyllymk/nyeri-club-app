@@ -46,6 +46,8 @@ export function deskHome() {
     clock(t) { return clock(t); },
     longDay(d) { return longDay(d); },
     initials: (r) => initials(r.name),
+    kindPill(k) { return { guest: 'Guest', supplier: 'Supplier', reciprocal: 'Reciprocal', stay: 'Staying' }[k] || k; },
+    kindTone(k) { return { guest: 'bg-brand-50 text-brand-700', supplier: 'bg-amber-50 text-amber-700', reciprocal: 'bg-violet-50 text-violet-700', stay: 'bg-fairway-50 text-fairway-700' }[k] || 'bg-slate-100 text-slate-600'; },
     statusText(r) { return r.status === 'unapproved' ? 'Needs approval' : r.in && !r.out ? 'Inside' : r.out ? 'Signed out' : 'Expected'; },
     statusTone(r) { return r.status === 'unapproved' ? 'bg-rose-50 text-rose-700' : r.in && !r.out ? 'bg-fairway-50 text-fairway-700' : r.out ? 'bg-slate-100 text-slate-500' : 'bg-amber-50 text-amber-700'; },
     time(iso) { return iso ? stampText(iso).replace(/^\d+ \w+,?\s*/, '') : ''; },

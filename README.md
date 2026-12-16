@@ -75,6 +75,39 @@ npm run build
 
 CI runs this on every push and fails if the build does not finish.
 
+## Pages
+
+Every page is a virtual route. The plugin guards access by role; the theme draws the screen.
+
+| Address | Page | Who can open it |
+|---|---|---|
+| `/login`, `/login/verify` | Sign in | Anyone not signed in |
+| `/home` | Member home | Members |
+| `/my-guests` | My guests | Members |
+| `/profile` | Profile | Any signed-in user |
+| `/book` | Book a tee time | Members with booking rights |
+| `/dashboard` | Dashboard | Staff |
+| `/tee-sheet` | Tee sheet | Staff with sheet rights |
+| `/members` | Members | Staff |
+| `/reciprocal` | Reciprocal members | Staff |
+| `/team` | Staff accounts | General manager only |
+| `/settings` | Settings | Staff |
+| `/sms-logs` | SMS logs | Staff |
+| `/audit-logs` | Audit logs | Staff |
+| `/desk` | Desk home | Desk, visitor or sheet rights |
+| `/visitors` | Front desk | Desk, visitor or sheet rights |
+| `/guests` | Guest register | Visitor or sheet rights |
+| `/suppliers` | Supplier register | Visitor or sheet rights |
+| `/accommodation` | Accommodation | Visitor or sheet rights |
+| `/clubs` | Reciprocating clubs | Visitor or sheet rights |
+| `/reports` | Reports | Reports right |
+| `/help` | Help | Any signed-in user |
+| `/privacy`, `/terms` | Privacy and terms | Anyone |
+
+## Roles
+
+Member, Reception, Gate, Golf admin, Club admin, Chairman, General manager, Administrator. Modules can be switched off in Settings.
+
 ## Changelog
 
 ### 2.9.15 — 16 December 2026

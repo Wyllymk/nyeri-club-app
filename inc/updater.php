@@ -147,7 +147,8 @@ final class NCA_Theme_Updater {
 		$date    = $rel['date'] ?? '';
 		$download = $rel['asset'] ?? '';
 		$base = get_template_directory_uri() . '/assets/';
-		$changelog = '<h4>2.9.15 — 16 December 2026</h4><ul><li>Front desk cards no longer show phone numbers and keep balanced In/Out cells on mobile.</li><li>Reciprocal visit form and profile show casual visit limits.</li></ul>'
+		$changelog = '<h4>2.9.16 — 16 December 2026</h4><ul><li>Today page cards use the front desk layout with balanced In/Out cells.</li><li>Dashboard lists wrap better on phones.</li><li>Help pages and READMEs document pages, roles and VMS import.</li></ul>'
+			. '<h4>2.9.15 — 16 December 2026</h4><ul><li>Front desk cards no longer show phone numbers and keep balanced In/Out cells on mobile.</li><li>Reciprocal visit form and profile show casual visit limits.</li></ul>'
 			. '<h4>2.9.13 — 15 December 2026</h4><ul><li>Sign in button shows Checking browser while Cloudflare runs.</li><li>Disabled buttons stay visible with a muted background.</li><li>Cloudflare card: set the Turnstile widget to Invisible in the Cloudflare dashboard to hide the card. The code already uses interaction-only.</li></ul>'
 			. '<h4>2.9.12 — 15 December 2026</h4><ul><li>Staff form offers Golf admin.</li><li>Staff page is for the general manager only.</li></ul>'
 			. '<h4>2.9.11 — 15 December 2026</h4><ul><li>Version aligned with the plugin. No theme changes.</li></ul>'

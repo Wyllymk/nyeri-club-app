@@ -57,6 +57,11 @@ $member = array(
 			$i( 'm20', 'I cannot cancel', array( 'Cancelling closes a few hours before tee off. Call the club to change it after that.' ) ),
 			$i( 'm21', 'I did not get a reminder', array( 'Check that SMS and email are on in your profile and that the club has your phone number. Reminders are skipped if you opted out.' ) ),
 		) ),
+		array( 'id' => 'guests', 'title' => 'Your guests', 'icon' => 'users', 'items' => array(
+			$i( 'm22', 'Book a guest visit', array( 'Open My guests. Pick an existing guest or add a new one, then pick the visit date and the host member.' ), array( 'Open My guests.', 'Tap Add visit.', 'Pick an existing guest or add a new one.', 'Pick the visit date and the host member.', 'Tap Book the visit.' ), 'A guest who is not on the list yet can be added in the same step.' ),
+			$i( 'm23', 'Cancel an upcoming visit', array( 'Tap Cancel on an upcoming visit. Past visits cannot be cancelled.' ) ),
+			$i( 'm24', 'Your guest list', array( 'The people you added or host show at the bottom of My guests. The club staff can see them too.' ) ),
+		) ),
 		$words,
 	),
 );
@@ -91,10 +96,19 @@ $staffg = array(
 		array( 'id' => 'people', 'title' => 'People', 'icon' => 'users', 'items' => array(
 			$i( 's14', 'Add a member', array( 'Members, then Add member. Name, member number and email are needed. Tick Email a sign in invite to send a link.' ) ),
 			$i( 's15', 'Add many members from a file', array( 'Members, then Import CSV. Choose the file, check the preview and import. Rows with a problem are skipped and listed so you can fix them. Download the sample file for the right columns.' ) ),
-			$i( 's16', 'Edit, suspend or reactivate', array( 'Tap a person. Edit changes details and message settings. Suspend stops them signing in and booking. Their history stays.' ) ),
+			$i( 's16', 'Edit, suspend or reactivate', array( 'Tap a person, then Edit. Change details and message settings, then Save. Editing works for every record type, including old imported records with duplicate or invalid phone or ID values; only the values you change are checked.' ), array(), 'Suspend stops them signing in and booking. Their history stays.' ),
 			$i( 's17', 'Change a picture', array( 'Open the person, tap Change picture and choose a JPG, PNG or WebP under 2 MB. Members and staff can also change their own.' ) ),
-			$i( 's18', 'Reciprocal visitors', array( 'Add visitors under Reciprocal with their home club and the dates they may play. They have no login. Tick Notify on a booking if they should get messages.' ) ),
+			$i( 's18', 'Reciprocal members', array( 'Add members under Reciprocal with their home club. They have no login. A visit can be casual or tournament. Only casual visits count toward the monthly and yearly limits, which are checked at sign-in.' ), array(), 'Tick Notify on a booking if they should get messages.' ),
 			$i( 's19', 'Staff accounts', array( 'Team, then Add staff. Pick a role such as reception, gate, club admin or general manager. The chairman is a member, not staff. The general manager or administrator sets the chairman on the Members page.' ) ),
+		) ),
+		array( 'id' => 'desk', 'title' => 'Front desk', 'icon' => 'layout-dashboard', 'items' => array(
+			$i( 's26', 'The front desk list', array( 'Everyone expected, inside or signed out for the day, from guests, suppliers, reciprocal members and accommodation stays. Each card shows the name, type, status, host or detail, and the sign-in and sign-out times. Phone numbers are not shown on the cards.' ) ),
+			$i( 's27', 'Sign a visitor in', array( 'Tap Sign in and type the identity number on the ID. It must match the record on file. For a stay, tap Check in.' ), array( 'Open Front desk.', 'Find the visitor.', 'Tap Sign in and type the identity number.', 'Tap Sign in.' ), 'A visit that is not approved needs approval first.' ),
+			$i( 's28', 'Sign a visitor out', array( 'Tap Sign out. The visit is marked completed.' ) ),
+			$i( 's29', 'Approve a visit', array( 'Visits that need approval show in the Need approval count and have an Approve button. Only managers approve.' ) ),
+			$i( 's30', 'Stay punches', array( 'For accommodation guests: Check in, Out for a while and Check out. Checking in asks for the identity number.' ) ),
+			$i( 's31', 'Reciprocal visit reasons and limits', array( 'Reciprocal members visit for a casual or a tournament reason. Only casual visits count toward the monthly and yearly limits, which are set in Settings and checked at sign-in. Tournament visits do not count.' ) ),
+			$i( 's32', 'Register a visit', array( 'Tap Register visit, find the guest by name, phone or ID, or add a new guest, then set the date, host and notes.' ) ),
 		) ),
 		array( 'id' => 'messages', 'title' => 'Messages and logs', 'icon' => 'message-square-text', 'items' => array(
 			$i( 's20', 'How messages work', array( 'A booking sends a confirmation by email and SMS. Reminders follow. Members who opted out get nothing on that channel. Visitors only get messages when Notify is ticked.' ) ),
@@ -124,6 +138,8 @@ $adming = array(
 			$i( 'a3', 'Logo and club details', array( 'Settings, Club details. Upload a square logo. It shows on the sign in page, in the app and at the top of every email. Add the club phone number for the sign in page.' ) ),
 			$i( 'a4', 'Connect SMS Leopard', array( 'Settings, SMS Leopard. Paste the API key and API secret. They are stored encrypted and never shown again. Set the sender name. The balance shows on the same page. Send a test.', 'SMS stays off until keys are saved. Then switch Send SMS on under Messages.' ), array( 'Open Settings, SMS Leopard.', 'Paste the key and secret, set the sender name, Save.', 'Check the balance and send a test.', 'Open Settings, Messages and switch Send SMS on.' ), 'The sender name must be approved in your SMS Leopard account. An unapproved name is accepted by the provider but never delivered. Leave it empty to use their test sender.' ),
 			$i( 'a5', 'Keep reminders on time', array( 'Reminders send from a job that runs every five minutes. Ask your host to call wp-cron.php from a real cron job, then set DISABLE_WP_CRON to true in wp-config.php.' ) ),
+			$i( 'a22', 'Import data from VMS', array( 'Admin tools has a one-time importer for old VMS data: guests, reciprocal clubs, reciprocal members and user meta. Settings data is also imported. Audit and SMS history are not imported.' ) ),
+			$i( 'a23', 'Pages and permissions', array( 'See the README for the full list of pages and what each role can and cannot do.' ) ),
 		) ),
 		array( 'id' => 'rules', 'title' => 'Tee sheet rules', 'icon' => 'calendar-days', 'items' => array(
 			$i( 'a6', 'Slot times and the gap between tee times', array( 'Settings, Slot times. Set the first and last tee time and the interval, for example 10 minutes. The gap applies to every day unless you set special days.' ) ),
@@ -141,6 +157,7 @@ $adming = array(
 		) ),
 		array( 'id' => 'records', 'title' => 'Records and logs', 'icon' => 'scroll-text', 'items' => array(
 			$i( 'a16', 'Delete members and logs', array( 'Open a member or visitor and tap Delete permanently. In the logs use Delete entry, or Delete all matching after filtering. Each deletion is itself recorded.', 'Deleting a member removes them from upcoming bookings. Past bookings keep the name only as a former member. Suspend is safer if you may want the history.' ) ),
+			$i( 'a24', 'Edit any record', array( 'Editing works for guests, suppliers, accommodation guests, reciprocal members, members and staff. Legacy records with duplicate or invalid phone or ID values can be edited without errors, because only changed values are checked.' ) ),
 			$i( 'a17', 'Retention', array( 'Settings, Data retention. Choose how many days audit and message logs stay. Zero keeps everything.' ) ),
 		) ),
 		array( 'id' => 'fix', 'title' => 'Troubleshooting', 'icon' => 'life-buoy', 'items' => array(
