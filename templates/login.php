@@ -32,7 +32,7 @@ $site  = $s['club_website'] ?? '';
 			</ul>
 		</section>
 
-		<section class="<?php nca_class( 'card_pad' ); ?> relative overflow-hidden !p-6 sm:!p-8">
+		<section class="<?php nca_class( 'card_pad' ); ?> relative my-auto overflow-hidden !p-6 sm:!p-8">
 			<div class="pointer-events-none absolute -right-12 -top-16 size-44 rounded-full bg-brand-200/40 blur-3xl" aria-hidden="true"></div>
 
 			<div class="relative flex flex-col items-center text-center lg:hidden">
@@ -99,6 +99,6 @@ $site  = $s['club_website'] ?? '';
 
 		</section>
 	</div>
-	<?php get_template_part( 'template-parts/site-footer' ); ?>
+	<div class="mt-auto w-full lg:mt-0"><?php get_template_part( 'template-parts/site-footer' ); ?></div>
 </main>
 <?php get_footer(); ?>
