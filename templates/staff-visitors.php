@@ -19,7 +19,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<span :class="loading ? 'animate-spin' : ''"><?php nca_icon( 'refresh-cw' ); ?></span>
 		</button>
 		<span class="flex-1"></span>
-		<button type="button" class="<?php nca_class( 'primary' ); ?> w-full justify-center sm:w-auto" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
+		<?php if ( nca_module_on( 'guests' ) ) : ?>
+			<button type="button" class="<?php nca_class( 'primary' ); ?> w-full justify-center sm:w-auto" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
+		<?php endif; ?>
 	</div>
 
 	<div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -59,38 +61,45 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 
 	<ul x-show="!loading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5">
 		<template x-for="r in rows" :key="r.kind + '-' + r.id">
-			<li class="<?php nca_class( 'glass' ); ?> rounded-3xl p-3.5">
+			<li class="<?php nca_class( 'glass' ); ?> rounded-3xl p-3.5 sm:p-4">
 				<div class="flex items-start gap-3">
-					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-white" x-text="initials(r)"></span>
+					<span class="grid size-11 shrink-0 place-items-center rounded-full bg-brand-500 text-sm font-bold text-white sm:size-12 sm:text-base" x-text="initials(r)"></span>
 					<div class="min-w-0 flex-1">
-						<div class="flex flex-wrap items-center gap-2">
-							<span class="break-words text-[15px] font-bold" x-text="r.name"></span>
+						<div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+							<span class="min-w-0 break-words text-[15px] font-bold leading-snug" x-text="r.name"></span>
 							<span class="<?php nca_class( 'pill' ); ?>" :class="kindTone(r.kind)" x-text="kindPill(r.kind)"></span>
+							<span class="<?php nca_class( 'pill' ); ?>" :class="statusTone(r)" x-text="statusText(r)"></span>
 						</div>
-						<span class="mt-0.5 block break-words text-sm text-slate-500" x-text="r.detail"></span>
-						<span class="mt-0.5 block break-words text-xs text-slate-400" x-show="r.phone" x-text="r.phone"></span>
+						<p class="mt-1 break-words text-sm leading-snug text-slate-500" x-text="r.detail"></p>
 					</div>
-					<div class="flex shrink-0 flex-col items-end gap-1.5">
-						<span class="<?php nca_class( 'pill' ); ?>" :class="statusTone(r)" x-text="statusText(r)"></span>
+				</div>
+				<div class="mt-3 flex flex-wrap items-center gap-2.5 border-t border-slate-200/70 pt-3">
+					<div class="grid min-w-0 flex-1 gap-2 sm:max-w-sm" :class="r.out ? 'grid-cols-2' : 'grid-cols-1'" x-show="r.in || r.out">
+						<div class="min-w-0 rounded-xl bg-slate-50/90 px-3 py-2" x-show="r.in">
+							<span class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">In</span>
+							<span class="block truncate text-[13px] font-semibold text-slate-700" x-text="time(r.in)"></span>
+						</div>
+						<div class="min-w-0 rounded-xl bg-slate-50/90 px-3 py-2" x-show="r.out">
+							<span class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Out</span>
+							<span class="block truncate text-[13px] font-semibold text-slate-700" x-text="time(r.out)"></span>
+						</div>
+					</div>
+					<div class="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-1 sm:justify-end" x-show="!r.out">
 						<template x-if="r.kind === 'stay'">
-							<span class="flex flex-wrap justify-end gap-1.5">
-								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="!r.in" @click="stayPunch(r, 'in')"><?php nca_icon( 'log-in', 'size-4' ); ?>Check in</button>
-								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'away')"><?php nca_icon( 'footprints', 'size-4' ); ?>Out for a while</button>
-								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'out')"><?php nca_icon( 'log-out', 'size-4' ); ?>Check out</button>
+							<span class="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> flex-1 justify-center sm:flex-none" x-show="!r.in" @click="stayPunch(r, 'in')"><?php nca_icon( 'log-in', 'size-4' ); ?>Check in</button>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> flex-1 justify-center sm:flex-none" x-show="r.in && !r.out" @click="stayPunch(r, 'away')"><?php nca_icon( 'footprints', 'size-4' ); ?>Out for a while</button>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> flex-1 justify-center sm:flex-none" x-show="r.in && !r.out" @click="stayPunch(r, 'out')"><?php nca_icon( 'log-out', 'size-4' ); ?>Check out</button>
 							</span>
 						</template>
 						<template x-if="r.kind !== 'stay'">
-							<span class="flex flex-wrap justify-end gap-1.5">
-								<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?>" x-show="!r.in && r.status !== 'unapproved'" @click="ask(r)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
-								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="out(r)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
-								<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?>" x-show="r.status === 'unapproved'" @click="approve(r)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
+							<span class="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
+								<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?> flex-1 justify-center sm:flex-none" x-show="!r.in && r.status !== 'unapproved'" @click="ask(r)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> flex-1 justify-center sm:flex-none" x-show="r.in && !r.out" @click="out(r)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
+								<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?> flex-1 justify-center sm:flex-none" x-show="r.status === 'unapproved'" @click="approve(r)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
 							</span>
 						</template>
 					</div>
-				</div>
-				<div class="mt-2 flex flex-wrap items-center gap-2">
-					<span class="text-xs font-medium text-slate-500" x-show="r.in" x-text="'In ' + time(r.in)"></span>
-					<span class="text-xs font-medium text-slate-500" x-show="r.out" x-text="'Out ' + time(r.out)"></span>
 				</div>
 			</li>
 		</template>
@@ -98,8 +107,10 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 
 	<div x-show="!loading && !rows.length" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center">
 		<p class="font-semibold">Nobody on the list</p>
-		<p class="mt-1 text-sm text-slate-500">Register a visit to add a guest for this day.</p>
-		<button type="button" class="<?php nca_class( 'primary' ); ?> mt-4" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
+		<p class="mt-1 text-sm text-slate-500">Nobody is booked for this day.</p>
+		<?php if ( nca_module_on( 'guests' ) ) : ?>
+			<button type="button" class="<?php nca_class( 'primary' ); ?> mt-4" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
+		<?php endif; ?>
 	</div>
 
 <!-- Register a visit -->

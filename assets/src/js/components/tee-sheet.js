@@ -72,7 +72,7 @@ export default function teeSheet() {
     setKind(k) { this.kind = k; this.q = ''; this.results = []; },
     async search() {
       const q = this.q.trim();
-      if (q.length < 2) { this.results = []; return; }
+      if (q.length < 2 || (this.kind === 'reciprocal' && BOOT.modules && BOOT.modules.reciprocal === false)) { this.results = []; return; }
       this.searching = true;
       try {
         const r = await api(this.kind === 'member' ? 'members' : 'reciprocal', { query: { q, status: 'active', per_page: 8 } });

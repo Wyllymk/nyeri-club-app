@@ -3,6 +3,8 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'desk', 'title' => 'Today', 'subtitle' => 'Visitors and flights for today' ) );
+$golf_on   = nca_module_on( 'golf' );
+$guests_on = nca_module_on( 'guests' );
 ?>
 <div x-data="deskHome" class="grid gap-5">
 	<div class="flex flex-wrap items-center justify-between gap-2">
@@ -11,8 +13,12 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<h2 class="text-2xl font-bold tracking-tight">Today at the club</h2>
 		</div>
 		<div class="flex flex-wrap gap-2">
-			<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'primary', 'sm' ); ?>"><?php nca_icon( 'plus', 'size-4' ); ?>Register visit</a>
-			<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?>"><?php nca_icon( 'calendar-days', 'size-4' ); ?>Tee sheet</a>
+			<?php if ( $guests_on ) : ?>
+				<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'primary', 'sm' ); ?>"><?php nca_icon( 'plus', 'size-4' ); ?>Register visit</a>
+			<?php endif; ?>
+			<?php if ( $golf_on ) : ?>
+				<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?>"><?php nca_icon( 'calendar-days', 'size-4' ); ?>Tee sheet</a>
+			<?php endif; ?>
 			<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="load" aria-label="Refresh"><?php nca_icon( 'refresh-cw', 'size-5' ); ?></button>
 		</div>
 	</div>
@@ -30,15 +36,19 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<div class="text-3xl font-bold tracking-tight text-amber-600" x-text="counts.waiting"></div>
 			<div class="text-sm font-medium text-slate-500">Not arrived</div>
 		</div>
-		<div class="<?php nca_class( 'card' ); ?> p-4">
-			<div class="text-3xl font-bold tracking-tight" x-text="flightsToday"></div>
-			<div class="text-sm font-medium text-slate-500">Flights today</div>
-		</div>
+		<?php if ( $golf_on ) : ?>
+			<div class="<?php nca_class( 'card' ); ?> p-4">
+				<div class="text-3xl font-bold tracking-tight" x-text="flightsToday"></div>
+				<div class="text-sm font-medium text-slate-500">Flights today</div>
+			</div>
+		<?php endif; ?>
 	</div>
 
 	<div class="grid grid-cols-2 gap-1 rounded-2xl bg-slate-100/90 p-1 sm:max-w-md" role="tablist">
 		<button type="button" role="tab" :aria-selected="tab === 'arrivals'" @click="tab = 'arrivals'" :class="tab === 'arrivals' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-11 rounded-xl text-sm font-semibold transition">Visitors <span class="ml-1 rounded-full bg-brand-500 px-2 py-0.5 text-xs text-white" x-text="counts.expected"></span></button>
-		<button type="button" role="tab" :aria-selected="tab === 'flights'" @click="tab = 'flights'" :class="tab === 'flights' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-11 rounded-xl text-sm font-semibold transition">Flights <span class="ml-1 rounded-full bg-slate-300 px-2 py-0.5 text-xs text-slate-700" x-text="flightsToday"></span></button>
+		<?php if ( $golf_on ) : ?>
+			<button type="button" role="tab" :aria-selected="tab === 'flights'" @click="tab = 'flights'" :class="tab === 'flights' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-11 rounded-xl text-sm font-semibold transition">Flights <span class="ml-1 rounded-full bg-slate-300 px-2 py-0.5 text-xs text-slate-700" x-text="flightsToday"></span></button>
+		<?php endif; ?>
 	</div>
 
 	<p x-show="error" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
@@ -70,6 +80,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 		</div>
 	</div>
 
+	<?php if ( $golf_on ) : ?>
 	<div x-show="!loading && tab === 'flights'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5">
 		<ul class="grid gap-2.5" x-show="flights.length">
 			<template x-for="(f, i) in flights" :key="f.time + '-' + i">
@@ -93,6 +104,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?> mt-3">Open the tee sheet</a>
 		</div>
 	</div>
+	<?php endif; ?>
 	<!-- Sign in with identity number -->
 	<div x-show="punch.open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="closePunch" @keydown.escape.window="closePunch">
 		<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="punch.open" aria-modal="true" aria-label="Sign in">

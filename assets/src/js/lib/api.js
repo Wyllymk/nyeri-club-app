@@ -52,7 +52,12 @@ export async function pdf(type, { from = '', to = '', q = '', subject_type = '',
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `nyeri-club-${type}.pdf`;
+  const suggested = res.headers.get('X-NCA-Filename');
+  let filename = '';
+  if (suggested) {
+    try { filename = decodeURIComponent(suggested); } catch { filename = suggested; }
+  }
+  a.download = filename || `nyeri-club-${type}-${new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '')}.pdf`;
   document.body.appendChild(a);
   a.click();
   a.remove();

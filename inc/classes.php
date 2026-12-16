@@ -73,14 +73,25 @@ function nca_icon( string $name, string $size = 'size-5' ): void {
 	);
 }
 
+/** True when a plugin module is switched on. Keeps working if the plugin is old. */
+function nca_module_on( string $id ): bool {
+	return class_exists( 'NCA\\Core\\Modules' ) ? \NCA\Core\Modules::enabled( $id ) : true;
+}
+
 /** Member menu, shown in the phone bottom bar. */
 function nca_member_nav(): array {
-	return array(
+	$items = array(
 		array( 'slug' => 'home', 'label' => 'Home', 'url' => '/home', 'icon' => 'layout-dashboard' ),
-		array( 'slug' => 'book', 'label' => 'Book', 'url' => '/book', 'icon' => 'flag' ),
-		array( 'slug' => 'my-guests', 'label' => 'My guests', 'url' => '/my-guests', 'icon' => 'users' ),
+		array( 'slug' => 'book', 'label' => 'Book', 'url' => '/book', 'icon' => 'flag', 'module' => 'golf' ),
+		array( 'slug' => 'my-guests', 'label' => 'My guests', 'url' => '/my-guests', 'icon' => 'users', 'module' => 'guests' ),
 		array( 'slug' => 'profile', 'label' => 'Profile', 'url' => '/profile', 'icon' => 'circle-user' ),
 		array( 'slug' => 'help', 'label' => 'Help', 'url' => '/help', 'icon' => 'life-buoy' ),
+	);
+	return array_values(
+		array_filter(
+			$items,
+			static fn( $i ) => empty( $i['module'] ) || nca_module_on( $i['module'] )
+		)
 	);
 }
 
@@ -90,25 +101,28 @@ function nca_nav(): array {
 		array( 'slug' => 'staff', 'label' => 'Dashboard', 'url' => '/dashboard', 'icon' => 'layout-dashboard', 'caps' => array( 'nca_book_for_others' ) ),
 		array( 'slug' => 'desk', 'label' => 'Today', 'url' => '/desk', 'icon' => 'sun', 'caps' => array( 'nca_desk_signin' ) ),
 		array( 'slug' => 'staff-visitors', 'label' => 'Front desk', 'url' => '/visitors', 'icon' => 'door-open', 'caps' => array( 'nca_desk_signin', 'nca_view_visitors', 'nca_view_sheet' ) ),
-		array( 'slug' => 'staff-tee-sheet', 'label' => 'Tee sheet', 'url' => '/tee-sheet', 'icon' => 'calendar-days', 'caps' => array( 'nca_view_sheet', 'nca_book' ) ),
-		array( 'slug' => 'staff-guests', 'label' => 'Guests', 'url' => '/guests', 'icon' => 'users', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
-		array( 'slug' => 'staff-suppliers', 'label' => 'Suppliers', 'url' => '/suppliers', 'icon' => 'truck', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
-		array( 'slug' => 'staff-accommodation', 'label' => 'Accommodation', 'url' => '/accommodation', 'icon' => 'bed', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
-		array( 'slug' => 'staff-reciprocal', 'label' => 'Reciprocal members', 'url' => '/reciprocal', 'icon' => 'handshake', 'caps' => array( 'nca_manage_members', 'nca_manage_reciprocal' ) ),
-		array( 'slug' => 'staff-clubs', 'label' => 'Clubs', 'url' => '/clubs', 'icon' => 'building-2', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ) ),
+		array( 'slug' => 'staff-tee-sheet', 'label' => 'Tee sheet', 'url' => '/tee-sheet', 'icon' => 'calendar-days', 'caps' => array( 'nca_view_sheet', 'nca_book' ), 'module' => 'golf' ),
+		array( 'slug' => 'staff-guests', 'label' => 'Guests', 'url' => '/guests', 'icon' => 'users', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ), 'module' => 'guests' ),
+		array( 'slug' => 'staff-suppliers', 'label' => 'Suppliers', 'url' => '/suppliers', 'icon' => 'truck', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ), 'module' => 'suppliers' ),
+		array( 'slug' => 'staff-accommodation', 'label' => 'Accommodation', 'url' => '/accommodation', 'icon' => 'bed', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ), 'module' => 'accommodation' ),
+		array( 'slug' => 'staff-reciprocal', 'label' => 'Reciprocal members', 'url' => '/reciprocal', 'icon' => 'handshake', 'caps' => array( 'nca_manage_members', 'nca_manage_reciprocal' ), 'module' => 'reciprocal' ),
+		array( 'slug' => 'staff-clubs', 'label' => 'Clubs', 'url' => '/clubs', 'icon' => 'building-2', 'caps' => array( 'nca_view_visitors', 'nca_view_sheet' ), 'module' => 'reciprocal' ),
 		array( 'slug' => 'staff-members', 'label' => 'Members', 'url' => '/members', 'icon' => 'user-round', 'caps' => array( 'nca_manage_members' ) ),
 		array( 'slug' => 'staff-staff', 'label' => 'Staff', 'url' => '/team', 'icon' => 'shield-check', 'caps' => array( 'nca_manage_staff' ) ),
-		array( 'slug' => 'staff-reports', 'label' => 'Reports', 'url' => '/reports', 'icon' => 'chart-column', 'caps' => array( 'nca_view_reports' ) ),
+		array( 'slug' => 'staff-reports', 'label' => 'Reports', 'url' => '/reports', 'icon' => 'chart-column', 'caps' => array( 'nca_view_reports' ), 'module' => 'reports' ),
 		array( 'slug' => 'staff-settings', 'label' => 'Settings', 'url' => '/settings', 'icon' => 'settings', 'caps' => array( 'nca_manage_settings' ) ),
 		array( 'slug' => 'staff-sms-logs', 'label' => 'Message logs', 'url' => '/sms-logs', 'icon' => 'message-square-text', 'caps' => array( 'nca_view_logs' ) ),
 		array( 'slug' => 'staff-audit-logs', 'label' => 'Audit log', 'url' => '/audit-logs', 'icon' => 'scroll-text', 'caps' => array( 'nca_view_logs' ) ),
-		array( 'slug' => 'book', 'label' => 'Book for myself', 'url' => '/book', 'icon' => 'flag', 'caps' => array( 'nca_book_for_others' ) ),
+		array( 'slug' => 'book', 'label' => 'Book for myself', 'url' => '/book', 'icon' => 'flag', 'caps' => array( 'nca_book_for_others' ), 'module' => 'golf' ),
 		array( 'slug' => 'help', 'label' => 'Help', 'url' => '/help', 'icon' => 'life-buoy', 'caps' => array( 'read' ) ),
 	);
 	return array_values(
 		array_filter(
 			$items,
 			static function ( $i ) {
+				if ( ! empty( $i['module'] ) && ! nca_module_on( $i['module'] ) ) {
+					return false;
+				}
 				foreach ( $i['caps'] as $cap ) {
 					if ( current_user_can( $cap ) ) {
 						return true;

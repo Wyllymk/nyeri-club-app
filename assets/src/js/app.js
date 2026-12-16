@@ -12,9 +12,10 @@ import { dataList, personModal, importModal } from './components/lists.js';
 import settingsPage from './components/settings.js';
 import logsPage from './components/logs.js';
 import helpPage from './components/help.js';
-import { visitorDesk, directory, clubBook, stayBook, reportsPage } from './components/visitors.js';
+import { visitorDesk, directory, clubBook, stayBook, accommodationPage, reportsPage } from './components/visitors.js';
 import { memberHome, myGuests } from './components/member.js';
 import { deskHome } from './components/desk.js';
+import { initDropdowns } from './dropdown.js';
 
 window.Alpine = Alpine;
 Alpine.plugin(focus);
@@ -53,12 +54,16 @@ Alpine.data('visitorDesk', visitorDesk);
 Alpine.data('directory', directory);
 Alpine.data('clubBook', clubBook);
 Alpine.data('stayBook', stayBook);
+Alpine.data('accommodationPage', accommodationPage);
 Alpine.data('reportsPage', reportsPage);
 Alpine.data('memberHome', memberHome);
 Alpine.data('myGuests', myGuests);
 Alpine.data('deskHome', deskHome);
 
 Alpine.start();
+
+// Replace every native select with the themed dropdown (the select stays in the form).
+initDropdowns();
 
 // Installable app.
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__ncaInstall = e; });

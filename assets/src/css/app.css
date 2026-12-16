@@ -434,3 +434,203 @@
   --color-violet-50: #211a33; --color-violet-700: #c4b5fd; --color-violet-800: #d6cbfe;
   color-scheme: dark;
 }
+
+/* Fallback for a native select before the dropdown script runs. */
+select:not(.nca-select-native) {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6145' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.95rem center;
+  background-size: 1.05rem 1.05rem;
+  padding-right: 2.75rem !important;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  line-height: 1.35;
+}
+.dark select:not(.nca-select-native) {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237ee0b0' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* Themed dropdown (replaces every native select). */
+.nca-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+.nca-select > select.nca-select-native {
+  position: absolute;
+  inset: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.nca-select:focus-within,
+.nca-select.is-open {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: var(--color-brand-400);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-400) 22%, transparent), inset 0 1px 0 #fff;
+}
+.dark .nca-select:focus-within,
+.dark .nca-select.is-open {
+  background: rgba(8, 24, 18, 0.94);
+  border-color: var(--color-brand-400);
+  box-shadow: 0 0 0 4px rgba(126, 224, 176, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+.nca-select-auto {
+  display: inline-flex;
+  width: auto;
+  min-width: 9.5rem;
+  max-width: 100%;
+}
+.nca-select.is-disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.nca-select-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+.nca-select-btn:focus-visible { outline: none; }
+.nca-select.is-disabled .nca-select-btn { cursor: not-allowed; }
+.nca-select-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nca-select-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.55rem;
+  height: 1.55rem;
+  border-radius: 9999px;
+  color: var(--color-brand-700);
+  background: color-mix(in srgb, var(--color-brand-500) 11%, transparent);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.nca-select-chevron svg { width: 0.95rem; height: 0.95rem; }
+.nca-select.is-open .nca-select-chevron { transform: rotate(180deg); }
+.nca-select:focus-within .nca-select-chevron,
+.nca-select.is-open .nca-select-chevron { background: color-mix(in srgb, var(--color-brand-500) 18%, transparent); }
+.dark .nca-select-chevron {
+  color: #a3ecc7;
+  background: rgba(126, 224, 176, 0.12);
+}
+.dark .nca-select:focus-within .nca-select-chevron,
+.dark .nca-select.is-open .nca-select-chevron { background: rgba(126, 224, 176, 0.2); }
+
+.nca-select-menu {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.4rem;
+  max-height: min(18rem, 60vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 1rem;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.99), rgba(244, 251, 247, 0.97));
+  border: 1px solid rgba(15, 97, 69, 0.14);
+  box-shadow: 0 24px 50px -20px rgba(8, 58, 42, 0.42), 0 4px 14px -6px rgba(8, 58, 42, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  animation: nca-menu-in 0.14s ease-out both;
+  scrollbar-width: thin;
+}
+.nca-select-menu[hidden] { display: none; }
+@keyframes nca-menu-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+.dark .nca-select-menu {
+  background: linear-gradient(160deg, rgba(16, 38, 29, 0.99), rgba(9, 24, 18, 0.99));
+  border-color: rgba(126, 224, 176, 0.18);
+  box-shadow: 0 24px 54px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.nca-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 0.7rem;
+  background: transparent;
+  color: var(--color-ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.nca-select-option-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.nca-select-option:hover,
+.nca-select-option.is-active {
+  background: color-mix(in srgb, var(--color-brand-500) 12%, transparent);
+  color: var(--color-brand-800);
+}
+.nca-select-option[aria-selected="true"] {
+  background: color-mix(in srgb, var(--color-brand-500) 8%, transparent);
+  color: var(--color-brand-700);
+  font-weight: 700;
+}
+.nca-select-option:disabled { opacity: 0.45; cursor: not-allowed; }
+.nca-select-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-brand-600);
+  opacity: 0;
+}
+.nca-select-tick svg { width: 1rem; height: 1rem; }
+.nca-select-option[aria-selected="true"] .nca-select-tick { opacity: 1; }
+.nca-select-group {
+  padding: 0.45rem 0.7rem 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #637b6d;
+}
+.dark .nca-select-option { color: #e9f5ee; }
+.dark .nca-select-option:hover,
+.dark .nca-select-option.is-active { background: rgba(126, 224, 176, 0.14); color: #ffffff; }
+.dark .nca-select-option[aria-selected="true"] { background: rgba(126, 224, 176, 0.1); color: #a3ecc7; }
+.dark .nca-select-tick { color: #7ee0b0; }
+.dark .nca-select-group { color: #9ab6a7; }

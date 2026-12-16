@@ -138,7 +138,9 @@
 				<div x-show="players.length < room" class="relative">
 					<div class="mb-2 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100/90 p-1">
 						<button type="button" @click="setKind('member')" :class="kind === 'member' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-10 rounded-xl text-sm font-semibold">Member</button>
-						<button type="button" @click="setKind('reciprocal')" :class="kind === 'reciprocal' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-10 rounded-xl text-sm font-semibold">Reciprocal</button>
+						<?php if ( nca_module_on( 'reciprocal' ) ) : ?>
+							<button type="button" @click="setKind('reciprocal')" :class="kind === 'reciprocal' ? 'bg-surface shadow-sm text-ink' : 'text-slate-500'" class="min-h-10 rounded-xl text-sm font-semibold">Reciprocal</button>
+						<?php endif; ?>
 					</div>
 					<div class="relative">
 						<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>

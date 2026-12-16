@@ -2,13 +2,19 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'staff', 'title' => 'Dashboard', 'subtitle' => 'The course and the gate, together' ) );
+$golf_on     = nca_module_on( 'golf' );
+$visitors_on = nca_module_on( 'guests' ) || nca_module_on( 'suppliers' ) || nca_module_on( 'accommodation' ) || nca_module_on( 'reciprocal' );
 ?>
 <div x-data="dashboardPage" class="grid gap-5">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<p class="text-lg font-semibold text-slate-600" x-text="todayLabel"></p>
 		<div class="flex flex-wrap gap-2">
-			<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'primary', 'sm' ); ?>"><?php nca_icon( 'door-open', 'size-4' ); ?>Register a visitor</a>
-			<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?>"><?php nca_icon( 'flag', 'size-4' ); ?>New booking</a>
+			<?php if ( $visitors_on ) : ?>
+				<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'primary', 'sm' ); ?>"><?php nca_icon( 'door-open', 'size-4' ); ?>Register a visitor</a>
+			<?php endif; ?>
+			<?php if ( $golf_on ) : ?>
+				<a href="<?php echo esc_url( home_url( '/tee-sheet' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?>"><?php nca_icon( 'flag', 'size-4' ); ?>New booking</a>
+			<?php endif; ?>
 		</div>
 	</div>
 
@@ -19,6 +25,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 	<div x-show="!loading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-6">
 		<p x-show="data.closed" class="rounded-2xl bg-amber-50 p-4 text-sm font-semibold text-amber-800">The course is closed today.</p>
 
+		<?php if ( $golf_on ) : ?>
 		<section class="grid gap-3">
 			<div class="flex items-end justify-between gap-3">
 				<div>
@@ -36,7 +43,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				</template>
 			</div>
 		</section>
+		<?php endif; ?>
 
+		<?php if ( $visitors_on ) : ?>
 		<section class="grid gap-3">
 			<div class="flex items-end justify-between gap-3">
 				<div>
@@ -54,8 +63,10 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 				</template>
 			</div>
 		</section>
+		<?php endif; ?>
 
 		<div class="grid gap-5 lg:grid-cols-[1.35fr_1fr]">
+			<?php if ( $visitors_on ) : ?>
 			<section class="<?php nca_class( 'card_pad' ); ?> self-start">
 				<div class="mb-3 flex items-center justify-between gap-3">
 					<h2 class="text-lg font-bold">Who is coming today</h2>
@@ -79,8 +90,10 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 					<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="font-semibold text-brand-600">See all <span x-text="data.visitors.expected"></span> visitors</a>
 				</p>
 			</section>
+			<?php endif; ?>
 
 			<div class="grid content-start gap-5">
+				<?php if ( $golf_on ) : ?>
 				<section class="<?php nca_class( 'card_pad' ); ?>">
 					<div class="mb-3 flex items-center justify-between gap-3">
 						<h2 class="text-lg font-bold">Next tee times</h2>
@@ -97,6 +110,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						<li x-show="!data.next.length" class="rounded-2xl bg-surface/70 p-4 text-center text-sm text-slate-500">No more bookings today.</li>
 					</ul>
 				</section>
+				<?php endif; ?>
 
 				<div x-show="data.sms_failed > 0" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl bg-rose-50 p-3.5 text-sm font-semibold text-rose-700">
 					<span x-text="data.sms_failed"></span> messages failed in the last day. <a class="underline" href="<?php echo esc_url( home_url( '/sms-logs?status=failed' ) ); ?>">Check the logs</a>

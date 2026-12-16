@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.14
+- **Version:** 2.9.15
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -76,6 +76,13 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.15 — 16 December 2026
+
+- Front desk cards no longer show phone numbers and keep balanced In/Out cells on mobile.
+- Action buttons are responsive and organized for every visit state and guest type.
+- Reciprocal visit form and profile show casual visit limits.
+- Added a list of pages and role permissions in the documentation.
 
 ### 2.9.14 — 16 December 2026
 

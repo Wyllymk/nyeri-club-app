@@ -9,14 +9,16 @@ export function deskHome() {
     init() { this.load(); },
     async load() {
       this.loading = true; this.error = '';
+      const mods = BOOT.modules || {};
       try {
-        const [r, s] = await Promise.all([
-          api('desk/roster', { query: { date: BOOT.today } }),
-          api('sheet', { query: { date: BOOT.today } }),
-        ]);
-        this.items = r.items;
-        this.sheet = s;
+        const r = await api('desk/roster', { query: { date: BOOT.today } });
+        this.items = r.items || [];
       } catch (e) { this.error = e.message; }
+      this.sheet = mods.golf === false ? null : this.sheet;
+      if (mods.golf !== false) {
+        try { this.sheet = await api('sheet', { query: { date: BOOT.today } }); }
+        catch { /* keep the last sheet */ }
+      }
       this.loading = false;
     },
     get counts() {

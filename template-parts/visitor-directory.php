@@ -5,8 +5,21 @@ $type     = $args['type'] ?? 'guests';
 $add      = $args['add'] ?? 'Add';
 $can_add  = $args['can_add'] ?? true;
 $can_del  = $args['can_delete'] ?? true;
+$tab_defs = array(
+	'guests'     => array( 'Guests', 'Guest visits', 'users' ),
+	'suppliers'  => array( 'Suppliers', 'Supplier visits', 'truck' ),
+	'reciprocal' => array( 'Reciprocal members', 'Club visits', 'handshake' ),
+);
+$tabs = $tab_defs[ $type ] ?? null;
 ?>
 <div x-data="directory('<?php echo esc_attr( $type ); ?>')" class="grid gap-4">
+	<?php if ( $tabs ) : ?>
+		<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-1.5 p-2.5" role="tablist" aria-label="<?php echo esc_attr( $tabs[0] ); ?> views">
+			<button type="button" role="tab" :aria-selected="tab === 'guests'" :tabindex="tab === 'guests' ? 0 : -1" @click="setTab('guests')" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition sm:flex-none" :class="tab === 'guests' ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-slate-600 border border-slate-200'"><?php nca_icon( $tabs[2], 'size-4' ); ?><?php echo esc_html( $tabs[0] ); ?></button>
+			<button type="button" role="tab" :aria-selected="tab === 'visits'" :tabindex="tab === 'visits' ? 0 : -1" @click="setTab('visits')" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition sm:flex-none" :class="tab === 'visits' ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-slate-600 border border-slate-200'"><?php nca_icon( 'calendar-check', 'size-4' ); ?><?php echo esc_html( $tabs[1] ); ?></button>
+		</div>
+	<?php endif; ?>
+	<div x-show="tab === 'guests'" class="grid gap-4">
 	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-2 p-2.5">
 		<label class="relative w-full min-w-0 sm:min-w-[12rem] sm:flex-1">
 			<span class="sr-only">Search</span>
@@ -55,12 +68,117 @@ $can_del  = $args['can_delete'] ?? true;
 		<span class="text-sm font-medium text-slate-500" x-text="'Page ' + page + ' of ' + pages"></span>
 		<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="go(page + 1)" :disabled="page >= pages">Next<?php nca_icon( 'chevron-right', 'size-4' ); ?></button>
 	</div>
+	</div>
+
+	<?php if ( $tabs ) : ?>
+	<!-- Visits -->
+	<div x-show="tab === 'visits'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
+		<div class="<?php nca_class( 'card' ); ?> grid gap-2 p-2.5 sm:flex sm:flex-wrap sm:items-center">
+			<label class="relative w-full min-w-0 sm:min-w-[12rem] sm:flex-1">
+				<span class="sr-only">Search visits</span>
+				<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
+				<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Search visits by name, company or phone" x-model="visitsQ" @input.debounce.300ms="reloadVisits">
+			</label>
+			<div class="flex gap-2 sm:shrink-0">
+				<button type="button" class="<?php nca_class( 'soft' ); ?> flex-1 justify-center sm:flex-none" @click="loadVisits()" :disabled="visitsLoading" aria-label="Refresh visits"><?php nca_icon( 'refresh-cw', 'size-4' ); ?>Refresh</button>
+				<?php if ( $can_add ) : ?>
+					<button type="button" class="<?php nca_class( 'primary' ); ?> flex-1 justify-center sm:flex-none" @click="create"><?php nca_icon( 'plus' ); ?>Register visit</button>
+				<?php endif; ?>
+			</div>
+		</div>
+
+		<div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Visit status">
+			<template x-for="t in [['all','All'],['scheduled','Scheduled'],['expected','Expected'],['onsite','On site'],['completed','Completed'],['missed','Missed'],['cancelled','Cancelled'],['unapproved','Unapproved']]" :key="t[0]">
+				<button type="button" role="tab" :aria-selected="visitsStatus === t[0]" @click="setVisitsStatus(t[0])" class="rounded-full px-3.5 py-2 text-[13px] font-semibold transition" :class="visitsStatus === t[0] ? 'nca-strong shadow-[0_10px_24px_-14px_rgba(15,97,69,0.9)]' : 'nca-soft'" x-text="t[1]"></button>
+			</template>
+		</div>
+
+		<p class="px-1 text-sm font-medium text-slate-500" x-show="!visitsLoading" x-text="visitsCountText"></p>
+		<div x-show="visitsLoading" aria-hidden="true" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+			<?php for ( $i = 0; $i < 6; $i++ ) { nca_skel( 'h-44' ); } ?>
+		</div>
+		<p x-show="visitsError" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="visitsError" role="alert"></p>
+
+		<ul x-show="!visitsLoading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+			<template x-for="v in visitsRows" :key="v.id">
+				<li class="<?php nca_class( 'glass' ); ?> flex min-w-0 flex-col rounded-3xl p-4 sm:p-5">
+					<div class="flex items-start gap-3">
+						<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-white" x-text="visitInitials(v)"></span>
+						<div class="min-w-0 flex-1">
+							<span class="block break-words text-[15px] font-bold leading-snug" x-text="visitPrimary(v)"></span>
+							<span class="mt-0.5 block text-xs font-medium text-slate-500" x-text="visitTime(v)"></span>
+						</div>
+						<span class="<?php nca_class( 'pill' ); ?> shrink-0" :class="visitTone(v)" x-text="visitLabel(v)"></span>
+					</div>
+
+					<dl class="mt-4 grid gap-2 rounded-2xl bg-surface/70 px-3.5 py-3 text-sm">
+						<template x-for="(d, i) in visitDetails(v)" :key="i">
+							<div class="flex items-start gap-2.5">
+								<span class="mt-0.5 shrink-0 text-slate-400"><svg class="size-4 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + d.icon"/></svg></span>
+								<dd class="min-w-0 flex-1 break-words font-medium text-slate-700" x-text="d.text"></dd>
+							</div>
+						</template>
+						<div class="flex items-start gap-2.5" x-show="v.in || v.out">
+							<span class="mt-0.5 text-slate-400"><?php nca_icon( 'clock', 'size-4' ); ?></span>
+							<dd class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 text-[13px] font-medium">
+								<span class="text-fairway-700" x-show="v.in" x-text="'In ' + visitIn(v)"></span>
+								<span class="text-slate-500" x-show="v.out" x-text="'Out ' + visitOut(v)"></span>
+							</dd>
+						</div>
+					</dl>
+
+					<div class="mt-auto flex flex-wrap gap-2 pt-4" x-show="visitHasActions(v)">
+						<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="visitState(v) === 'expected'" @click="askVisitIn(v)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
+						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="visitState(v) === 'onsite'" @click="signOutVisit(v)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
+						<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="canApproveVisit(v)" @click="approveVisit(v)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
+						<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="canCancelVisit(v)" @click="cancelVisitRow(v)">Cancel</button>
+					</div>
+				</li>
+			</template>
+		</ul>
+		<div x-show="!visitsLoading && !visitsRows.length && !visitsError" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center">
+			<p class="font-semibold">No guest visits found</p>
+			<p class="mt-1 text-sm text-slate-500">Try another filter or register a visit.</p>
+		</div>
+
+		<div class="flex items-center justify-between gap-3" x-show="visitsPages > 1" x-cloak>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="goVisits(visitsPage - 1)" :disabled="visitsPage <= 1"><?php nca_icon( 'chevron-left', 'size-4' ); ?>Previous</button>
+			<span class="text-sm font-medium text-slate-500" x-text="'Page ' + visitsPage + ' of ' + visitsPages"></span>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="goVisits(visitsPage + 1)" :disabled="visitsPage >= visitsPages">Next<?php nca_icon( 'chevron-right', 'size-4' ); ?></button>
+		</div>
+
+		<!-- Sign in a guest visit -->
+		<div x-show="visitPunch.open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="closeVisitPunch" @keydown.escape.window="closeVisitPunch">
+			<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="visitPunch.open" aria-modal="true" aria-label="Sign in">
+				<div class="mb-4 flex items-start justify-between gap-3">
+					<div>
+						<h2 class="text-xl font-bold tracking-tight">Sign in</h2>
+						<p class="mt-1 text-sm text-slate-500" x-text="visitPunch.row ? visitPunch.row.guest + ' · ' + visitPunch.row.date : ''"></p>
+					</div>
+					<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="closeVisitPunch" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
+				</div>
+				<div class="grid gap-3">
+					<label>
+						<span class="<?php nca_class( 'label' ); ?>">Identity number<?php nca_req(); ?></span>
+						<input class="<?php nca_class( 'input' ); ?>" x-model="visitPunch.id_number" autocomplete="off" placeholder="The number on the ID or passport">
+						<span class="<?php nca_class( 'hint' ); ?>">Required. It must match the record on file.</span>
+					</label>
+					<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="visitPunch.error" x-text="visitPunch.error" role="alert"></p>
+					<div class="grid grid-cols-2 gap-2.5">
+						<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="closeVisitPunch">Cancel</button>
+						<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="confirmVisitIn" :disabled="visitPunch.saving"><?php nca_icon( 'log-in' ); ?><span x-text="visitPunch.saving ? 'Signing in' : 'Sign in'"></span></button>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<?php endif; ?>
 
 	<!-- Drawer -->
 	<div x-show="drawer.open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close">
-		<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="drawer.open" aria-modal="true" :aria-label="drawer.mode === 'create' ? 'Add' : 'Details'">
+		<div class="<?php nca_class( 'sheet_wide' ); ?>" role="dialog" x-trap.noscroll.inert="drawer.open" aria-modal="true" :aria-label="drawer.mode === 'create' ? 'Add' : 'Details'">
 			<div class="mb-4 flex items-start justify-between gap-3">
-				<h2 class="text-xl font-bold tracking-tight" x-text="drawer.mode === 'create' ? '<?php echo esc_js( $add ); ?>' : drawer.mode === 'edit' ? 'Edit details' : 'Details'"></h2>
+				<h2 class="text-xl font-bold tracking-tight" x-text="drawer.mode === 'create' ? '<?php echo esc_js( $add ); ?>' : drawer.mode === 'edit' ? 'Edit details' : drawer.mode === 'visit' ? visitTitle : 'Details'"></h2>
 				<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
 			</div>
 
@@ -69,17 +187,32 @@ $can_del  = $args['can_delete'] ?? true;
 			<div x-show="!drawer.loading && drawer.mode === 'view'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
 				<div class="flex items-center gap-3.5">
 					<span class="grid size-14 shrink-0 place-items-center rounded-full bg-brand-500 text-xl font-bold text-white" x-text="initials(drawer.record)"></span>
-					<div class="min-w-0">
-						<div class="truncate text-lg font-bold" x-text="drawer.record.name || drawer.record.company"></div>
+					<div class="min-w-0 flex-1">
+						<div class="break-words text-lg font-bold leading-snug" x-text="drawer.record.name || drawer.record.company"></div>
 						<span class="<?php nca_class( 'pill' ); ?> mt-1" :class="tone(drawer.record)" x-text="pill(drawer.record)"></span>
 					</div>
 				</div>
-				<dl class="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200">
-					<template x-for="r in rows" :key="r.label"><div class="flex items-start justify-between gap-4 bg-surface/90 px-4 py-3"><dt class="shrink-0 text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 break-words text-right text-sm font-semibold" x-text="r.value"></dd></div></template>
+				<dl class="grid gap-2 sm:grid-cols-2">
+					<template x-for="r in rows" :key="r.label"><div class="flex items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-surface/90 px-4 py-3"><dt class="shrink-0 text-sm text-slate-500" x-text="r.label"></dt><dd class="min-w-0 break-words text-right text-sm font-semibold" x-text="r.value"></dd></div></template>
 				</dl>
+				<div x-show="type === 'reciprocal' && drawer.record.casual_usage" class="grid gap-1 rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
+					<h3 class="<?php nca_class( 'label' ); ?>">Casual visit limits</h3>
+					<p class="text-sm font-semibold text-violet-900" x-text="casualUsageText(drawer.record.casual_usage)"></p>
+					<p class="text-xs text-slate-600">Only signed-in casual visits count. Tournament visits do not count.</p>
+				</div>
+				<div x-show="drawer.record.notes || drawer.record.aliases" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/70 p-4">
+					<div x-show="drawer.record.notes">
+						<h3 class="<?php nca_class( 'label' ); ?>">Notes</h3>
+						<p class="whitespace-pre-line break-words text-sm leading-relaxed text-slate-700" x-text="drawer.record.notes"></p>
+					</div>
+					<div x-show="drawer.record.aliases">
+						<h3 class="<?php nca_class( 'label' ); ?>">Other names</h3>
+						<p class="whitespace-pre-line break-words text-sm leading-relaxed text-slate-700" x-text="drawer.record.aliases"></p>
+					</div>
+				</div>
 				<div x-show="drawer.history.length">
 					<h3 class="<?php nca_class( 'label' ); ?>">Recent visits</h3>
-					<ul class="grid gap-1.5">
+					<ul class="grid gap-1.5 sm:grid-cols-2">
 						<template x-for="h in drawer.history" :key="h.id">
 							<li class="flex items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-sm">
 								<span class="font-semibold" x-text="day(h.date)"></span>
@@ -93,7 +226,7 @@ $can_del  = $args['can_delete'] ?? true;
 						<h3 class="<?php nca_class( 'label' ); ?> !mb-0">Activity</h3>
 						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="type === 'guests' || type === 'reciprocal'" @click="profilePdf"><?php nca_icon( 'download', 'size-4' ); ?>Profile PDF</button>
 					</div>
-					<ol class="grid max-h-64 gap-2 overflow-y-auto pr-1">
+					<ol class="grid gap-2.5">
 						<template x-for="(e, i) in drawer.activity" :key="i">
 							<li class="flex items-start gap-3">
 								<span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-brand-50 text-brand-700"><svg class="size-4 shrink-0 fill-none stroke-current stroke-2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use :href="'#i-' + e.icon"/></svg></span>
@@ -106,8 +239,8 @@ $can_del  = $args['can_delete'] ?? true;
 						</template>
 					</ol>
 				</div>
-				<?php if ( 'suppliers' === $type && $can_add ) : ?>
-					<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="visitToday" :disabled="drawer.saving"><?php nca_icon( 'truck' ); ?>Book a visit today</button>
+				<?php if ( $can_add ) : ?>
+					<button type="button" class="<?php nca_class( 'primary' ); ?> w-full" @click="startVisit" :disabled="drawer.saving"><?php nca_icon( 'calendar-check' ); ?><span x-text="visitActionLabel"></span></button>
 				<?php endif; ?>
 				<div class="grid grid-cols-2 gap-2.5">
 					<?php if ( $can_add ) : ?>
@@ -129,7 +262,7 @@ $can_del  = $args['can_delete'] ?? true;
 				<?php endif; ?>
 			</div>
 
-			<div x-show="!drawer.loading && drawer.mode !== 'view'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
+			<div x-show="!drawer.loading && (drawer.mode === 'create' || drawer.mode === 'edit')" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
 				<div x-show="drawer.mode === 'create'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/70 p-3.5">
 					<label class="relative">
 						<span class="sr-only">Search existing records</span>
@@ -191,54 +324,37 @@ $can_del  = $args['can_delete'] ?? true;
 					</template>
 				</div>
 
-				<!-- Register a visit with the new or chosen record -->
-				<div x-show="type === 'guests'" class="grid gap-4 rounded-2xl border border-slate-200 bg-surface/60 p-3.5">
-					<div class="grid gap-3 sm:grid-cols-2">
-						<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.date"></label>
-						<div>
-							<span class="<?php nca_class( 'label' ); ?>">Who is the host?</span>
-							<div x-show="canCourtesy" class="nca-seg grid-cols-2" role="tablist">
-								<button type="button" role="tab" :aria-selected="drawer.visit.hostMode === 'member'" @click="setHostMode('member')">Member</button>
-								<button type="button" role="tab" :aria-selected="drawer.visit.hostMode === 'courtesy'" @click="setHostMode('courtesy')">Courtesy</button>
-							</div>
-						</div>
-					</div>
-					<div x-show="drawer.visit.hostMode === 'member'" class="grid gap-1.5">
-						<input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.host" @input.debounce.300ms="searchHosts" placeholder="Search a member by name, member number or phone">
-						<p class="text-sm font-semibold text-brand-700" x-show="drawer.visit.host_id" x-text="'Host: ' + drawer.visit.host"></p>
-						<ul class="grid gap-1" x-show="drawer.visit.hosts.length">
-							<template x-for="h in drawer.visit.hosts" :key="h.id">
-								<li><button type="button" class="flex w-full items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-left text-sm hover:bg-brand-50" @click="pickHost(h)"><span class="font-semibold" x-text="h.name"></span><span class="text-slate-500" x-text="h.member_no"></span></button></li>
-							</template>
-						</ul>
-						<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors.host_id" x-text="drawer.errors.host_id"></p>
-					</div>
-					<div x-show="drawer.visit.hostMode === 'courtesy'" class="grid gap-1.5">
-						<input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.courtesy" placeholder="Who brings the guest?">
-						<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors.courtesy" x-text="drawer.errors.courtesy"></p>
-					</div>
-				</div>
-				<div x-show="type === 'suppliers'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/60 p-3.5 sm:grid-cols-2">
-					<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.date"></label>
-					<label><span class="<?php nca_class( 'label' ); ?>">Purpose</span><input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.purpose" placeholder="Delivery, repairs, meeting"></label>
-				</div>
-				<div x-show="type === 'accom-guests'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/60 p-3.5 sm:grid-cols-3">
-					<label><span class="<?php nca_class( 'label' ); ?>">Check in</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.check_in"></label>
-					<label><span class="<?php nca_class( 'label' ); ?>">Check out</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.check_out"></label>
-					<label><span class="<?php nca_class( 'label' ); ?>">Room</span><input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.room"></label>
-				</div>
-				<div x-show="type === 'reciprocal'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/60 p-3.5 sm:grid-cols-2">
-					<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.date"></label>
-					<label><span class="<?php nca_class( 'label' ); ?>">Visit purpose</span>
-						<select class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.reason">
-							<option value="golf">Golf</option><option value="casual">Casual visit</option><option value="tournament">Golf tournament</option>
-						</select>
-					</label>
+				<!-- First visit with the new or chosen record -->
+				<div x-show="drawer.mode === 'create'" class="grid gap-3">
+					<h3 class="<?php nca_class( 'label' ); ?>"><?php echo 'accom-guests' === $type ? 'First stay' : 'First visit'; ?></h3>
+					<?php get_template_part( 'template-parts/visitor-visit-fields' ); ?>
 				</div>
 
 				<div class="grid grid-cols-2 gap-2.5">
 					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="drawer.mode === 'create' ? close() : back()">Cancel</button>
 					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="save" :disabled="drawer.saving"><?php nca_icon( 'check' ); ?><span x-text="drawer.saving ? 'Saving' : 'Save'"></span></button>
+				</div>
+			</div>
+
+			<!-- Register a visit from the profile -->
+			<div x-show="!drawer.loading && drawer.mode === 'visit'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
+				<div class="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-surface/70 p-3.5">
+					<span class="grid size-12 shrink-0 place-items-center rounded-full bg-brand-500 text-base font-bold text-white" x-text="initials(drawer.record)"></span>
+					<div class="min-w-0 flex-1">
+						<div class="break-words text-[15px] font-bold leading-snug" x-text="drawer.record.name || drawer.record.company"></div>
+						<div class="mt-0.5 break-words text-[13px] text-slate-500" x-text="sub(drawer.record)"></div>
+					</div>
+				</div>
+				<div x-show="type === 'reciprocal' && drawer.record.casual_usage" class="grid gap-1 rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
+					<h3 class="<?php nca_class( 'label' ); ?>">Casual visit limits</h3>
+					<p class="text-sm font-semibold text-violet-900" x-text="casualUsageText(drawer.record.casual_usage)"></p>
+					<p class="text-xs text-slate-600">Only signed-in casual visits count. Tournament visits do not count.</p>
+				</div>
+				<p x-show="drawer.visitError" class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-text="drawer.visitError" role="alert"></p>
+				<?php get_template_part( 'template-parts/visitor-visit-fields' ); ?>
+				<div class="grid grid-cols-2 gap-2.5">
+					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="cancelVisit">Cancel</button>
+					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="submitVisit" :disabled="drawer.saving"><?php nca_icon( 'check' ); ?><span x-text="drawer.saving ? 'Saving' : visitActionLabel"></span></button>
 				</div>
 			</div>
 		</div>

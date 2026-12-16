@@ -8,13 +8,14 @@ export function memberHome() {
     init() { this.load(); },
     async load() {
       this.error = '';
+      const mods = BOOT.modules || {};
       try {
         const [b, v] = await Promise.all([
-          api('me/bookings'),
-          api('me/visits', { query: { from: BOOT.today, per_page: 20 } }),
+          mods.golf === false ? Promise.resolve({ items: [] }) : api('me/bookings'),
+          mods.guests === false ? Promise.resolve({ items: [] }) : api('me/visits', { query: { from: BOOT.today, per_page: 20 } }),
         ]);
-        this.mine = b.items;
-        this.visits = v.items;
+        this.mine = b.items || [];
+        this.visits = v.items || [];
       } catch (e) { this.error = e.message; }
       this.loading = false;
     },

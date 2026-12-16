@@ -231,12 +231,13 @@ const DIR = {
     tone: (g) => (g.status === 'active' ? 'bg-fairway-50 text-fairway-700' : 'bg-rose-50 text-rose-700'),
     rows: (g) => {
       const u = g.usage || { month_used: 0, month_limit: 0, year_used: 0, year_limit: 0 };
-      return [
-        ['Phone', g.phone], ['Email', g.email || 'None'], ['Identity number', g.id_number || 'None'],
-        ['Visits this month', `${u.month_used} of ${u.month_limit}`],
-        ['Visits this year', `${u.year_used} of ${u.year_limit}`],
-        ['Last visit', g.last_visit ? shortDay(g.last_visit) : 'Never'],
-      ];
+      		return [
+		  ['Phone', g.phone], ['Email', g.email || 'None'], ['Identity number', g.id_number || 'None'],
+		  ['Visits this month', `${u.month_used} of ${u.month_limit}`],
+		  ['Visits this year', `${u.year_used} of ${u.year_limit}`],
+		  ['Last visit', g.last_visit ? shortDay(g.last_visit) : 'Never'],
+		  ['Guest since', g.created ? shortDay(g.created) : 'None'],
+		];
     },
   },
   suppliers: {
@@ -298,28 +299,149 @@ export function directory(type) {
   const c = DIR[type];
   const emptyVisit = () => ({
     date: BOOT.today, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [],
-    purpose: '', check_in: BOOT.today, check_out: '', room: '', reason: 'golf',
+    purpose: '', check_in: BOOT.today, check_out: '', room: '', reason: 'casual',
   });
   const emptyDrawer = (mode, record) => ({
     open: true, mode, record, history: [], activity: [], loading: mode === 'view',
-    form: { ...record }, errors: {}, saving: false, confirming: false,
+    form: { ...record }, errors: {}, saving: false, confirming: false, visitError: '',
     match: null, using: null, lookup: { q: '', results: [], busy: false }, visit: emptyVisit(),
   });
   return {
     type, items: [], clubs: [], loading: true, error: '', q: '', by: '', page: 1, pages: 1, total: 0,
-    drawer: { open: false, mode: 'view', record: {}, history: [], activity: [], loading: false, form: {}, errors: {}, saving: false, confirming: false, match: null, using: null, lookup: { q: '', results: [], busy: false }, visit: emptyVisit() },
+    tab: 'guests', visits: [], visitsLoading: false, visitsLoaded: false, visitsError: '', visitsQ: '', visitsStatus: 'all', visitsPage: 1, visitsPages: 1, visitsTotal: 0,
+    visitPunch: { open: false, row: null, id_number: '', error: '', saving: false },
+    drawer: { open: false, mode: 'view', record: {}, history: [], activity: [], loading: false, form: {}, errors: {}, saving: false, confirming: false, visitError: '', match: null, using: null, lookup: { q: '', results: [], busy: false }, visit: emptyVisit() },
     fields: c.fields,
     get canCourtesy() { return !!(BOOT.user && BOOT.user.courtesy); },
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
     get activityKind() { return { guests: 'guest', suppliers: 'supplier', 'accom-guests': 'accommodation', reciprocal: 'reciprocal' }[this.type] || ''; },
     get hasActivity() { return Boolean(this.activityKind) && this.drawer.mode === 'view' && Boolean(this.drawer.activity && (this.drawer.activity.length || this.drawer.loading)); },
+    get hasVisitTab() { return ['guests', 'suppliers', 'reciprocal'].includes(this.type); },
+    get visitStorageKey() { return 'nca_' + this.type + '_tab'; },
+    get visitEndpoint() { return ({ guests: 'visits', suppliers: 'supplier-visits', reciprocal: 'club-visits' })[this.type] || 'visits'; },
+    get visitActionLabel() { return this.type === 'accom-guests' ? 'Register stay' : this.type === 'reciprocal' ? 'Register club visit' : 'Register visit'; },
+    get visitTitle() { return this.visitActionLabel; },
     init() {
+      if (this.hasVisitTab) {
+        try {
+          const saved = localStorage.getItem(this.visitStorageKey);
+          if (saved === 'visits') { this.tab = 'visits'; this.visitsLoading = true; this.loadVisits(); }
+        } catch { /* storage not available */ }
+      }
       this.load();
       if (this.type === 'reciprocal') {
         api('clubs', { query: { per_page: 100 } }).then((r) => { this.clubs = (r.items || []).map((x) => ({ value: String(x.id), label: x.name })); }).catch(() => {});
       }
     },
     get countText() { return this.total === 1 ? `1 ${c.one}` : `${this.total} ${c.label}`; },
+    // Guest visits tab: the list of visits, like the VMS guests page.
+    setTab(t) {
+      this.tab = t;
+      try { localStorage.setItem(this.visitStorageKey, t); } catch { /* storage not available */ }
+      if (t === 'visits' && !this.visitsLoaded && !this.visitsLoading) this.loadVisits();
+    },
+    visitPrimary(v) {
+      if (this.type === 'suppliers') return v.contact || v.company || 'Supplier';
+      return v.guest || v.name || 'Guest';
+    },
+    visitDetails(v) {
+      const out = [];
+      if (this.type === 'guests') {
+        out.push({ icon: 'user-round', text: v.host ? 'Host: ' + v.host : v.courtesy ? 'Courtesy of ' + v.courtesy : 'Club guest' });
+      } else if (this.type === 'suppliers') {
+        out.push({ icon: 'building-2', text: v.company || 'Supplier' });
+        out.push({ icon: 'clipboard-list', text: v.purpose || 'Supplier visit' });
+        if (v.vehicle) out.push({ icon: 'truck', text: v.vehicle });
+      } else {
+        out.push({ icon: 'handshake', text: v.club || 'Reciprocal club' });
+        out.push({ icon: 'flag', text: this.reasonLabel(v.reason) });
+      }
+      if (v.phone) out.push({ icon: 'phone', text: v.phone });
+      return out;
+    },
+    visitState(v) {
+      if (v.status === 'cancelled') return 'cancelled';
+      if (v.status === 'unapproved') return 'unapproved';
+      if (v.date > BOOT.today) return 'scheduled';
+      if (v.in && v.out) return 'completed';
+      if (v.in) return 'onsite';
+      if (v.date === BOOT.today) return 'expected';
+      return 'missed';
+    },
+    visitLabel(v) {
+      const s = this.visitState(v);
+      return { scheduled: 'Scheduled', expected: 'Expected', onsite: 'On site', completed: 'Completed', missed: 'Missed', cancelled: 'Cancelled', unapproved: 'Unapproved' }[s] || cap(s);
+    },
+    visitTone(v) {
+      const s = this.visitState(v);
+      return {
+        scheduled: 'bg-brand-50 text-brand-700', expected: 'bg-amber-50 text-amber-700',
+        onsite: 'bg-fairway-50 text-fairway-700', completed: 'bg-slate-100 text-slate-600',
+        missed: 'bg-amber-50 text-amber-700', cancelled: 'bg-slate-100 text-slate-500',
+        unapproved: 'bg-rose-50 text-rose-700',
+      }[s] || 'bg-slate-100 text-slate-600';
+    },
+    visitInitials(v) { return initials(this.visitPrimary(v)); },
+    visitHasActions(v) { const s = this.visitState(v); return s === 'expected' || s === 'onsite' || this.canApproveVisit(v) || this.canCancelVisit(v); },
+    canApproveVisit(v) { return this.type === 'guests' && this.visitState(v) === 'unapproved'; },
+    canCancelVisit(v) { const s = this.visitState(v); return this.type === 'guests' && s !== 'cancelled' && s !== 'completed' && s !== 'onsite' && !v.in; },
+    setVisitsStatus(s) { this.visitsStatus = s; this.reloadVisits(); },
+    get visitsRows() {
+      if (this.visitsStatus === 'all') return this.visits;
+      if (this.visitsStatus === 'unapproved') return this.visits.filter((v) => this.visitState(v) === 'unapproved');
+      if (this.visitsStatus === 'cancelled') return this.visits.filter((v) => this.visitState(v) === 'cancelled');
+      return this.visits.filter((v) => this.visitState(v) === this.visitsStatus);
+    },
+    get visitsCountText() { return this.visitsTotal === 1 ? '1 visit' : `${this.visitsTotal} visits`; },
+    async loadVisits() {
+      this.visitsError = '';
+      this.visitsLoading = true;
+      const statusMap = this.type === 'guests'
+        ? { cancelled: 'cancelled', unapproved: 'unapproved', completed: 'completed' }
+        : { cancelled: 'cancelled', completed: 'completed' };
+      const serverStatus = statusMap[this.visitsStatus] || '';
+      const query = { q: this.visitsQ.trim(), page: this.visitsPage, per_page: 20 };
+      if (serverStatus) query.status = serverStatus;
+      try {
+        const r = await api(this.visitEndpoint, { query });
+        this.visits = r.items || [];
+        this.visitsPages = r.pages || 1;
+        this.visitsTotal = r.total || 0;
+        this.visitsLoaded = true;
+      } catch (e) { this.visitsError = e.message; }
+      this.visitsLoading = false;
+    },
+    reloadVisits() { this.visitsPage = 1; this.loadVisits(); },
+    goVisits(p) { this.visitsPage = p; this.loadVisits(); },
+    visitTime(v) { return v.date ? shortDay(v.date) : ''; },
+    visitIn(v) { return v.in ? stampText(v.in).replace(/^\d+ \w+,?\s*/, '') : ''; },
+    visitOut(v) { return v.out ? stampText(v.out).replace(/^\d+ \w+,?\s*/, '') : ''; },
+    askVisitIn(v) {
+      if (v.date !== BOOT.today) { toast(`This visit is for ${v.date}, not today.`, 'error'); return; }
+      this.visitPunch = { open: true, row: v, id_number: '', error: '', saving: false };
+    },
+    closeVisitPunch() { this.visitPunch.open = false; },
+    async confirmVisitIn() {
+      const p = this.visitPunch;
+      p.saving = true; p.error = '';
+      try {
+        await api(`${this.visitEndpoint}/${p.row.id}/signin`, { method: 'POST', body: { id_number: p.id_number } });
+        toast('Signed in'); p.open = false; this.loadVisits();
+      } catch (e) { p.error = e.message; }
+      p.saving = false;
+    },
+    async signOutVisit(v) {
+      try { await api(`${this.visitEndpoint}/${v.id}/signout`, { method: 'POST' }); toast('Signed out'); this.loadVisits(); }
+      catch (e) { toast(e.message, 'error'); }
+    },
+    async approveVisit(v) {
+      try { await api(`visits/${v.id}/approve`, { method: 'POST' }); toast('Visit approved'); this.loadVisits(); }
+      catch (e) { toast(e.message, 'error'); }
+    },
+    async cancelVisitRow(v) {
+      try { await api(`visits/${v.id}`, { method: 'DELETE' }); toast('Visit cancelled'); this.loadVisits(); }
+      catch (e) { toast(e.message, 'error'); }
+    },
     sub: c.sub, pill: c.pill, tone: c.tone, initials: (r) => initials(r.name), cap,
     day: (d) => (d ? shortDay(d) : ''),
     get rows() { return (c.rows(this.drawer.record) || []).map(([label, value]) => ({ label, value: value === '' || value == null ? 'None' : value })); },
@@ -352,6 +474,16 @@ export function directory(type) {
         }
       } catch (e) { toast(e.message, 'error'); }
       this.drawer.loading = false;
+    },
+    reasonLabel(r) {
+      const s = String(r || '').trim().toLowerCase().replace(/[_-]+/g, ' ');
+      if (s === 'casual' || s === 'casual visit') return 'Casual visit';
+      if (s === 'tournament' || s === 'golf tournament' || s === 'golf') return 'Tournament';
+      return 'Not stated';
+    },
+    casualUsageText(u) {
+      if (!u) return '';
+      return `Casual visits left: ${u.month_remaining} of ${u.month_limit} this month \u00b7 ${u.year_remaining} of ${u.year_limit} this year`;
     },
     when(at) {
       const s = String(at || '');
@@ -449,7 +581,7 @@ export function directory(type) {
         return api('accommodation/stays', { method: 'POST', body: { guest_id: record.id, check_in: v.check_in || BOOT.today, check_out: v.check_out || '', room: v.room || '' } });
       }
       if (this.type === 'reciprocal') {
-        return api('club-visits', { method: 'POST', body: { member_id: record.id, visit_date: v.date || BOOT.today, reason: v.reason || 'golf' } });
+        return api('club-visits', { method: 'POST', body: { member_id: record.id, visit_date: v.date || BOOT.today, reason: v.reason || 'casual' } });
       }
     },
     async save() {
@@ -479,6 +611,7 @@ export function directory(type) {
           await this.registerVisit(record);
           toast('Saved with visit');
           this.close(); this.load();
+          if (this.visitsLoaded) this.loadVisits();
         } else {
           const r = await api(`${c.endpoint}/${d.record.id}`, { method: 'PATCH', body: d.form });
           this.drawer.record = { ...d.record, ...r }; this.drawer.mode = 'view'; toast('Saved'); this.load();
@@ -486,15 +619,48 @@ export function directory(type) {
       } catch (e) { d.errors = e.fields || {}; if (!Object.keys(d.errors).length) toast(e.message, 'error'); }
       d.saving = false;
     },
-    /** Book a supplier visit for today, the way the desk does it. */
-    async visitToday() {
+    startVisit() {
       const d = this.drawer;
+      d.visit = emptyVisit();
+      d.errors = {};
+      d.visitError = '';
+      d.mode = 'visit';
+    },
+    cancelVisit() {
+      const d = this.drawer;
+      d.errors = {};
+      d.visitError = '';
+      d.mode = 'view';
+    },
+    /** Register a visit from the profile, without editing the record details. */
+    async submitVisit() {
+      const d = this.drawer;
+      const v = d.visit;
+      d.errors = {};
+      d.visitError = '';
+      if (this.type === 'guests') {
+        if (v.hostMode === 'member' && !v.host_id) {
+          d.errors = { host_id: 'Pick the member who hosts this guest.' };
+          return;
+        }
+        if (v.hostMode === 'courtesy' && !String(v.courtesy || '').trim()) {
+          d.errors = { courtesy: 'Type who brings this guest.' };
+          return;
+        }
+      }
       d.saving = true;
       try {
-        await api(`suppliers/${d.record.id}/visits`, { method: 'POST', body: { visit_date: BOOT.today, purpose: '' } });
-        toast('Visit booked for today');
+        await this.registerVisit(d.record);
+        toast(this.type === 'accom-guests' ? 'Stay booked' : 'Visit registered');
+        d.mode = 'view';
+        d.visit = emptyVisit();
+        await this.loadOne(d.record);
         this.load();
-      } catch (e) { toast(e.message, 'error'); }
+        if (this.visitsLoaded) this.loadVisits();
+      } catch (e) {
+        d.errors = e.fields || {};
+        d.visitError = e.message || Object.values(d.errors)[0] || 'The visit could not be saved.';
+      }
       d.saving = false;
     },
     async toggle() {
@@ -601,7 +767,7 @@ export function clubBook() {
     },
     async visit(m) {
       try {
-        await api('club-visits', { method: 'POST', body: { member_id: m.id, visit_date: BOOT.today } });
+        await api('club-visits', { method: 'POST', body: { member_id: m.id, visit_date: BOOT.today, reason: 'casual' } });
         toast('Visit booked');
       } catch (e) { toast(e.status === 409 ? 'Already booked for today' : e.message, e.status === 409 ? 'ok' : 'error'); }
       this.loadVisits();
@@ -625,6 +791,24 @@ export function clubBook() {
       p.saving = false;
     },
     time(iso) { return iso ? stampText(iso).replace(/^\d+ \w+,?\s*/, '') : ''; },
+  };
+}
+
+/* ------------------------------------------------------------------ *
+ * Accommodation page: Stays and Guest register tabs, remembered in the browser.
+ * ------------------------------------------------------------------ */
+export function accommodationPage() {
+  return {
+    tab: 'stays',
+    init() {
+      try {
+        if (localStorage.getItem('nca_accommodation_tab') === 'guests') this.tab = 'guests';
+      } catch { /* storage not available */ }
+    },
+    setTab(t) {
+      this.tab = t;
+      try { localStorage.setItem('nca_accommodation_tab', t); } catch { /* storage not available */ }
+    },
   };
 }
 
