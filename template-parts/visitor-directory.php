@@ -91,7 +91,7 @@ $can_del  = $args['can_delete'] ?? true;
 				<div x-show="hasActivity" class="rounded-xl border border-slate-200 bg-surface/70 p-4">
 					<div class="mb-2 flex items-center justify-between gap-2">
 						<h3 class="<?php nca_class( 'label' ); ?> !mb-0">Activity</h3>
-						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="profilePdf"><?php nca_icon( 'download', 'size-4' ); ?>Profile PDF</button>
+						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="type === 'guests' || type === 'reciprocal'" @click="profilePdf"><?php nca_icon( 'download', 'size-4' ); ?>Profile PDF</button>
 					</div>
 					<ol class="grid max-h-64 gap-2 overflow-y-auto pr-1">
 						<template x-for="(e, i) in drawer.activity" :key="i">
@@ -130,6 +130,34 @@ $can_del  = $args['can_delete'] ?? true;
 			</div>
 
 			<div x-show="!drawer.loading && drawer.mode !== 'view'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-4">
+				<div x-show="drawer.mode === 'create'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/70 p-3.5">
+					<label class="relative">
+						<span class="sr-only">Search existing records</span>
+						<span class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"><?php nca_icon( 'search', 'size-4' ); ?></span>
+						<input type="search" autocomplete="off" class="<?php nca_class( 'input' ); ?> pl-11" placeholder="Search before adding: name, phone or ID" x-model="drawer.lookup.q" @input.debounce.350ms="lookupSearch">
+					</label>
+					<p class="text-sm text-slate-500" x-show="drawer.lookup.busy">Searching</p>
+					<ul class="grid gap-1.5" x-show="drawer.lookup.results.length">
+						<template x-for="r in drawer.lookup.results" :key="r.id">
+							<li class="flex items-start justify-between gap-3 rounded-xl bg-surface/80 px-3.5 py-2.5">
+								<span class="min-w-0">
+									<span class="block break-words text-sm font-semibold" x-text="lookupName(r)"></span>
+									<span class="block break-words text-xs text-slate-500" x-text="lookupDetail(r)"></span>
+								</span>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" @click="useExisting(r)">Use details</button>
+							</li>
+						</template>
+					</ul>
+					<div x-show="drawer.match" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl border border-amber-200 bg-amber-50 p-3.5">
+						<p class="text-sm font-semibold text-amber-900">This record is already on file</p>
+						<p class="mt-0.5 break-words text-xs font-medium text-amber-800" x-text="lookupName(drawer.match) + ' · ' + lookupDetail(drawer.match)"></p>
+						<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?> mt-2.5" @click="useExisting(drawer.match)">Use these details</button>
+					</div>
+					<div x-show="drawer.using" x-cloak class="<?php nca_class( 'cloak' ); ?> flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-fairway-200 bg-fairway-50 p-3.5">
+						<span class="min-w-0 text-sm font-semibold text-fairway-800" x-text="'Using existing details: ' + lookupName(drawer.using)"></span>
+						<button type="button" class="text-[13px] font-semibold text-brand-600" @click="clearExisting">Add as new instead</button>
+					</div>
+				</div>
 				<div class="grid gap-4 sm:grid-cols-2">
 					<template x-for="f in fields" :key="f.key">
 						<div :class="f.wide ? 'sm:col-span-2' : ''">
@@ -143,12 +171,18 @@ $can_del  = $args['can_delete'] ?? true;
 									<input type="checkbox" class="size-5 accent-brand-500" x-model="drawer.form[f.key]">
 								</label>
 							</template>
-							<template x-if="!f.area && !f.check && f.type !== 'tel'">
-								<input :id="'vf-' + f.key" :type="f.type || 'text'" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" :placeholder="f.ph" autocomplete="off">
+							<template x-if="!f.area && !f.check && f.type === 'select'">
+								<select :id="'vf-' + f.key" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]">
+									<option value="">Pick one</option>
+									<template x-for="o in fieldOptions(f)" :key="o.value"><option :value="o.value" x-text="o.label"></option></template>
+								</select>
+							</template>
+							<template x-if="!f.area && !f.check && f.type !== 'tel' && f.type !== 'select'">
+								<input :id="'vf-' + f.key" :type="f.type || 'text'" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" :placeholder="f.ph" autocomplete="off" @input.debounce.400ms="lookupSeed">
 							</template>
 							<template x-if="!f.area && f.type === 'tel'">
 								<div class="flex gap-2">
-									<input :id="'vf-' + f.key" type="tel" inputmode="tel" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" :placeholder="f.ph" autocomplete="off">
+									<input :id="'vf-' + f.key" type="tel" inputmode="tel" class="<?php nca_class( 'input' ); ?>" x-model="drawer.form[f.key]" :placeholder="f.ph" autocomplete="off" @input.debounce.400ms="lookupSeed">
 									<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> shrink-0" x-show="hasContacts" @click="fromContacts" aria-label="Pick from contacts"><?php nca_icon( 'phone', 'size-4' ); ?></button>
 								</div>
 							</template>
@@ -156,6 +190,52 @@ $can_del  = $args['can_delete'] ?? true;
 						</div>
 					</template>
 				</div>
+
+				<!-- Register a visit with the new or chosen record -->
+				<div x-show="type === 'guests'" class="grid gap-4 rounded-2xl border border-slate-200 bg-surface/60 p-3.5">
+					<div class="grid gap-3 sm:grid-cols-2">
+						<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.date"></label>
+						<div>
+							<span class="<?php nca_class( 'label' ); ?>">Who is the host?</span>
+							<div x-show="canCourtesy" class="nca-seg grid-cols-2" role="tablist">
+								<button type="button" role="tab" :aria-selected="drawer.visit.hostMode === 'member'" @click="setHostMode('member')">Member</button>
+								<button type="button" role="tab" :aria-selected="drawer.visit.hostMode === 'courtesy'" @click="setHostMode('courtesy')">Courtesy</button>
+							</div>
+						</div>
+					</div>
+					<div x-show="drawer.visit.hostMode === 'member'" class="grid gap-1.5">
+						<input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.host" @input.debounce.300ms="searchHosts" placeholder="Search a member by name, member number or phone">
+						<p class="text-sm font-semibold text-brand-700" x-show="drawer.visit.host_id" x-text="'Host: ' + drawer.visit.host"></p>
+						<ul class="grid gap-1" x-show="drawer.visit.hosts.length">
+							<template x-for="h in drawer.visit.hosts" :key="h.id">
+								<li><button type="button" class="flex w-full items-center justify-between rounded-xl bg-surface/80 px-3.5 py-2.5 text-left text-sm hover:bg-brand-50" @click="pickHost(h)"><span class="font-semibold" x-text="h.name"></span><span class="text-slate-500" x-text="h.member_no"></span></button></li>
+							</template>
+						</ul>
+						<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors.host_id" x-text="drawer.errors.host_id"></p>
+					</div>
+					<div x-show="drawer.visit.hostMode === 'courtesy'" class="grid gap-1.5">
+						<input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.courtesy" placeholder="Who brings the guest?">
+						<p class="<?php nca_class( 'err' ); ?>" x-show="drawer.errors.courtesy" x-text="drawer.errors.courtesy"></p>
+					</div>
+				</div>
+				<div x-show="type === 'suppliers'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/60 p-3.5 sm:grid-cols-2">
+					<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.date"></label>
+					<label><span class="<?php nca_class( 'label' ); ?>">Purpose</span><input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.purpose" placeholder="Delivery, repairs, meeting"></label>
+				</div>
+				<div x-show="type === 'accom-guests'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/60 p-3.5 sm:grid-cols-3">
+					<label><span class="<?php nca_class( 'label' ); ?>">Check in</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.check_in"></label>
+					<label><span class="<?php nca_class( 'label' ); ?>">Check out</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.check_out"></label>
+					<label><span class="<?php nca_class( 'label' ); ?>">Room</span><input class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.room"></label>
+				</div>
+				<div x-show="type === 'reciprocal'" class="grid gap-3 rounded-2xl border border-slate-200 bg-surface/60 p-3.5 sm:grid-cols-2">
+					<label><span class="<?php nca_class( 'label' ); ?>">Visit date</span><input type="date" class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.date"></label>
+					<label><span class="<?php nca_class( 'label' ); ?>">Visit purpose</span>
+						<select class="<?php nca_class( 'input' ); ?>" x-model="drawer.visit.reason">
+							<option value="golf">Golf</option><option value="casual">Casual visit</option><option value="tournament">Golf tournament</option>
+						</select>
+					</label>
+				</div>
+
 				<div class="grid grid-cols-2 gap-2.5">
 					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="drawer.mode === 'create' ? close() : back()">Cancel</button>
 					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="save" :disabled="drawer.saving"><?php nca_icon( 'check' ); ?><span x-text="drawer.saving ? 'Saving' : 'Save'"></span></button>

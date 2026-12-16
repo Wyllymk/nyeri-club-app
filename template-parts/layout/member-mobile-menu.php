@@ -17,9 +17,15 @@ foreach ( $rest as $n ) {
 ?>
 <nav class="<?php nca_class( 'glass' ); ?> fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-30 flex gap-1 rounded-[26px] p-1.5 lg:hidden print:hidden" aria-label="Main">
 	<?php foreach ( $main as $n ) : ?>
-		<a href="<?php echo esc_url( home_url( $n['url'] ) ); ?>" class="<?php echo esc_attr( $tab( $n['slug'] === $active ) ); ?>" <?php echo $n['slug'] === $active ? 'aria-current="page"' : ''; ?>>
-			<?php nca_icon( $n['icon'] ); ?><?php echo esc_html( $n['label'] ); ?>
-		</a>
+		<?php if ( 'profile' === $n['slug'] ) : ?>
+			<button type="button" class="<?php echo esc_attr( $tab( false ) ); ?>" @click="openProfile">
+				<?php nca_icon( $n['icon'] ); ?><?php echo esc_html( $n['label'] ); ?>
+			</button>
+		<?php else : ?>
+			<a href="<?php echo esc_url( home_url( $n['url'] ) ); ?>" class="<?php echo esc_attr( $tab( $n['slug'] === $active ) ); ?>" <?php echo $n['slug'] === $active ? 'aria-current="page"' : ''; ?>>
+				<?php nca_icon( $n['icon'] ); ?><?php echo esc_html( $n['label'] ); ?>
+			</a>
+		<?php endif; ?>
 	<?php endforeach; ?>
 	<button type="button" class="<?php echo esc_attr( $tab( $more_active ) ); ?>" @click="more = true"><?php nca_icon( 'ellipsis' ); ?>More</button>
 </nav>

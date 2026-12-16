@@ -93,6 +93,30 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			</div>
 		</div>
 	</div>
+
+	<!-- Check in with identity number -->
+	<div x-show="punchDialog.open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="closePunch" @keydown.escape.window="closePunch">
+		<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="punchDialog.open" aria-modal="true" aria-label="Check in">
+			<div class="mb-4 flex items-start justify-between gap-3">
+				<div>
+					<h2 class="text-xl font-bold tracking-tight" x-text="punchDialog.action === 'back' ? 'Back inside' : 'Check in'"></h2>
+					<p class="mt-1 text-sm text-slate-500" x-text="drawer.record.guest || ''"></p>
+				</div>
+				<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="closePunch" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
+			</div>
+			<div class="grid gap-3">
+				<label>
+					<span class="<?php nca_class( 'label' ); ?>">Identity number<?php nca_req(); ?></span>
+					<input class="<?php nca_class( 'input' ); ?>" x-model="punchDialog.id_number" autocomplete="off" placeholder="The number on the ID or passport">
+				</label>
+				<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="punchDialog.error" x-text="punchDialog.error" role="alert"></p>
+				<div class="grid grid-cols-2 gap-2.5">
+					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="closePunch">Cancel</button>
+					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="confirmPunch" :disabled="punchDialog.saving"><?php nca_icon( 'log-in' ); ?><span x-text="punchDialog.saving ? 'Checking in' : 'Continue'"></span></button>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
 
 <div class="mt-6">

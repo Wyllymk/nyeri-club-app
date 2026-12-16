@@ -5,6 +5,7 @@ import { clock, clockText, longDay, initials, stampText } from '../lib/format.js
 export function deskHome() {
   return {
     loading: true, error: '', date: BOOT.today, items: [], sheet: null, tab: 'arrivals',
+    punch: { open: false, row: null, id_number: '', error: '', saving: false },
     init() { this.load(); },
     async load() {
       this.loading = true; this.error = '';
@@ -51,9 +52,16 @@ export function deskHome() {
       try { await api(`visits/${r.id}/approve`, { method: 'POST' }); toast('Visit approved'); this.load(); }
       catch (e) { toast(e.message, 'error'); }
     },
-    async signIn(r) {
-      try { await api(`visits/${r.id}/signin`, { method: 'POST', body: {} }); toast('Signed in'); this.load(); }
-      catch (e) { toast(e.message, 'error'); }
+    signIn(r) {
+      this.punch = { open: true, row: r, id_number: r.id_number || '', error: '', saving: false };
+    },
+    closePunch() { this.punch.open = false; },
+    async confirmPunch() {
+      const p = this.punch;
+      p.saving = true; p.error = '';
+      try { await api(`visits/${p.row.id}/signin`, { method: 'POST', body: { id_number: p.id_number } }); toast('Signed in'); p.open = false; this.load(); }
+      catch (e) { p.error = e.message; }
+      p.saving = false;
     },
     async signOut(r) {
       try { await api(`visits/${r.id}/signout`, { method: 'POST' }); toast('Signed out'); this.load(); }

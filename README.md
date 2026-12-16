@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.13
+- **Version:** 2.9.14
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -76,6 +76,14 @@ npm run build
 CI runs this on every push and fails if the build does not finish.
 
 ## Changelog
+
+### 2.9.14 — 16 December 2026
+
+- Guest, supplier, accommodation and reciprocal member registers search existing records before adding, show the existing details and let you reuse them. Saving also registers the visit or stay.
+- All sign-ins require an ID number that matches the record on file, and sign-in is blocked before the visit date.
+- Reciprocal golf is now Reciprocal members, with member and visit registration and sign-in on the page.
+- The profile opens as a modal with a close button for members, the same as admin accounts.
+- Fixed the reciprocal visitor PDF type and the activity trail in the reciprocal drawer.
 
 ### 2.9.13 — 15 December 2026
 
@@ -202,7 +210,7 @@ CI runs this on every push and fails if the build does not finish.
 - Dashboard shows the course and the gate in one view, with golf numbers, visitor numbers,
   who is coming today, the next tee times and quick actions for both.
 - Side menu scrolls, and the order is: Dashboard, Today, Front desk, Tee sheet, Guests, Suppliers,
-  Accommodation, Reciprocal golf, Clubs, Members, Staff, Reports, Settings, logs, Book for myself.
+  Accommodation, Reciprocal members, Clubs, Members, Staff, Reports, Settings, logs, Book for myself.
   "Book for myself" shows only to staff.
 - New date stepper and icon buttons for back, next, refresh and profile, with dark mode styles.
   The refresh icon turns while the page loads.

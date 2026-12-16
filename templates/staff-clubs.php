@@ -166,6 +166,30 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			</div>
 		</div>
 	</div>
+
+	<!-- Sign in with identity number -->
+	<div x-show="punchState.open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="closePunch" @keydown.escape.window="closePunch">
+		<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="punchState.open" aria-modal="true" aria-label="Sign in">
+			<div class="mb-4 flex items-start justify-between gap-3">
+				<div>
+					<h2 class="text-xl font-bold tracking-tight">Sign in</h2>
+					<p class="mt-1 text-sm text-slate-500" x-text="punchState.visit ? punchState.visit.name + ' · ' + punchState.visit.club : ''"></p>
+				</div>
+				<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="closePunch" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
+			</div>
+			<div class="grid gap-3">
+				<label>
+					<span class="<?php nca_class( 'label' ); ?>">Identity number<?php nca_req(); ?></span>
+					<input class="<?php nca_class( 'input' ); ?>" x-model="punchState.id_number" autocomplete="off" placeholder="The number on the ID or passport">
+				</label>
+				<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="punchState.error" x-text="punchState.error" role="alert"></p>
+				<div class="grid grid-cols-2 gap-2.5">
+					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="closePunch">Cancel</button>
+					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="confirmPunch" :disabled="punchState.saving"><?php nca_icon( 'log-in' ); ?><span x-text="punchState.saving ? 'Signing in' : 'Sign in'"></span></button>
+				</div>
+			</div>
+		</div>
+	</div>
 </div>
 <?php
 get_template_part( 'template-parts/layout/staff-close', null, array( 'active' => 'staff-clubs' ) );

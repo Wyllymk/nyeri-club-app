@@ -70,25 +70,27 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 						<span class="mt-0.5 block break-words text-sm text-slate-500" x-text="r.detail"></span>
 						<span class="mt-0.5 block break-words text-xs text-slate-400" x-show="r.phone" x-text="r.phone"></span>
 					</div>
-					<span class="<?php nca_class( 'pill' ); ?> shrink-0" :class="statusTone(r)" x-text="statusText(r)"></span>
+					<div class="flex shrink-0 flex-col items-end gap-1.5">
+						<span class="<?php nca_class( 'pill' ); ?>" :class="statusTone(r)" x-text="statusText(r)"></span>
+						<template x-if="r.kind === 'stay'">
+							<span class="flex flex-wrap justify-end gap-1.5">
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="!r.in" @click="stayPunch(r, 'in')"><?php nca_icon( 'log-in', 'size-4' ); ?>Check in</button>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'away')"><?php nca_icon( 'footprints', 'size-4' ); ?>Out for a while</button>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'out')"><?php nca_icon( 'log-out', 'size-4' ); ?>Check out</button>
+							</span>
+						</template>
+						<template x-if="r.kind !== 'stay'">
+							<span class="flex flex-wrap justify-end gap-1.5">
+								<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?>" x-show="!r.in && r.status !== 'unapproved'" @click="ask(r)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
+								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="out(r)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
+								<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?>" x-show="r.status === 'unapproved'" @click="approve(r)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
+							</span>
+						</template>
+					</div>
 				</div>
 				<div class="mt-2 flex flex-wrap items-center gap-2">
 					<span class="text-xs font-medium text-slate-500" x-show="r.in" x-text="'In ' + time(r.in)"></span>
 					<span class="text-xs font-medium text-slate-500" x-show="r.out" x-text="'Out ' + time(r.out)"></span>
-					<template x-if="r.kind === 'stay'">
-						<span class="flex flex-wrap gap-2">
-							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="!r.in" @click="stayPunch(r, 'in')"><?php nca_icon( 'log-in', 'size-4' ); ?>Check in</button>
-							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'away')"><?php nca_icon( 'footprints', 'size-4' ); ?>Out for a while</button>
-							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="stayPunch(r, 'out')"><?php nca_icon( 'log-out', 'size-4' ); ?>Check out</button>
-						</span>
-					</template>
-					<template x-if="r.kind !== 'stay'">
-						<span class="flex flex-wrap gap-2">
-							<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?>" x-show="!r.in && r.status !== 'unapproved'" @click="ask(r)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
-							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" x-show="r.in && !r.out" @click="out(r)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
-							<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?>" x-show="r.status === 'unapproved'" @click="approve(r)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
-						</span>
-					</template>
 				</div>
 			</li>
 		</template>
@@ -218,9 +220,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 		</div>
 		<div class="grid gap-3">
 			<label>
-				<span class="<?php nca_class( 'label' ); ?>">Identity number</span>
-				<input class="<?php nca_class( 'input' ); ?>" x-model="punch.id_number" autocomplete="off" placeholder="Check the card if the club asks for it">
-				<span class="<?php nca_class( 'hint' ); ?>">Only needed when the club requires an identity check.</span>
+				<span class="<?php nca_class( 'label' ); ?>">Identity number<?php nca_req(); ?></span>
+				<input class="<?php nca_class( 'input' ); ?>" x-model="punch.id_number" autocomplete="off" placeholder="The number on the ID or passport">
+				<span class="<?php nca_class( 'hint' ); ?>">Required. It must match the record on file.</span>
 			</label>
 			<p class="rounded-2xl bg-rose-50 p-3.5 text-sm font-medium text-rose-700" x-show="punch.error" x-text="punch.error" role="alert"></p>
 			<div class="grid grid-cols-2 gap-2.5">
