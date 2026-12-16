@@ -147,7 +147,8 @@ final class NCA_Theme_Updater {
 		$date    = $rel['date'] ?? '';
 		$download = $rel['asset'] ?? '';
 		$base = get_template_directory_uri() . '/assets/';
-		$changelog = '<h4>2.9.19 — 16 December 2026</h4><ul><li>Version aligned with the plugin. No theme changes.</li></ul>'
+		$changelog = '<h4>2.9.20 — 16 December 2026</h4><ul><li>Version aligned with the plugin. No theme changes.</li></ul>'
+			. '<h4>2.9.19 — 16 December 2026</h4><ul><li>Version aligned with the plugin. No theme changes.</li></ul>'
 			. '<h4>2.9.17 — 16 December 2026</h4><ul><li>Login page card sits closer to center on phones, with privacy terms at the bottom.</li></ul>'
 			. '<h4>2.9.16 — 16 December 2026</h4><ul><li>Today page cards use the front desk layout with balanced In/Out cells.</li><li>Dashboard lists wrap better on phones.</li><li>Help pages and READMEs document pages, roles and VMS import.</li></ul>'
 			. '<h4>2.9.15 — 16 December 2026</h4><ul><li>Front desk cards no longer show phone numbers and keep balanced In/Out cells on mobile.</li><li>Reciprocal visit form and profile show casual visit limits.</li></ul>'
