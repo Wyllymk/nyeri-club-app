@@ -3,13 +3,13 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'staff', 'title' => 'Dashboard', 'subtitle' => 'The course and the gate, together' ) );
 $golf_on     = nca_module_on( 'golf' );
-$visitors_on = nca_module_on( 'guests' ) || nca_module_on( 'suppliers' ) || nca_module_on( 'accommodation' ) || nca_module_on( 'reciprocal' );
+$visitors_on = ( nca_module_on( 'guests' ) || nca_module_on( 'suppliers' ) || nca_module_on( 'accommodation' ) || nca_module_on( 'reciprocal' ) ) && current_user_can( 'nca_view_visitors' );
 ?>
 <div x-data="dashboardPage" class="grid gap-5">
 	<div class="flex flex-wrap items-center justify-between gap-3">
 		<p class="text-lg font-semibold text-slate-600" x-text="todayLabel"></p>
 		<div class="flex flex-wrap gap-2">
-			<?php if ( $visitors_on ) : ?>
+			<?php if ( $visitors_on && current_user_can( 'nca_register_visits' ) ) : ?>
 				<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'primary', 'sm' ); ?>"><?php nca_icon( 'door-open', 'size-4' ); ?>Register a visitor</a>
 			<?php endif; ?>
 			<?php if ( $golf_on ) : ?>

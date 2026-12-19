@@ -313,6 +313,8 @@ export function directory(type) {
     drawer: { open: false, mode: 'view', record: {}, history: [], activity: [], loading: false, form: {}, errors: {}, saving: false, confirming: false, visitError: '', match: null, using: null, lookup: { q: '', results: [], busy: false }, visit: emptyVisit() },
     fields: c.fields,
     get canCourtesy() { return !!(BOOT.user && BOOT.user.courtesy); },
+    get canDesk() { return !!(BOOT.caps && BOOT.caps.desk); },
+    get canRegisterVisits() { return !!(BOOT.caps && BOOT.caps.register_visits); },
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
     get activityKind() { return { guests: 'guest', suppliers: 'supplier', 'accom-guests': 'accommodation', reciprocal: 'reciprocal' }[this.type] || ''; },
     get hasActivity() { return Boolean(this.activityKind) && this.drawer.mode === 'view' && Boolean(this.drawer.activity && (this.drawer.activity.length || this.drawer.loading)); },
@@ -382,9 +384,9 @@ export function directory(type) {
       }[s] || 'bg-slate-100 text-slate-600';
     },
     visitInitials(v) { return initials(this.visitPrimary(v)); },
-    visitHasActions(v) { const s = this.visitState(v); return s === 'expected' || s === 'onsite' || this.canApproveVisit(v) || this.canCancelVisit(v); },
-    canApproveVisit(v) { return this.type === 'guests' && this.visitState(v) === 'unapproved'; },
-    canCancelVisit(v) { const s = this.visitState(v); return this.type === 'guests' && s !== 'cancelled' && s !== 'completed' && s !== 'onsite' && !v.in; },
+    visitHasActions(v) { const s = this.visitState(v); return (this.canDesk && (s === 'expected' || s === 'onsite')) || this.canApproveVisit(v) || this.canCancelVisit(v); },
+    canApproveVisit(v) { return this.canDesk && this.type === 'guests' && this.visitState(v) === 'unapproved'; },
+    canCancelVisit(v) { const s = this.visitState(v); return this.canRegisterVisits && this.type === 'guests' && s !== 'cancelled' && s !== 'completed' && s !== 'onsite' && !v.in; },
     setVisitsStatus(s) { this.visitsStatus = s; this.reloadVisits(); },
     get visitsRows() {
       if (this.visitsStatus === 'all') return this.visits;

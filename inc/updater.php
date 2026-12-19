@@ -147,7 +147,8 @@ final class NCA_Theme_Updater {
 		$date    = $rel['date'] ?? '';
 		$download = $rel['asset'] ?? '';
 		$base = get_template_directory_uri() . '/assets/';
-		$changelog = '<h4>2.9.20 — 16 December 2026</h4><ul><li>Version aligned with the plugin. No theme changes.</li></ul>'
+		$changelog = '<h4>2.9.21 — 19 December 2026</h4><ul><li>Staff layout and Help now match each role; Help shows only pages and actions the role can use.</li><li>Menus and buttons now follow capabilities, with read-only tee sheet and visitor screens where needed.</li><li>Added a Sign out button to the profile modal for desktop users.</li><li>Removing a schedule rule or block now clears the calendar note.</li></ul>'
+			. '<h4>2.9.20 — 16 December 2026</h4><ul><li>Version aligned with the plugin. No theme changes.</li></ul>'
 			. '<h4>2.9.19 — 16 December 2026</h4><ul><li>Version aligned with the plugin. No theme changes.</li></ul>'
 			. '<h4>2.9.17 — 16 December 2026</h4><ul><li>Login page card sits closer to center on phones, with privacy terms at the bottom.</li></ul>'
 			. '<h4>2.9.16 — 16 December 2026</h4><ul><li>Today page cards use the front desk layout with balanced In/Out cells.</li><li>Dashboard lists wrap better on phones.</li><li>Help pages and READMEs document pages, roles and VMS import.</li></ul>'

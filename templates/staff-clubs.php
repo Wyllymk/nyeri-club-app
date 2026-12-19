@@ -1,6 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
-$can_manage = current_user_can( 'nca_manage_reciprocal' );
+$can_manage   = current_user_can( 'nca_manage_reciprocal' );
+$can_register = current_user_can( 'nca_register_visits' );
 get_header();
 get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'staff-clubs', 'title' => 'Clubs', 'subtitle' => 'Reciprocating clubs and their members' ) );
 ?>
@@ -98,7 +99,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 									<span class="block break-words text-sm font-bold leading-snug" x-text="m.name"></span>
 									<span class="block break-words text-xs leading-snug text-slate-500" x-text="(m.member_number ? '#' + m.member_number + ' · ' : '') + m.id_number"></span>
 								</span>
-								<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="visit(m)">Book today</button>
+								<?php if ( $can_register ) : ?>
+									<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="visit(m)">Book today</button>
+								<?php endif; ?>
 								<button type="button" class="<?php nca_class( 'icon_btn', 'sm' ); ?> !size-9" @click="editMember(m)" aria-label="Edit member" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'pencil', 'size-4' ); ?></button>
 								<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?> !size-9 !min-h-9 !px-0" @click="removeMember(m)" aria-label="Delete member" x-show="<?php echo $can_manage ? 'true' : 'false'; ?>"><?php nca_icon( 'trash-2', 'size-4' ); ?></button>
 							</li>

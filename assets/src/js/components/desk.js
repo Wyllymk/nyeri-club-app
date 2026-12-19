@@ -2,7 +2,7 @@ import { api, BOOT, toast } from '../lib/api.js';
 import { clock, clockText, longDay, initials, stampText } from '../lib/format.js';
 
 /* Desk home: today's visitors and today's flights on one screen. */
-export function deskHome() {
+export function deskHome(canSheet = true) {
   return {
     loading: true, error: '', date: BOOT.today, items: [], sheet: null, tab: 'arrivals',
     punch: { open: false, row: null, id_number: '', error: '', saving: false },
@@ -14,8 +14,8 @@ export function deskHome() {
         const r = await api('desk/roster', { query: { date: BOOT.today } });
         this.items = r.items || [];
       } catch (e) { this.error = e.message; }
-      this.sheet = mods.golf === false ? null : this.sheet;
-      if (mods.golf !== false) {
+      this.sheet = (mods.golf === false || !canSheet) ? null : this.sheet;
+      if (mods.golf !== false && canSheet) {
         try { this.sheet = await api('sheet', { query: { date: BOOT.today } }); }
         catch { /* keep the last sheet */ }
       }

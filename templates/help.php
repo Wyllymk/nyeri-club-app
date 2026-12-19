@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 $user  = wp_get_current_user();
 $admin = current_user_can( 'manage_options' );
-$staff = NCA\Core\Roles::is_staff( $user );
+$staff = NCA\Core\Roles::uses_staff_app( $user );
 $s     = NCA\Core\Settings::public_view();
 $club  = $s['club_name'];
 
@@ -69,12 +69,14 @@ $member = array(
 $staffg = array(
 	'id' => 'staff', 'label' => 'Club staff', 'intro' => 'Run the tee sheet, the front desk, the people and the messages.',
 	'quick' => array(
-		array( 'icon' => 'calendar-days', 'title' => 'Open the tee sheet', 'text' => 'Tap a time to see who is in and to add players.' ),
+		array( 'icon' => 'calendar-days', 'title' => 'Open the tee sheet', 'text' => 'Tap a time to see who is in.' ),
 		array( 'icon' => 'user-plus', 'title' => 'Add players', 'text' => 'Search a member or a reciprocal visitor, then Save.' ),
-		array( 'icon' => 'message-square-text', 'title' => 'Check messages', 'text' => 'SMS logs shows what was sent and what the provider delivered.' ),
-	),
-	'sections' => array(
-		array( 'id' => 'daily', 'title' => 'Daily work', 'icon' => 'layout-dashboard', 'items' => array(
+					array( 'icon' => 'message-square-text', 'title' => 'Check messages', 'text' => 'SMS logs shows what was sent and what the provider delivered.' ),
+			array( 'icon' => 'door-open', 'title' => 'Register a visit', 'text' => 'Tap Register visit, find or add a guest, then set the date and host.' ),
+			array( 'icon' => 'log-in', 'title' => 'Sign a visitor in', 'text' => 'Open Front desk, find the visitor and type the identity number.' ),
+		),
+		'sections' => array(
+			array( 'id' => 'daily', 'title' => 'Daily work', 'icon' => 'layout-dashboard', 'items' => array(
 			$i( 's1', 'The dashboard', array( 'Flights and players today, open spots left today, active members and the next tee times. Failed messages show in red with a link to the logs.' ) ),
 			$i( 's2', 'Book players', array( 'Staff can book any member, a reciprocal visitor or themselves.' ), array( 'Open Tee sheet and tap a time.', 'Tap Add players.', 'Search Members or Reciprocal and tap a name. Repeat up to four players.', 'Tap Save.' ), 'To book yourself, add your own name, or use Book for myself in the menu.' ),
 			$i( 's3', 'A member just turned up', array( 'You can book a slot that started up to the walk-in window ago, one hour unless the administrator changed it. Those slots show a Started tag. Members cannot book past slots, only staff can.' ), array(), 'Settings, then Booking rules, sets the window.' ),
@@ -171,6 +173,93 @@ $adming = array(
 );
 
 $guides = $admin ? array( $adming, $staffg, $member ) : ( $staff ? array( $staffg ) : array( $member ) );
+
+// Only show staff guide sections that match what this role can actually open.
+$staff_rules = array(
+	'quick' => array(
+		'Open the tee sheet' => array( 'caps' => array( 'nca_view_sheet' ) ),
+		'Add players'        => array( 'caps' => array( 'nca_book_for_others' ) ),
+		'Check messages'     => array( 'caps' => array( 'nca_view_logs' ) ),
+		'Register a visit'   => array( 'caps' => array( 'nca_register_visits' ) ),
+		'Sign a visitor in'  => array( 'caps' => array( 'nca_desk_signin' ) ),
+	),
+	's1'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's2'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's3'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's4'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's5'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's6'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's7'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's8'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's9'  => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's10' => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's11' => array( 'any' => array( 'nca_manage_blocks', 'nca_manage_reserved' ) ),
+	's12' => array( 'caps' => array( 'nca_manage_settings' ) ),
+	's13' => array( 'caps' => array( 'nca_manage_settings' ) ),
+	's14' => array( 'caps' => array( 'nca_manage_members' ) ),
+	's15' => array( 'caps' => array( 'nca_manage_members' ) ),
+	's16' => array( 'any' => array( 'nca_manage_members', 'nca_manage_guests', 'nca_manage_suppliers', 'nca_manage_accommodation', 'nca_manage_reciprocal' ) ),
+	's17' => array( 'any' => array( 'nca_manage_members', 'nca_manage_guests', 'nca_manage_suppliers', 'nca_manage_accommodation', 'nca_manage_reciprocal' ) ),
+	's18' => array( 'caps' => array( 'nca_manage_reciprocal' ) ),
+	's19' => array( 'caps' => array( 'nca_manage_staff' ) ),
+	's26' => array( 'caps' => array( 'nca_view_visitors' ) ),
+	's27' => array( 'caps' => array( 'nca_desk_signin' ) ),
+	's28' => array( 'caps' => array( 'nca_desk_signin' ) ),
+	's29' => array( 'caps' => array( 'nca_desk_signin' ) ),
+	's30' => array( 'caps' => array( 'nca_desk_signin' ) ),
+	's31' => array( 'caps' => array( 'nca_view_visitors' ) ),
+	's32' => array( 'caps' => array( 'nca_register_visits' ) ),
+	's20' => array( 'caps' => array( 'nca_view_logs' ) ),
+	's21' => array( 'caps' => array( 'nca_view_logs' ) ),
+	's22' => array( 'caps' => array( 'nca_view_logs' ) ),
+	's23' => array( 'caps' => array( 'nca_book_for_others' ) ),
+	's24' => array( 'caps' => array( 'nca_view_logs' ) ),
+	's25' => array( 'any' => array( 'nca_manage_members', 'nca_manage_staff' ) ),
+);
+$filter_guide = static function ( array $guide ) use ( $staff_rules ): array {
+	if ( 'staff' !== $guide['id'] ) {
+		return $guide;
+	}
+	$allowed = static function ( array $rule ): bool {
+		if ( ! empty( $rule['caps'] ) ) {
+			foreach ( $rule['caps'] as $cap ) {
+				if ( ! current_user_can( $cap ) ) {
+					return false;
+				}
+			}
+		}
+		if ( ! empty( $rule['any'] ) ) {
+			$ok = false;
+			foreach ( $rule['any'] as $cap ) {
+				if ( current_user_can( $cap ) ) {
+					$ok = true;
+					break;
+				}
+			}
+			if ( ! $ok ) {
+				return false;
+			}
+		}
+		return true;
+	};
+	if ( isset( $guide['quick'] ) ) {
+		$guide['quick'] = array_values( array_filter( $guide['quick'], static function ( $c ) use ( $staff_rules, $allowed ) {
+			return empty( $staff_rules['quick'][ $c['title'] ] ) || $allowed( $staff_rules['quick'][ $c['title'] ] );
+		} ) );
+	}
+	foreach ( $guide['sections'] as &$section ) {
+		if ( empty( $section['items'] ) ) {
+			continue;
+		}
+		$section['items'] = array_values( array_filter( $section['items'], static function ( $item ) use ( $staff_rules, $allowed ) {
+			return empty( $staff_rules[ $item['id'] ] ) || $allowed( $staff_rules[ $item['id'] ] );
+		} ) );
+	}
+	unset( $section );
+	$guide['sections'] = array_values( array_filter( $guide['sections'], static fn( $s ) => ! empty( $s['items'] ) ) );
+	return $guide;
+};
+$guides = array_map( $filter_guide, $guides );
 $flags  = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT;
 nca_page_open( 'help', 'Help', 'How to use the ' . $club . ' app for golf and visitors' );
 ?>

@@ -65,7 +65,7 @@ export default function settingsPage() {
       catch (e) { this.ruleError = errText(e); }
       this.saving = false;
     },
-    async removeRule(r) { try { await api('schedule-rules/' + r.id, { method: 'DELETE' }); this.rules = this.rules.filter((x) => x.id !== r.id); } catch (e) { toast(e.message, 'error'); } },
+    async removeRule(r) { try { await api('schedule-rules/' + r.id, { method: 'DELETE' }); this.rules = this.rules.filter((x) => x.id !== r.id); this.calNote = ''; this.calError = ''; } catch (e) { toast(e.message, 'error'); } },
     /* sms balance */
     async loadBalance() {
       this.balanceError = ''; this.balance = null;
@@ -152,6 +152,6 @@ export default function settingsPage() {
       catch (e) { this.blkError = errText(e); }
       this.saving = false;
     },
-    async removeBlock(b) { try { await api('blocks/' + b.id, { method: 'DELETE' }); this.blocks = this.blocks.filter((x) => x.id !== b.id); } catch (e) { toast(e.message, 'error'); } },
+    async removeBlock(b) { try { await api('blocks/' + b.id, { method: 'DELETE' }); this.blocks = this.blocks.filter((x) => x.id !== b.id); this.calNote = ''; this.calError = ''; } catch (e) { toast(e.message, 'error'); } },
   };
 }

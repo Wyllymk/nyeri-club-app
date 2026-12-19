@@ -38,6 +38,10 @@ export function profileModal() {
       this.loading = false;
     },
     close() { this.open = false; this.current = ''; this.next = ''; this.confirm = ''; },
+    async signOut() {
+      try { const r = await api('auth/logout', { method: 'POST' }); location.assign(r.redirect || '/login'); }
+      catch { location.assign('/login'); }
+    },
     async save() {
       this.saving = true; this.error = ''; this.errors = {};
       const body = { first_name: this.first, last_name: this.last, email: this.email, phone: this.phone, optout_sms: !this.smsOn, optout_email: !this.emailOn };

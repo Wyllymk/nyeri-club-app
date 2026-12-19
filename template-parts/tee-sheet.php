@@ -90,7 +90,7 @@
 							</template>
 						</ul>
 						<p x-show="f.note" class="mt-2.5 rounded-xl bg-amber-50 px-3 py-2 text-[13px] font-medium text-amber-800" x-text="'Note: ' + f.note"></p>
-						<div class="mt-3 flex flex-wrap gap-2">
+						<div class="mt-3 flex flex-wrap gap-2" x-show="sheet && sheet.can_manage">
 							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="startEdit(f)"><?php nca_icon( 'pencil', 'size-4' ); ?>Players and note</button>
 							<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="startMove(f)" x-show="!f.linked"><?php nca_icon( 'calendar-days', 'size-4' ); ?>Move</button>
 							<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?>" @click="askCancel(f)"><?php nca_icon( 'trash-2', 'size-4' ); ?>Cancel</button>
@@ -101,13 +101,14 @@
 				<p x-show="slot && slot.block" class="rounded-2xl bg-amber-50 p-3.5 text-sm font-semibold text-amber-800" x-text="slot && slot.block ? 'Blocked: ' + slot.block.reason : ''"></p>
 				<p x-show="slot && slot.reserved" class="rounded-2xl bg-violet-50 p-3.5 text-sm font-semibold text-violet-800" x-text="slot && slot.reserved ? 'Reserved for ' + slot.reserved.label : ''"></p>
 
-				<div class="grid gap-2 sm:grid-cols-2">
+				<div class="grid gap-2 sm:grid-cols-2" x-show="sheet && sheet.can_manage">
 					<button type="button" class="<?php nca_class( 'primary' ); ?>" @click="startBook" x-show="slot && slot.free > 0 && !slot.block"><?php nca_icon( 'plus' ); ?>Add players</button>
 					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="prep('block')" x-show="!(slot && slot.block)"><?php nca_icon( 'ban' ); ?>Block slot</button>
 					<button type="button" class="<?php nca_class( 'danger' ); ?>" @click="unblock" x-show="slot && slot.block"><?php nca_icon( 'x' ); ?>Remove block</button>
 					<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="prep('reserve')" x-show="!(slot && slot.reserved)"><?php nca_icon( 'ticket' ); ?>Reserve slot</button>
 					<button type="button" class="<?php nca_class( 'danger' ); ?>" @click="unreserve" x-show="slot && slot.reserved"><?php nca_icon( 'x' ); ?>Remove reservation</button>
 				</div>
+				<p class="rounded-2xl bg-slate-100/80 p-3.5 text-sm font-medium text-slate-600" x-show="sheet && !sheet.can_manage">You can view this tee sheet. Only golf staff can change bookings, blocks or reservations.</p>
 			</div>
 
 			<!-- Add or edit players -->

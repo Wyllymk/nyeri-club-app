@@ -3,17 +3,18 @@
 defined( 'ABSPATH' ) || exit;
 get_header();
 get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'desk', 'title' => 'Today', 'subtitle' => 'Visitors and flights for today' ) );
-$golf_on   = nca_module_on( 'golf' );
+$golf_on   = nca_module_on( 'golf' ) && current_user_can( 'nca_view_sheet' );
 $guests_on = nca_module_on( 'guests' );
+$can_reg   = current_user_can( 'nca_register_visits' );
 ?>
-<div x-data="deskHome" class="grid gap-5">
+<div x-data="deskHome(<?php echo $golf_on ? 'true' : 'false'; ?>)" class="grid gap-5">
 	<div class="flex flex-wrap items-center justify-between gap-2">
 		<div>
 			<p class="text-sm font-semibold text-slate-500" x-text="longDay(date)"></p>
 			<h2 class="text-2xl font-bold tracking-tight">Today at the club</h2>
 		</div>
 		<div class="flex flex-wrap gap-2">
-			<?php if ( $guests_on ) : ?>
+			<?php if ( $guests_on && $can_reg ) : ?>
 				<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="<?php nca_class( 'primary', 'sm' ); ?>"><?php nca_icon( 'plus', 'size-4' ); ?>Register visit</a>
 			<?php endif; ?>
 			<?php if ( $golf_on ) : ?>

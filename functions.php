@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.9.20' );
+define( 'NCA_THEME_VERSION', '2.9.21' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
@@ -127,7 +127,7 @@ function nca_skel( string $class ): void {
 function nca_page_open( string $active, string $title, string $sub = '' ): void {
 	$GLOBALS['nca_mode'] = 'guest';
 	if ( is_user_logged_in() ) {
-		$GLOBALS['nca_mode'] = NCA\Core\Roles::is_staff( wp_get_current_user() ) ? 'staff' : 'member';
+		$GLOBALS['nca_mode'] = NCA\Core\Roles::uses_staff_app( wp_get_current_user() ) ? 'staff' : 'member';
 	}
 	get_template_part( 'template-parts/layout/' . $GLOBALS['nca_mode'] . '-open', null, array( 'active' => $active, 'title' => $title, 'subtitle' => $sub ) );
 }

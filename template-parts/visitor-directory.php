@@ -29,7 +29,7 @@ $tabs = $tab_defs[ $type ] ?? null;
 		<select x-show="type === 'guests'" class="<?php nca_class( 'input' ); ?> !w-auto" x-model="by" @change="reload" aria-label="Search by">
 			<option value="">Everything</option><option value="name">Name</option><option value="phone">Phone</option><option value="email">Email</option><option value="id">Identity number</option>
 		</select>
-		<?php if ( current_user_can( 'nca_export' ) || current_user_can( 'nca_view_sheet' ) ) : ?>
+		<?php if ( current_user_can( 'nca_export' ) ) : ?>
 			<button type="button" class="<?php nca_class( 'soft' ); ?>" @click="makePdf"><?php nca_icon( 'download' ); ?>PDF</button>
 		<?php endif; ?>
 		<?php if ( $can_add ) : ?>
@@ -128,8 +128,8 @@ $tabs = $tab_defs[ $type ] ?? null;
 					</dl>
 
 					<div class="mt-auto flex flex-wrap gap-2 pt-4" x-show="visitHasActions(v)">
-						<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="visitState(v) === 'expected'" @click="askVisitIn(v)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
-						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="visitState(v) === 'onsite'" @click="signOutVisit(v)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
+						<button type="button" class="<?php nca_class( 'primary', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="visitState(v) === 'expected' && canDesk" @click="askVisitIn(v)"><?php nca_icon( 'log-in', 'size-4' ); ?>Sign in</button>
+						<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="visitState(v) === 'onsite' && canDesk" @click="signOutVisit(v)"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
 						<button type="button" class="<?php nca_class( 'gold', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="canApproveVisit(v)" @click="approveVisit(v)"><?php nca_icon( 'check', 'size-4' ); ?>Approve</button>
 						<button type="button" class="<?php nca_class( 'danger', 'sm' ); ?> min-w-0 flex-1 justify-center" x-show="canCancelVisit(v)" @click="cancelVisitRow(v)">Cancel</button>
 					</div>

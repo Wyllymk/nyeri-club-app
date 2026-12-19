@@ -19,7 +19,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			<span :class="loading ? 'animate-spin' : ''"><?php nca_icon( 'refresh-cw' ); ?></span>
 		</button>
 		<span class="flex-1"></span>
-		<?php if ( nca_module_on( 'guests' ) ) : ?>
+		<?php if ( nca_module_on( 'guests' ) && current_user_can( 'nca_register_visits' ) ) : ?>
 			<button type="button" class="<?php nca_class( 'primary' ); ?> w-full justify-center sm:w-auto" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
 		<?php endif; ?>
 	</div>
@@ -108,9 +108,9 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 	<div x-show="!loading && !rows.length" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center">
 		<p class="font-semibold">Nobody on the list</p>
 		<p class="mt-1 text-sm text-slate-500">Nobody is booked for this day.</p>
-		<?php if ( nca_module_on( 'guests' ) ) : ?>
-			<button type="button" class="<?php nca_class( 'primary' ); ?> mt-4" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
-		<?php endif; ?>
+					<?php if ( nca_module_on( 'guests' ) && current_user_can( 'nca_register_visits' ) ) : ?>
+				<button type="button" class="<?php nca_class( 'primary' ); ?> mt-4" @click="openRegister"><?php nca_icon( 'plus' ); ?>Register visit</button>
+			<?php endif; ?>
 	</div>
 
 <!-- Register a visit -->

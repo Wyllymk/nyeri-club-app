@@ -39,7 +39,7 @@ export default function teeSheet() {
     get closedDay() { return !!(this.sheet && this.sheet.closed); },
     get dateTitle() { return this.date === this.today ? 'Today, ' + longDay(this.date) : longDay(this.date); },
     get summary() {
-      const free = this.slots.reduce((n, s) => n + s.free, 0);
+      const free = this.slots.reduce((n, s) => (s.status === 'past' || s.status === 'blocked' || s.status === 'reserved' ? n : n + s.free), 0);
       const players = this.slots.reduce((n, s) => n + s.taken, 0);
       return `${players} players · ${free} spots open`;
     },

@@ -6,5 +6,8 @@
 			<button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="close" aria-label="Close"><?php nca_icon( 'x' ); ?></button>
 		</div>
 		<?php get_template_part( 'template-parts/profile-body' ); ?>
+		<div class="mt-5 border-t border-slate-200/70 pt-4 dark:border-white/10">
+			<button type="button" class="<?php nca_class( 'danger' ); ?> w-full" @click="signOut" :disabled="saving"><?php nca_icon( 'log-out', 'size-4' ); ?>Sign out</button>
+		</div>
 	</div>
 </div>
