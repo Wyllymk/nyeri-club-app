@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.9.23' );
+define( 'NCA_THEME_VERSION', '2.9.24' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
@@ -58,11 +58,8 @@ add_action(
 	100
 );
 
-/** Put the file version back if another plugin removes query strings from our JS and CSS. */
-function nca_asset_src_version( $src, $handle ) {
-	if ( ! in_array( $handle, array( 'nca-app', 'nca-theme' ), true ) || ! is_string( $src ) || '' === $src || false !== strpos( $src, 'ver=' ) ) {
-		return $src;
-	}
+/** File version for our JS and CSS. */
+function nca_asset_version( string $src ): string {
 	if ( false !== strpos( $src, 'app.css' ) ) {
 		$file = 'assets/dist/app.css';
 	} elseif ( false !== strpos( $src, 'theme-init.js' ) ) {
@@ -71,11 +68,29 @@ function nca_asset_src_version( $src, $handle ) {
 		$file = 'assets/dist/app.js';
 	}
 	$path = get_theme_file_path( $file );
-	$ver  = file_exists( $path ) ? (string) filemtime( $path ) : NCA_THEME_VERSION;
-	return add_query_arg( 'ver', $ver, $src );
+	return file_exists( $path ) ? (string) filemtime( $path ) : NCA_THEME_VERSION;
 }
-add_filter( 'script_loader_src', 'nca_asset_src_version', 9999, 2 );
-add_filter( 'style_loader_src', 'nca_asset_src_version', 9999, 2 );
+
+/** Put the file version back if another plugin removes query strings from our JS and CSS. */
+function nca_asset_src_version( $src, $handle ) {
+	if ( ! in_array( $handle, array( 'nca-app', 'nca-theme' ), true ) || ! is_string( $src ) || '' === $src || false !== strpos( $src, 'ver=' ) ) {
+		return $src;
+	}
+	return add_query_arg( 'ver', nca_asset_version( $src ), $src );
+}
+add_filter( 'script_loader_src', 'nca_asset_src_version', PHP_INT_MAX, 2 );
+add_filter( 'style_loader_src', 'nca_asset_src_version', PHP_INT_MAX, 2 );
+
+/** Final tag repair for the same problem, after other plugins finish changing the src. */
+function nca_asset_tag_version( $tag, $handle, $src ) {
+	if ( ! in_array( $handle, array( 'nca-app', 'nca-theme' ), true ) || ! is_string( $tag ) || false !== strpos( $tag, 'ver=' ) ) {
+		return $tag;
+	}
+	$with = add_query_arg( 'ver', nca_asset_version( (string) $src ), (string) $src );
+	return str_replace( (string) $src, $with, $tag );
+}
+add_filter( 'script_loader_tag', 'nca_asset_tag_version', PHP_INT_MAX, 3 );
+add_filter( 'style_loader_tag', 'nca_asset_tag_version', PHP_INT_MAX, 3 );
 
 add_action(
 	'init',
