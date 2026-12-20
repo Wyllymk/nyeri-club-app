@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.9.22' );
+define( 'NCA_THEME_VERSION', '2.9.23' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
@@ -58,6 +58,25 @@ add_action(
 	100
 );
 
+/** Put the file version back if another plugin removes query strings from our JS and CSS. */
+function nca_asset_src_version( $src, $handle ) {
+	if ( ! in_array( $handle, array( 'nca-app', 'nca-theme' ), true ) || ! is_string( $src ) || '' === $src || false !== strpos( $src, 'ver=' ) ) {
+		return $src;
+	}
+	if ( false !== strpos( $src, 'app.css' ) ) {
+		$file = 'assets/dist/app.css';
+	} elseif ( false !== strpos( $src, 'theme-init.js' ) ) {
+		$file = 'assets/dist/theme-init.js';
+	} else {
+		$file = 'assets/dist/app.js';
+	}
+	$path = get_theme_file_path( $file );
+	$ver  = file_exists( $path ) ? (string) filemtime( $path ) : NCA_THEME_VERSION;
+	return add_query_arg( 'ver', $ver, $src );
+}
+add_filter( 'script_loader_src', 'nca_asset_src_version', 9999, 2 );
+add_filter( 'style_loader_src', 'nca_asset_src_version', 9999, 2 );
+
 add_action(
 	'init',
 	static function () {
@@ -99,7 +118,7 @@ function nca_boot_json(): void {
 function nca_logo( string $class = 'size-10' ): void {
 	printf(
 		'<img src="%s" alt="%s" width="64" height="64" class="%s rounded-full object-contain" decoding="async">',
-		esc_url( NCA\Core\Branding::logo_url() ),
+		esc_url( NCA\Core\Branding::logo_url( 'thumbnail' ) ),
 		esc_attr( NCA\Core\Settings::get( 'display.club_name', 'Nyeri Club' ) ),
 		esc_attr( $class )
 	);

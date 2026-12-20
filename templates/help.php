@@ -10,6 +10,207 @@ $club  = $s['club_name'];
 
 $i = static fn( string $id, string $q, array $a, array $steps = array(), string $tip = '' ) => array( 'id' => $id, 'q' => $q, 'a' => $a, 'steps' => $steps, 'tip' => $tip );
 
+// Notifications help. Uses the club's saved settings so the times and channels always match what is sent.
+$notif         = \NCA\Core\Settings::group( 'notifications' );
+$fmt_hours     = static fn( int $n ): string => 1 === $n ? '1 hour' : $n . ' hours';
+$fmt_minutes   = static fn( int $n ): string => 1 === $n ? '1 minute' : $n . ' minutes';
+$fmt_clock     = static function ( string $t ): string {
+	list( $h, $m ) = array_pad( array_map( 'intval', explode( ':', $t ) ), 2, 0 );
+	$ap = $h >= 12 ? 'PM' : 'AM';
+	$h  = $h % 12;
+	return ( 0 === $h ? 12 : $h ) . ':' . str_pad( (string) $m, 2, '0', STR_PAD_LEFT ) . ' ' . $ap;
+};
+$mail_on       = ! empty( $notif['email_enabled'] );
+$sms_on        = ! empty( $notif['sms_enabled'] );
+$mail_rem_on   = $mail_on && ! empty( $notif['email_reminder_enabled'] );
+$sms_rem_on    = $sms_on && ! empty( $notif['sms_reminder_enabled'] );
+$b9_rem_on     = $sms_on && ! empty( $notif['back9_reminder_enabled'] );
+$mail_h        = max( 1, (int) ( $notif['email_reminder_hours'] ?? 24 ) );
+$sms_h         = max( 1, (int) ( $notif['sms_reminder_hours'] ?? 2 ) );
+$b9_m          = max( 1, (int) ( $notif['back9_reminder_minutes'] ?? 45 ) );
+$quiet_start   = $fmt_clock( (string) ( $notif['quiet_start'] ?? '21:00' ) );
+$quiet_end     = $fmt_clock( (string) ( $notif['quiet_end'] ?? '05:00' ) );
+$magic_minutes = max( 1, (int) \NCA\Core\Settings::get( 'security.magic_minutes', 15 ) );
+$magic_label   = $magic_minutes >= 60 ? '1 hour' : $fmt_minutes( $magic_minutes );
+
+$when_lines = array();
+$when_lines[] = 'Booking confirmed: at once, when a booking is made, when a player joins a flight, or when staff add a player.';
+$when_lines[] = 'Booking moved or cancelled: at once, when the change is made.';
+if ( $mail_on ) {
+	$when_lines[] = $mail_rem_on ? 'Email reminder: ' . $fmt_hours( $mail_h ) . ' before tee off.' : 'Email reminder: switched off.';
+} else {
+	$when_lines[] = 'Email messages: switched off at the club.';
+}
+if ( $sms_on ) {
+	$when_lines[] = $sms_rem_on ? 'SMS reminder: ' . $fmt_hours( $sms_h ) . ' before tee off.' : 'SMS reminder: switched off.';
+	if ( $b9_rem_on ) {
+		$when_lines[] = 'Back 9 SMS reminder: ' . $fmt_minutes( $b9_m ) . ' before the back 9 starts.';
+	}
+} else {
+	$when_lines[] = 'SMS messages: switched off at the club.';
+}
+$when_tip = 'Reminders that would arrive between ' . $quiet_start . ' and ' . $quiet_end . ' are sent at ' . $quiet_start . ' instead. Confirmations, moves and cancellations are never held. If a booking is made after the reminder time has passed, no reminder is made; the confirmation still goes.';
+
+$notice_items = static function ( string $prefix, string $audience ) use ( $i, $when_lines, $when_tip, $magic_label ): array {
+	$member = 'member' === $audience;
+	$items  = array();
+	$items[] = $i(
+		$prefix . '1',
+		$member ? 'Who gets your tee time messages' : 'Who gets tee time messages',
+		$member
+			? array(
+				'Every player in the flight gets their own copy of booking messages. That includes you when you book, when you join a flight, and when staff add you.',
+				'When you join a flight, the confirmation goes to every player in it, not only to you.',
+				'Reciprocal members in the flight are told only when staff tick Notify for them. They have no login.',
+				'When staff move or cancel a flight, everyone in it is told. When you cancel your own booking or leave a shared flight, only you are told. The other players are not told.',
+				'Guests, suppliers and accommodation stays do not get messages. Only tee time bookings send messages.',
+			)
+			: array(
+				'Every player in the flight gets their own copy. Members get email and SMS unless that channel is switched off or they opted out in Profile. Reciprocal members are told only when Notify is ticked on the player.',
+				'The staff member who books a flight but is not playing gets nothing.',
+				'A confirmation goes to every player in the flight when a booking is made or when someone joins. Adding players tells only the added players. Removing players tells only the removed players.',
+				'Moving or cancelling a whole flight tells everyone in it. When a member cancels or leaves by themselves, only that member is told.',
+				'Guests, suppliers, accommodation stays and reciprocal visits do not send messages. Only tee time bookings send messages.',
+			)
+	);
+	$items[] = $i( $prefix . '2', 'When each message is sent', $when_lines, array(), $when_tip );
+	$items[] = $i(
+		$prefix . '3',
+		'Sign-in links, codes and invites',
+		array(
+			'Sign-in link and code: sent at once when ' . ( $member ? 'you ask for one' : 'someone asks for one' ) . ' on the Sign in page. The email has a one-time link and a 6-digit code. SMS sends the same code when a phone number is on file and SMS is set up.',
+			'The link and code expire after ' . $magic_label . ' and work once.',
+			$member ? 'Member invite: sent when staff create your account or tap Send invite on it. The email link works once and expires after 3 days.' : 'Member invite: sent when staff create the account or tap Send invite. The email link works once and expires after 3 days.',
+			'Staff invite: sent when a staff account is created or invited. The link works once and expires after 3 days. The email shows the staff title.',
+			'Sign-in links, codes and invites go straight away. Quiet hours do not hold them.',
+		)
+	);
+	$items[] = $i(
+		$prefix . '4',
+		'Turn booking messages off',
+		$member
+			? array(
+				'In Profile, switch SMS or email off. After that no booking message goes to you on that channel: no confirmation, move, cancellation or reminder.',
+				'If both are off, you still see your bookings in the app, but no booking messages reach you.',
+				'Sign-in codes and invites are separate. Switching booking messages off does not stop a sign-in code you ask for or an account invite.',
+				'The club sees a Skipped entry in Message logs when a message is not sent.',
+			)
+			: array(
+				'In their Profile a member can switch SMS or email off. A switched-off channel gets no booking message, not even a confirmation, and a Skipped row shows in Message logs.',
+				'The administrator can also switch email or SMS off for everyone in Settings, Messages. The same Skipped row shows.',
+				'Turning booking messages off does not stop sign-in links, sign-in codes or invites.',
+				'Reciprocal members have no login and no opt-out. They get booking messages only when Notify is ticked.',
+			)
+	);
+	if ( ! $member ) {
+		$items[] = $i(
+			$prefix . '5',
+			'If a message fails or is skipped',
+			array(
+				'If sending fails, the system tries again 10 minutes later, up to 3 tries. After that the status is Failed in Message logs.',
+				'Skipped means nothing was sent. The reason shows in Message logs: channel off, opted out, no email or phone on file, member inactive, SMS keys missing, or the booking changed before a reminder went out.',
+			)
+		);
+	}
+	if ( 'admin' === $audience ) {
+		$items[] = $i(
+			$prefix . '6',
+			'Change when messages are sent',
+			array(
+				'Settings, Messages: switch email and SMS on or off, set reminder times, quiet hours and the wording of each message.',
+				'Settings, SMS Leopard: API key, API secret, sender name and balance. SMS stays off until the keys are saved and Send SMS is switched on.',
+				'Settings, Sign in and security: how long a sign-in link or code lasts.',
+				'Message logs shows every sent, failed and skipped message with the recipient and time.',
+			)
+		);
+	}
+	return $items;
+};
+
+$notice_member = array( 'id' => 'notices', 'title' => 'Notifications', 'icon' => 'bell', 'items' => $notice_items( 'nm', 'member' ) );
+$notice_staff  = array( 'id' => 'notices', 'title' => 'Notifications', 'icon' => 'bell', 'items' => $notice_items( 'ns', 'staff' ) );
+$notice_admin  = array( 'id' => 'notices', 'title' => 'Notifications', 'icon' => 'bell', 'items' => $notice_items( 'na', 'admin' ) );
+
+// Using and updating the app. No fixed version or file name is written here; the current website version comes from the code.
+$app_version = defined( 'NCA_VERSION' ) ? NCA_VERSION : ( defined( 'NCA_THEME_VERSION' ) ? NCA_THEME_VERSION : '' );
+$session_days  = \NCA\Core\Roles::session_days( $user );
+$session_label = 1 === $session_days ? '1 day' : $session_days . ' days';
+$session_roles = array(
+	'member'          => 'Member',
+	'chairman'        => 'Chairman',
+	'reception'       => 'Reception',
+	'gate'            => 'Gate',
+	'golf_admin'      => 'Golf admin',
+	'club_admin'      => 'Club admin',
+	'general_manager' => 'General manager',
+	'administrator'   => 'Administrator',
+);
+$role_day_list = array();
+foreach ( $session_roles as $role_key => $role_label ) {
+	$role_day_list[] = $role_label . ': ' . \NCA\Core\Roles::session_days_for_role( $role_key ) . ' days';
+}
+$role_days_text = implode( ', ', $role_day_list );
+$app_items   = static function ( string $prefix, string $audience ) use ( $i, $app_version, $session_label ): array {
+	$update_lines = array(
+		'Website and installed phone app: the club updates the app on the website. When the new version is installed, reload the page or close and reopen the app to load it. You do not need to install it again.',
+		'Android app from the club: each time the Android app starts, it checks for a new version. If one is ready, a message says New version ready. Tap Update, then open the downloaded file and install it. Tap Later to skip until the next time the app starts.',
+		'Your account and data stay the same after an update. If a page looks old after an update, reload the page or reopen the app.',
+	);
+	if ( '' !== $app_version ) {
+		$update_lines[] = 'The website version is ' . $app_version . ' now. The version number changes when the club updates the app.';
+	}
+	return array(
+		$i(
+			$prefix . '1',
+			'Put the app on your phone',
+			array(
+				'You can install the website as an app on your phone. It opens full screen and uses the same account and data as the website.',
+				'Android: open your Profile. If Install shows, tap it. If it does not show, open the browser menu and choose Install app or Add to Home screen.',
+				'iPhone or iPad: open the site in Safari. Tap Share, then Add to Home screen.',
+				'Use a normal browser window, not private mode. The install option is not available in private mode.',
+			),
+			array(),
+			'Sign in first. The installed app keeps your session and opens to your home page.'
+		),
+		$i(
+			$prefix . '2',
+			'Use the Android app from the club',
+			array(
+				'If the club gave you the Android app file (APK), copy it to your phone, tap it, and allow installs from that app when the phone asks.',
+				'The Android app opens the same website and uses the same account. It adds a pull-down refresh, a progress bar and a club launch screen.',
+				'Links to other websites open in your phone browser. The club app stays open.',
+				'You can use either the installed website app or the Android app. Both show the same data.',
+			)
+		),
+		$i( $prefix . '3', 'Update the app', $update_lines, array(), 'Only install an update from the club or from the app prompt. Do not install files from other sources.' ),
+		$i(
+			$prefix . '4',
+			'Connection and offline use',
+			array(
+				'The app needs a connection to show live tee times, bookings, visitors and messages. Changes need a connection to save.',
+				'If the connection drops, the app shows an offline page. When you are back online, reload the page or tap Try again.',
+				'In the Android app, pull down on a page to refresh it when the connection returns.',
+			)
+		),
+		$i( $prefix . '5', 'Light, dark or auto', array( 'The round button at the bottom right changes the look. Each tap moves to the next choice: Light, Dark, then Auto. Auto follows your phone.' ) ),
+		$i(
+			$prefix . '6',
+			'Stay signed in',
+			array(
+				'The app keeps you signed in for ' . $session_label . ' for your role. After that it asks you to sign in again.',
+				'Keep me signed in is ticked on the password form by default. If you untick it, you are signed out when you close the browser.',
+				'A sign in link keeps you signed in for the same time.',
+				'member' === $audience ? 'The club sets how long each role stays signed in.' : 'Settings, Sign in and security sets the time for each role.',
+			),
+			array(),
+			'Tap Sign out when you finish on a shared phone or computer.'
+		),
+	);
+};
+$app_member = array( 'id' => 'app', 'title' => 'Using the app', 'icon' => 'smartphone', 'items' => $app_items( 'ma', 'member' ) );
+$app_staff  = array( 'id' => 'app', 'title' => 'Using the app', 'icon' => 'smartphone', 'items' => $app_items( 'sa', 'staff' ) );
+$app_admin  = array( 'id' => 'app', 'title' => 'Using the app', 'icon' => 'smartphone', 'items' => $app_items( 'aa', 'admin' ) );
+
 $words = array( 'id' => 'words', 'title' => 'Words used here', 'icon' => 'book-open', 'items' => array(
 	$i( 'w1', 'Flight, slot and tee time', array( 'A slot is a tee time on the sheet, such as 7:10 AM. A flight is the group of one to four players booked into a slot.' ) ),
 	$i( 'w2', 'Front 9 and back 9', array( 'The front 9 is the first round of nine holes. When the club switches the feature on, a front 9 booking also books the back 9 for the same players, a set time later.' ) ),
@@ -29,9 +230,8 @@ $member = array(
 		array( 'id' => 'start', 'title' => 'Getting started', 'icon' => 'key-round', 'items' => array(
 			$i( 'm1', 'Sign in with a password', array( 'Your email address or member number works as your user name.' ), array( 'Open the Nyeri Club app.', 'Type your email or member number.', 'Type your password and tap Sign in.' ), 'Tick Keep me signed in on your own phone only.' ),
 			$i( 'm2', 'Sign in without a password', array( 'If you have no password, or forgot it, use a link or a code. The link works once. A code has six digits.' ), array( 'Tap the Link or code tab.', 'Type your email or member number.', 'Tap Send me a code.', 'Type the code on the sign in page, or tap the link in the email.' ), 'The same code goes to your email. It also goes by SMS when SMS is set up and your phone number is on file. Set a password in your profile if you would rather not wait for a message each time.' ),
-			$i( 'm3', 'Put the app on your phone', array( 'The Nyeri Club app opens full screen and loads fast.' ), array( 'Android: open your profile and tap Install.', 'iPhone: in Safari tap Share, then Add to Home Screen.' ) ),
-			$i( 'm4', 'Light, dark or auto', array( 'The round button at the bottom right changes the look. Each tap moves to the next choice: Light, Dark, then Auto. Auto follows your phone.' ) ),
 		) ),
+		$app_member,
 		array( 'id' => 'book', 'title' => 'Booking a tee time', 'icon' => 'calendar-days', 'items' => array(
 			$i( 'm5', 'Book a slot', array( 'The tee sheet opens on today. Slots that have passed are hidden.' ), array( 'Tap a day at the top to see another day.', 'Tap Book on an open slot.', 'Check the players. You are in already.', 'Tap Confirm booking.' ), 'Slots update every minute. Pull the refresh button if you think the sheet is out of date.' ),
 			$i( 'm6', 'Join a flight that has room', array( 'A slot with some players already in it shows Join. You join the same flight. A flight holds up to four players.' ) ),
@@ -43,11 +243,12 @@ $member = array(
 			$i( 'm10', 'See your bookings', array( 'Open My bookings. On a computer it sits beside the tee sheet. On a phone it is the second tab.' ) ),
 			$i( 'm11', 'Cancel a booking', array( 'Tap Cancel on the booking and confirm. Your spot goes back on the sheet. A back 9 booked with it goes too.' ), array(), 'Cancelling closes a few hours before tee off. After that, call the club.' ),
 			$i( 'm12', 'Move a booking', array( 'Tap Move, then pick a new slot on the tee sheet. You can move a booking that has only you in it. For a shared flight, ask the club.' ) ),
-			$i( 'm13', 'Reminders', array( 'You get a confirmation straight away, then a reminder before you play. Email goes out about a day before. SMS goes out a few hours before. Nothing is sent late at night.' ) ),
+			$i( 'm13', 'Reminders', array( 'You get a confirmation straight away, then a reminder before you play. See Notifications below for the exact times and who gets each message.' ) ),
 		) ),
+		$notice_member,
 		array( 'id' => 'profile', 'title' => 'Your profile', 'icon' => 'circle-user', 'items' => array(
 			$i( 'm14', 'Change your details and picture', array( 'Tap your picture at the top right. Change your name, email, phone number and picture, then save.' ), array(), 'Your email is also how you sign in. If you change it, sign in with the new one.' ),
-			$i( 'm15', 'Switch messages off', array( 'In your profile, switch SMS or email off. After that you receive nothing on that channel, not even booking confirmations.' ) ),
+			$i( 'm15', 'Switch messages off', array( 'In your profile, switch SMS or email off. After that no booking messages reach you on that channel, not even confirmations. A sign-in code you ask for or an account invite still goes.' ) ),
 			$i( 'm16', 'Set or change your password', array( 'If you always sign in with links, your profile offers Set a password. Type it twice, at least ten characters. If you already have a password, type the current one first.' ) ),
 		) ),
 		array( 'id' => 'fix', 'title' => 'Troubleshooting', 'icon' => 'life-buoy', 'items' => array(
@@ -76,6 +277,7 @@ $staffg = array(
 			array( 'icon' => 'log-in', 'title' => 'Sign a visitor in', 'text' => 'Open Front desk, find the visitor and type the identity number.' ),
 		),
 		'sections' => array(
+			$app_staff,
 			array( 'id' => 'daily', 'title' => 'Daily work', 'icon' => 'layout-dashboard', 'items' => array(
 			$i( 's1', 'The dashboard', array( 'Flights and players today, open spots left today, active members and the next tee times. Failed messages show in red with a link to the logs.' ) ),
 			$i( 's2', 'Book players', array( 'Staff can book any member, a reciprocal visitor or themselves.' ), array( 'Open Tee sheet and tap a time.', 'Tap Add players.', 'Search Members or Reciprocal and tap a name. Repeat up to four players.', 'Tap Save.' ), 'To book yourself, add your own name, or use Book for myself in the menu.' ),
@@ -112,8 +314,9 @@ $staffg = array(
 			$i( 's31', 'Reciprocal visit reasons and limits', array( 'Reciprocal members visit for a casual or a tournament reason. Only casual visits count toward the monthly and yearly limits, which are set in Settings and checked at sign-in. Tournament visits do not count.' ) ),
 			$i( 's32', 'Register a visit', array( 'Tap Register visit, find the guest by name, phone or ID, or add a new guest, then set the date, host and notes.' ) ),
 		) ),
+		$notice_staff,
 		array( 'id' => 'messages', 'title' => 'Messages and logs', 'icon' => 'message-square-text', 'items' => array(
-			$i( 's20', 'How messages work', array( 'A booking sends a confirmation by email and SMS. Reminders follow. Members who opted out get nothing on that channel. Visitors only get messages when Notify is ticked.' ) ),
+			$i( 's20', 'How messages work', array( 'A booking sends a confirmation, then reminders. See Notifications above for exact times, channels and who gets each message. Guests, suppliers and stays get no messages.' ) ),
 			$i( 's21', 'What the SMS statuses mean', array( 'The status comes from the SMS provider, not from the Nyeri Club app.', 'Delivered: the phone has it. Accepted by network: the provider passed it on. Queued at provider or On its way: not there yet. Undelivered, Expired or Rejected: it did not arrive, and the reason shows when the provider gives one. Skipped: nothing was sent, for example the member opted out or SMS is off.' ), array( 'Open SMS logs.', 'Tap an entry, then Check with SMS Leopard, to ask the provider for the latest report.' ) ),
 			$i( 's22', 'Audit logs', array( 'Every sign in and sign out with IP address and browser, every booking change, every edit to people and settings, and the pages people open. Tap an entry to see what changed.' ) ),
 		) ),
@@ -134,6 +337,7 @@ $adming = array(
 		array( 'icon' => 'shield-check', 'title' => 'Protect sign in', 'text' => 'Cloudflare Turnstile, session length and lockouts.' ),
 	),
 	'sections' => array(
+		$app_admin,
 		array( 'id' => 'setup', 'title' => 'First setup', 'icon' => 'settings', 'items' => array(
 			$i( 'a1', 'Activate and set permalinks', array( 'Settings, Permalinks, choose Post name. Then deactivate and activate the plugin once so the pages register.' ) ),
 			$i( 'a2', 'Create the first staff account', array( 'In WordPress, add a user with the role Club admin. They sign in on the site with their email or user name. After that, staff add members and other staff on the site.' ) ),
@@ -151,10 +355,11 @@ $adming = array(
 			$i( 'a10', 'Booking rules', array( 'Settings, Booking rules. How far ahead members can book, how many upcoming bookings they can hold, the cut off for cancelling, whether members can join partly booked flights, one slot per person per day, and the walk-in window for staff.' ) ),
 			$i( 'a11', 'Reserved slots', array( 'Settings, Days and reserved. Hold times for staff only or for named members. The label is optional.' ) ),
 		) ),
+		$notice_admin,
 		array( 'id' => 'security', 'title' => 'Sign in and security', 'icon' => 'shield-check', 'items' => array(
 			$i( 'a12', 'Passwords, links and codes', array( 'Settings, Sign in and security. Allow passwords, links and codes, or only one. Accounts the club creates start with no known password, so people sign in with a link or code until they set one in their profile.' ) ),
 			$i( 'a13', 'Cloudflare Turnstile', array( 'Turnstile adds a quick check to sign in and code requests. It only runs when it is switched on and both keys are saved.' ), array( 'In the Cloudflare dashboard open Turnstile and add this site.', 'Copy the site key and the secret key.', 'Settings, Bot protection: paste both keys and switch it on. Save.', 'Open the sign in page in a private window and check the widget shows.' ), 'If you lock yourself out, add define( \'NCA_TURNSTILE_OFF\', true ); to wp-config.php, sign in, fix the keys, then remove the line.' ),
-			$i( 'a14', 'Sessions and lockouts', array( 'Set how long members and staff stay signed in, how many wrong passwords lock an account and for how long. Sign in links last a short time and work once.' ) ),
+			$i( 'a14', 'Sessions and lockouts', array( 'Settings, Sign in and security sets how long each role stays signed in. Current times: ' . $role_days_text . '.', 'Members default to 180 days (about 6 months). Set any role from 1 to 3650 days.', 'Keep me signed in is ticked by default. When it is unticked, the person is signed out when they close the browser.', 'Also set how many wrong passwords lock an account and for how long. Sign in links last a short time and work once.' ) ),
 			$i( 'a15', 'Who sees what', array( 'Members see their tee times and guests. Staff see the tee sheet, the front desk, members, suppliers, accommodation and reports. Only the administrator sees the WordPress top bar and admin, and only the administrator can delete members, visitors and logs.' ) ),
 		) ),
 		array( 'id' => 'records', 'title' => 'Records and logs', 'icon' => 'scroll-text', 'items' => array(
@@ -166,7 +371,7 @@ $adming = array(
 			$i( 'a18', 'SMS is not delivered', array( 'Open SMS logs. A status of Undelivered or Rejected comes from the provider. Check the sender name is approved, the balance is not empty and the number is a Kenyan mobile number. Skipped with no provider means keys are missing.' ) ),
 			$i( 'a19', 'Pages show not found', array( 'Save the permalinks again, or deactivate and activate the plugin. Old links with /staff redirect to the new addresses.' ) ),
 			$i( 'a20', 'Emails do not arrive', array( 'Check spam first. If your host blocks mail, install an SMTP plugin. The email text and sender name are under Settings, Messages.' ) ),
-			$i( 'a21', 'The app does not work offline', array( 'The app needs a connection. Offline, it shows a short offline page. The service worker needs a normal browser and HTTPS.' ) ),
+			$i( 'a21', 'The app does not work offline', array( 'The app needs a connection to load live data. Offline, it shows a short offline page. Installing the website as an app needs a normal browser window and HTTPS. See Using the app for what users see.' ) ),
 		) ),
 		$words,
 	),

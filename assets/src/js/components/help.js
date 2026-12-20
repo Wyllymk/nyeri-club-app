@@ -11,7 +11,7 @@ export default function helpPage() {
     get sections() {
       const t = this.q.trim().toLowerCase();
       const guides = this.searching ? data.guides : [this.guide];
-      return guides.flatMap((g) => g.sections.map((s) => ({ ...s, key: g.id + s.id, who: this.searching && this.multi ? g.label : '', items: this.searching ? s.items.filter((i) => this.hay(i).includes(t)) : s.items }))).filter((s) => s.items.length);
+      return guides.flatMap((g) => g.sections.map((s) => ({ ...s, key: g.id + s.id, who: this.searching && this.multi ? g.label : '', items: this.searching ? s.items.filter((i) => (this.hay(i) + ' ' + s.title).toLowerCase().includes(t)) : s.items }))).filter((s) => s.items.length);
     },
     get found() { return this.sections.reduce((n, s) => n + s.items.length, 0); },
     setAud(id) { this.aud = id; this.q = ''; this.open = {}; },
