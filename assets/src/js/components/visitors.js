@@ -325,10 +325,12 @@ export function directory(type) {
     get visitTitle() { return this.visitActionLabel; },
     init() {
       if (this.hasVisitTab) {
-        try {
-          const saved = localStorage.getItem(this.visitStorageKey);
-          if (saved === 'visits') { this.tab = 'visits'; this.visitsLoading = true; this.loadVisits(); }
-        } catch { /* storage not available */ }
+        let wantVisits = false;
+        try { wantVisits = new URLSearchParams(location.search).get('tab') === 'visits'; } catch { /* no URL */ }
+        if (!wantVisits) {
+          try { wantVisits = localStorage.getItem(this.visitStorageKey) === 'visits'; } catch { /* storage not available */ }
+        }
+        if (wantVisits) { this.tab = 'visits'; this.visitsLoading = true; this.loadVisits(); }
       }
       this.load();
       if (this.type === 'reciprocal') {
@@ -689,7 +691,7 @@ export function directory(type) {
 export function clubBook() {
   return {
     clubs: [], members: [], visits: [], loading: true, error: '', q: '', page: 1, pages: 1, total: 0,
-    active: null, tab: 'clubs',
+    visitsPage: 1, visitsPages: 1, visitsTotal: 0, visitsLoading: true, active: null, tab: 'clubs',
     punchState: { open: false, visit: null, id_number: '', error: '', saving: false },
     drawer: { open: false, mode: 'view', record: {}, history: [], loading: false, form: {}, errors: {}, saving: false, confirming: false },
     fields: [
@@ -703,7 +705,7 @@ export function clubBook() {
       { key: 'id_number', label: 'Identity number', req: true }, { key: 'member_number', label: 'Home member number' },
       { key: 'phone', label: 'Phone', type: 'tel' }, { key: 'email', label: 'Email', type: 'email' },
     ],
-    init() { this.loadClubs(); },
+    init() { this.loadClubs(); this.loadVisits(); },
     get countText() { return this.total === 1 ? '1 club' : `${this.total} clubs`; },
     initials: (r) => initials(r.name),
     statusLabel: (s) => cap(s),
@@ -763,16 +765,24 @@ export function clubBook() {
       try { await api(`club-members/${m.id}`, { method: 'DELETE' }); toast('Deleted'); this.loadMembers(); }
       catch (e) { toast(e.message, 'error'); }
     },
-    async loadVisits() {
-      this.tab = 'visits';
-      try { this.visits = (await api('club-visits', { query: { per_page: 50 } })).items; } catch (e) { toast(e.message, 'error'); }
+    async loadVisits(showTab = false) {
+      if (showTab) { this.tab = 'visits'; this.visitsPage = 1; }
+      this.visitsLoading = true;
+      try {
+        const r = await api('club-visits', { query: { page: this.visitsPage, per_page: 10 } });
+        this.visits = r.items || [];
+        this.visitsPages = r.pages || 1;
+        this.visitsTotal = r.total || 0;
+      } catch (e) { toast(e.message, 'error'); }
+      this.visitsLoading = false;
     },
+    goVisits(p) { this.visitsPage = p; this.loadVisits(); },
     async visit(m) {
       try {
         await api('club-visits', { method: 'POST', body: { member_id: m.id, visit_date: BOOT.today, reason: 'casual' } });
         toast('Visit booked');
       } catch (e) { toast(e.status === 409 ? 'Already booked for today' : e.message, e.status === 409 ? 'ok' : 'error'); }
-      this.loadVisits();
+      this.loadVisits(true);
     },
     async punch(v) {
       if (!(v.in && !v.out)) {

@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.21
+- **Version:** 2.9.22
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -89,7 +89,7 @@ Every page is a virtual route. The plugin guards access by role; the theme draws
 | `/dashboard` | Dashboard | Staff |
 | `/tee-sheet` | Tee sheet | Staff with sheet rights |
 | `/members` | Members | Staff |
-| `/reciprocal` | Reciprocal members | Staff |
+| `/reciprocal` | Reciprocal Members | Staff |
 | `/team` | Staff accounts | General manager only |
 | `/settings` | Settings | Staff |
 | `/sms-logs` | SMS logs | Staff |
@@ -250,7 +250,7 @@ Member, Reception, Gate, Golf admin, Club admin, Chairman, General manager, Admi
 - Dashboard shows the course and the gate in one view, with golf numbers, visitor numbers,
   who is coming today, the next tee times and quick actions for both.
 - Side menu scrolls, and the order is: Dashboard, Today, Front desk, Tee sheet, Guests, Suppliers,
-  Accommodation, Reciprocal members, Clubs, Members, Staff, Reports, Settings, logs, Book for myself.
+  Accommodation, Reciprocal Members, Clubs, Members, Staff, Reports, Settings, logs, Book for myself.
   "Book for myself" shows only to staff.
 - New date stepper and icon buttons for back, next, refresh and profile, with dark mode styles.
   The refresh icon turns while the page loads.

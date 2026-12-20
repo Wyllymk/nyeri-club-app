@@ -105,7 +105,7 @@ function nca_nav(): array {
 		array( 'slug' => 'staff-guests', 'label' => 'Guests', 'url' => '/guests', 'icon' => 'users', 'caps' => array( 'nca_view_visitors' ), 'module' => 'guests' ),
 		array( 'slug' => 'staff-suppliers', 'label' => 'Suppliers', 'url' => '/suppliers', 'icon' => 'truck', 'caps' => array( 'nca_view_visitors' ), 'module' => 'suppliers' ),
 		array( 'slug' => 'staff-accommodation', 'label' => 'Accommodation', 'url' => '/accommodation', 'icon' => 'bed', 'caps' => array( 'nca_view_visitors' ), 'module' => 'accommodation' ),
-		array( 'slug' => 'staff-reciprocal', 'label' => 'Reciprocal members', 'url' => '/reciprocal', 'icon' => 'handshake', 'caps' => array( 'nca_manage_reciprocal' ), 'module' => 'reciprocal' ),
+		array( 'slug' => 'staff-reciprocal', 'label' => 'Reciprocal Members', 'url' => '/reciprocal', 'icon' => 'handshake', 'caps' => array( 'nca_manage_reciprocal' ), 'module' => 'reciprocal' ),
 		array( 'slug' => 'staff-clubs', 'label' => 'Clubs', 'url' => '/clubs', 'icon' => 'building-2', 'caps' => array( 'nca_view_visitors' ), 'module' => 'reciprocal' ),
 		array( 'slug' => 'staff-members', 'label' => 'Members', 'url' => '/members', 'icon' => 'user-round', 'caps' => array( 'nca_manage_members' ) ),
 		array( 'slug' => 'staff-staff', 'label' => 'Staff', 'url' => '/team', 'icon' => 'shield-check', 'caps' => array( 'nca_manage_staff' ) ),

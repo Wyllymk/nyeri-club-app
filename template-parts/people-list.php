@@ -35,7 +35,7 @@ $opts      = $read_only ? "{ readOnly: true }" : '{}';
 	</div>
 
 	<p class="px-1 text-sm font-medium text-slate-500" x-show="!loading" x-text="countText"></p>
-	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 7 ) ); ?></div>
+	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/people-rows', null, array( 'rows' => 7 ) ); ?></div>
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 
 	<ul x-show="!loading" x-cloak :class="stale ? 'opacity-60' : ''" class="<?php nca_class( 'cloak' ); ?> grid min-w-0 grid-cols-1 gap-2.5 transition-opacity lg:grid-cols-2">

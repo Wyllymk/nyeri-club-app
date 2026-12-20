@@ -19,8 +19,9 @@ export function memberHome() {
       } catch (e) { this.error = e.message; }
       this.loading = false;
     },
-    get next() { return this.mine[0] || null; },
-    get later() { return this.mine.slice(1, 4); },
+    get upcoming() { return this.mine.filter((b) => !b.started); },
+    get next() { return this.upcoming[0] || null; },
+    get later() { return this.upcoming.slice(1, 4); },
     get guests() { return this.visits.filter((v) => v.status !== 'cancelled').slice(0, 4); },
     longDay(d) { return longDay(d); },
     shortDay(d) { return shortDay(d); },

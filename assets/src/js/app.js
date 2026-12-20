@@ -16,6 +16,7 @@ import { visitorDesk, directory, clubBook, stayBook, accommodationPage, reportsP
 import { memberHome, myGuests } from './components/member.js';
 import { deskHome } from './components/desk.js';
 import { initDropdowns } from './dropdown.js';
+import { initPageLoader } from './page-loader.js';
 
 window.Alpine = Alpine;
 Alpine.plugin(focus);
@@ -61,6 +62,8 @@ Alpine.data('myGuests', myGuests);
 Alpine.data('deskHome', deskHome);
 
 Alpine.start();
+
+initPageLoader();
 
 // Replace every native select with the themed dropdown (the select stays in the form).
 initDropdowns();

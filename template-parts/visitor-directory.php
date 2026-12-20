@@ -8,7 +8,7 @@ $can_del  = $args['can_delete'] ?? true;
 $tab_defs = array(
 	'guests'     => array( 'Guests', 'Guest visits', 'users' ),
 	'suppliers'  => array( 'Suppliers', 'Supplier visits', 'truck' ),
-	'reciprocal' => array( 'Reciprocal members', 'Club visits', 'handshake' ),
+	'reciprocal' => array( 'Reciprocal Members', 'Club visits', 'handshake' ),
 );
 $tabs = $tab_defs[ $type ] ?? null;
 ?>
@@ -38,7 +38,7 @@ $tabs = $tab_defs[ $type ] ?? null;
 	</div>
 
 	<p class="px-1 text-sm font-medium text-slate-500" x-show="!loading" x-text="countText"></p>
-	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 6 ) ); ?></div>
+	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/people-rows', null, array( 'rows' => 6 ) ); ?></div>
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 
 	<ul x-show="!loading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5 lg:grid-cols-2">
@@ -94,9 +94,7 @@ $tabs = $tab_defs[ $type ] ?? null;
 		</div>
 
 		<p class="px-1 text-sm font-medium text-slate-500" x-show="!visitsLoading" x-text="visitsCountText"></p>
-		<div x-show="visitsLoading" aria-hidden="true" class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-			<?php for ( $i = 0; $i < 6; $i++ ) { nca_skel( 'h-44' ); } ?>
-		</div>
+		<div x-show="visitsLoading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/visitor-cards', null, array( 'rows' => 6 ) ); ?></div>
 		<p x-show="visitsError" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="visitsError" role="alert"></p>
 
 		<ul x-show="!visitsLoading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -137,7 +135,7 @@ $tabs = $tab_defs[ $type ] ?? null;
 			</template>
 		</ul>
 		<div x-show="!visitsLoading && !visitsRows.length && !visitsError" x-cloak class="<?php nca_class( 'card_pad', 'cloak' ); ?> text-center">
-			<p class="font-semibold">No guest visits found</p>
+			<p class="font-semibold">No <?php echo esc_html( strtolower( $tabs[1] ) ); ?> found</p>
 			<p class="mt-1 text-sm text-slate-500">Try another filter or register a visit.</p>
 		</div>
 

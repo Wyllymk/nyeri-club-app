@@ -57,21 +57,22 @@ export default function bookPage() {
       return out;
     },
 
-    dots(s) { return Array.from({ length: 4 }, (_, i) => i < s.taken); },
+    get capacity() { return (this.sheet && this.sheet.capacity) || 4; },
+    dots(s) { return Array.from({ length: this.capacity }, (_, i) => i < s.taken); },
     label(s) {
+      const cap = this.capacity;
       if (s.mine) return 'You are booked here';
       if (s.status === 'blocked') return s.block ? s.block.reason : 'Blocked';
       if (s.status === 'reserved') return s.reserved && s.reserved.label ? 'Reserved for ' + s.reserved.label : 'Reserved';
       if (s.status === 'full') return 'Full';
       if (s.status === 'past') return 'Time passed';
-      if (!s.can_book && s.taken > 0) return `${s.taken} of 4 booked, flight closed`;
-      if (s.taken > 0) return `${s.taken} of 4 booked, ${s.free} ${s.free === 1 ? 'spot' : 'spots'} left`;
-      return 'Open for up to 4 players';
+      if (!s.can_book && s.taken > 0) return `${s.taken} of ${cap} booked, flight closed`;
+      if (s.taken > 0) return `${s.taken} of ${cap} booked, ${s.free} ${s.free === 1 ? 'spot' : 'spots'} left`;
+      return `Open for up to ${cap} players`;
     },
     actionText(s) {
       if (s.mine) return 'Booked';
       if (s.can_book) return this.moving ? 'Move here' : (s.taken > 0 ? 'Join' : 'Book');
-      if (s.mine) return 'Booked';
       return { blocked: 'Blocked', reserved: 'Reserved', full: 'Full', past: 'Past' }[s.status] || 'Closed';
     },
     actionClass(s) {
@@ -92,7 +93,7 @@ export default function bookPage() {
       this.players = [{ id: me.id, name: me.name, self: true }];
     },
     closePick() { this.picked = null; this.conflict = null; },
-    get room() { return this.picked ? Math.min(4, this.picked.free) : 1; },
+    get room() { return this.picked ? Math.min(this.capacity, this.picked.free) : 1; },
     get pickedClock() { return this.picked ? clockText(this.picked.time) : ''; },
     get backNote() {
       if (this.skipBack) return 'Back 9 skipped';

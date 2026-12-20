@@ -2,7 +2,7 @@
 defined( 'ABSPATH' ) || exit;
 $can_manage = current_user_can( 'nca_manage_reciprocal' );
 get_header();
-get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'staff-reciprocal', 'title' => 'Reciprocal members', 'subtitle' => 'Visitors from other clubs. Register a member and a visit.' ) );
+get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 'staff-reciprocal', 'title' => 'Reciprocal Members', 'subtitle' => 'Visitors from other clubs. Register a member and a visit.' ) );
 get_template_part(
 	'template-parts/visitor-directory',
 	null,

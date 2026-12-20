@@ -17,7 +17,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 		<?php endif; ?>
 	</div>
 
-	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 5 ) ); ?></div>
+	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/people-rows', null, array( 'rows' => 6 ) ); ?></div>
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 
 	<ul x-show="!loading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5 lg:grid-cols-2">
@@ -43,11 +43,15 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 	</div>
 
 	<section class="<?php nca_class( 'card_pad' ); ?>">
-		<div class="mb-3 flex items-center justify-between gap-3">
+		<div class="mb-3 flex flex-wrap items-center justify-between gap-2">
 			<h2 class="text-lg font-bold">Reciprocal visits</h2>
-			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="loadVisits"><?php nca_icon( 'refresh-cw', 'size-4' ); ?>Load latest</button>
+			<div class="flex items-center gap-2">
+				<a href="<?php echo esc_url( home_url( '/reciprocal?tab=visits' ) ); ?>" class="<?php nca_class( 'soft', 'sm' ); ?>">All visits</a>
+				<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="loadVisits(true)"><?php nca_icon( 'refresh-cw', 'size-4' ); ?>Refresh</button>
+			</div>
 		</div>
-		<ul class="grid gap-1.5">
+		<div x-show="visitsLoading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/visit-list', null, array( 'rows' => 5 ) ); ?></div>
+		<ul x-show="!visitsLoading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-1.5">
 			<template x-for="v in visits" :key="v.id">
 				<li class="flex flex-wrap items-center gap-3 rounded-2xl bg-surface/80 p-3">
 					<span class="min-w-0 flex-1">
@@ -61,6 +65,11 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 			</template>
 			<li x-show="!visits.length" class="rounded-2xl bg-surface/70 p-4 text-center text-sm text-slate-500">No reciprocal visits loaded.</li>
 		</ul>
+		<div class="mt-3 flex items-center justify-between gap-3" x-show="visitsPages > 1 && !visitsLoading" x-cloak>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="goVisits(visitsPage - 1)" :disabled="visitsPage <= 1"><?php nca_icon( 'chevron-left', 'size-4' ); ?>Previous</button>
+			<span class="text-sm font-medium text-slate-500" x-text="'Page ' + visitsPage + ' of ' + visitsPages"></span>
+			<button type="button" class="<?php nca_class( 'soft', 'sm' ); ?>" @click="goVisits(visitsPage + 1)" :disabled="visitsPage >= visitsPages">Next<?php nca_icon( 'chevron-right', 'size-4' ); ?></button>
+		</div>
 	</section>
 
 	<div x-show="drawer.open" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?>" @click.self="close" @keydown.escape.window="close">

@@ -53,7 +53,7 @@ $can_reg   = current_user_can( 'nca_register_visits' );
 	</div>
 
 	<p x-show="error" x-cloak class="<?php nca_class( 'cloak' ); ?> rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
-	<div x-show="loading" class="grid gap-2.5" aria-hidden="true"><?php nca_skel( 'h-20' ); nca_skel( 'h-20' ); nca_skel( 'h-20' ); ?></div>
+	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/visitor-cards', null, array( 'rows' => 3 ) ); ?></div>
 
 	<div x-show="!loading && tab === 'arrivals'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-2.5">
 		<ul class="grid gap-3 md:grid-cols-2 xl:grid-cols-3" x-show="arrivals.length">

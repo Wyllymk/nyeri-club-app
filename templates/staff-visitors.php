@@ -56,7 +56,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 		</label>
 	</div>
 
-	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/rows', null, array( 'rows' => 6 ) ); ?></div>
+	<div x-show="loading" aria-hidden="true"><?php get_template_part( 'template-parts/skeletons/visitor-cards', null, array( 'rows' => 6 ) ); ?></div>
 	<p x-show="error" class="rounded-2xl bg-rose-50 p-4 text-sm font-medium text-rose-700" x-text="error" role="alert"></p>
 
 	<ul x-show="!loading" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3 md:grid-cols-2 xl:grid-cols-3">
