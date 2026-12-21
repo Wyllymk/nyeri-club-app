@@ -4,7 +4,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 
-define( 'NCA_THEME_VERSION', '2.9.24' );
+define( 'NCA_THEME_VERSION', '2.9.25' );
 
 require_once get_theme_file_path( 'inc/classes.php' );
 require_once get_theme_file_path( 'inc/updater.php' );
@@ -37,6 +37,35 @@ add_action(
 		}
 	},
 	1
+);
+
+/** Show an admin notice when the plugin is inactive or the two versions differ. */
+add_action(
+	'admin_notices',
+	static function () {
+		if ( ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
+		$plugin = 'nyeri-club-plugin/nyeri-club.php';
+		if ( ! function_exists( 'is_plugin_active' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/plugin.php';
+		}
+		if ( ! is_plugin_active( $plugin ) ) {
+			if ( ! file_exists( WP_PLUGIN_DIR . '/' . $plugin ) ) {
+				return;
+			}
+			$url = wp_nonce_url( admin_url( 'plugins.php?action=activate&plugin=' . rawurlencode( $plugin ) ), 'activate-plugin_' . $plugin );
+			echo '<div class="notice notice-error"><p><strong>Nyeri Club App plugin is inactive.</strong> The app needs it to work. <a class="button button-primary" href="' . esc_url( $url ) . '">Activate Nyeri Club App</a></p></div>';
+			return;
+		}
+		if ( defined( 'NCA_VERSION' ) && NCA_VERSION !== NCA_THEME_VERSION ) {
+			printf(
+				'<div class="notice notice-warning"><p><strong>Nyeri Club App versions differ.</strong> Plugin %1$s, theme %2$s. Update both to the same version.</p></div>',
+				esc_html( NCA_VERSION ),
+				esc_html( NCA_THEME_VERSION )
+			);
+		}
+	}
 );
 
 add_action(

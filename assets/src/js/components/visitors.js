@@ -333,9 +333,6 @@ export function directory(type) {
         if (wantVisits) { this.tab = 'visits'; this.visitsLoading = true; this.loadVisits(); }
       }
       this.load();
-      if (this.type === 'reciprocal') {
-        api('clubs', { query: { per_page: 100 } }).then((r) => { this.clubs = (r.items || []).map((x) => ({ value: String(x.id), label: x.name })); }).catch(() => {});
-      }
     },
     get countText() { return this.total === 1 ? `1 ${c.one}` : `${this.total} ${c.label}`; },
     // Guest visits tab: the list of visits, like the VMS guests page.
@@ -452,8 +449,18 @@ export function directory(type) {
     fieldOptions(f) { return f.optionsFrom === 'clubs' ? this.clubs : []; },
     async load() {
       this.error = '';
-      try { const r = await c.load(this.q.trim(), this.page, '', this.by); Object.assign(this, { items: r.items, pages: r.pages, total: r.total }); }
-      catch (e) { this.error = e.message; }
+      try {
+        if (this.type === 'reciprocal') {
+          // One request for the member list and the club picker.
+          const r = await api('reciprocal-bootstrap', { query: { q: this.q.trim(), page: this.page, per_page: 20 } });
+          const m = r.members || { items: [], pages: 1, total: 0 };
+          Object.assign(this, { items: m.items || [], pages: m.pages || 1, total: m.total || 0 });
+          this.clubs = (r.clubs || []).map((x) => ({ value: String(x.id), label: x.name }));
+        } else {
+          const r = await c.load(this.q.trim(), this.page, '', this.by);
+          Object.assign(this, { items: r.items, pages: r.pages, total: r.total });
+        }
+      } catch (e) { this.error = e.message; }
       this.loading = false;
     },
     reload() { this.page = 1; this.load(); },
@@ -705,7 +712,19 @@ export function clubBook() {
       { key: 'id_number', label: 'Identity number', req: true }, { key: 'member_number', label: 'Home member number' },
       { key: 'phone', label: 'Phone', type: 'tel' }, { key: 'email', label: 'Email', type: 'email' },
     ],
-    init() { this.loadClubs(); this.loadVisits(); },
+    init() { this.bootstrap(); },
+    /** One request for the club list and the first page of visits. */
+    async bootstrap() {
+      this.loading = true; this.visitsLoading = true; this.error = '';
+      try {
+        const r = await api('clubs-bootstrap', { query: { q: this.q.trim(), page: this.page, per_page: 20, visits_page: this.visitsPage, visits_per_page: 10 } });
+        const c = r.clubs || {};
+        Object.assign(this, { clubs: c.items || [], pages: c.pages || 1, total: c.total || 0 });
+        const v = r.visits || {};
+        this.visits = v.items || []; this.visitsPages = v.pages || 1; this.visitsTotal = v.total || 0;
+      } catch (e) { this.error = e.message; }
+      this.loading = false; this.visitsLoading = false;
+    },
     get countText() { return this.total === 1 ? '1 club' : `${this.total} clubs`; },
     initials: (r) => initials(r.name),
     statusLabel: (s) => cap(s),

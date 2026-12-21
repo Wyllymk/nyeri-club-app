@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.24
+- **Version:** 2.9.25
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -109,6 +109,11 @@ Every page is a virtual route. The plugin guards access by role; the theme draws
 Member, Reception, Gate, Golf admin, Club admin, Chairman, General manager, Administrator. Modules can be switched off in Settings.
 
 ## Changelog
+
+### 2.9.25 — 21 December 2026
+
+- Reciprocal Members now loads its list and the club picker in one API call, and Clubs loads its clubs and visits in one API call.
+- An admin notice now warns when the Nyeri Club App plugin is inactive after an update, with an Activate button, and when the plugin and theme versions differ.
 
 ### 2.9.15 — 16 December 2026
 
