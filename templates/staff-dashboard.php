@@ -74,7 +74,7 @@ $visitors_on = ( nca_module_on( 'guests' ) || nca_module_on( 'suppliers' ) || nc
 				</div>
 				<ul class="grid gap-2">
 					<template x-for="r in data.roster" :key="r.kind + r.id">
-						<li class="flex flex-wrap items-center gap-3 rounded-2xl bg-surface/70 p-3">
+						<li class="nca-row-card flex flex-wrap items-center gap-3 rounded-2xl p-3">
 							<span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-bold text-brand-700" x-text="r.name.charAt(0)"></span>
 							<span class="min-w-0 flex-1 basis-[12rem]">
 								<span class="block break-words text-sm font-bold leading-snug" x-text="r.name"></span>
@@ -84,7 +84,7 @@ $visitors_on = ( nca_module_on( 'guests' ) || nca_module_on( 'suppliers' ) || nc
 							<span class="<?php nca_class( 'pill' ); ?>" :class="stateTone(r)" x-text="state(r)"></span>
 						</li>
 					</template>
-					<li x-show="!data.roster.length" class="rounded-2xl bg-surface/70 p-4 text-center text-sm text-slate-500">Nobody is expected today.</li>
+					<li x-show="!data.roster.length" class="nca-row-card rounded-2xl p-4 text-center text-sm text-slate-500">Nobody is expected today.</li>
 				</ul>
 				<p class="mt-3 text-sm text-slate-500" x-show="data.visitors && data.visitors.expected > data.roster.length">
 					<a href="<?php echo esc_url( home_url( '/visitors' ) ); ?>" class="font-semibold text-brand-600">See all <span x-text="data.visitors.expected"></span> visitors</a>
@@ -101,13 +101,13 @@ $visitors_on = ( nca_module_on( 'guests' ) || nca_module_on( 'suppliers' ) || nc
 					</div>
 					<ul class="grid gap-2">
 						<template x-for="n in data.next" :key="n.time + n.nine + n.players.length">
-							<li class="flex flex-wrap items-center gap-3 rounded-2xl bg-surface/70 p-3">
+							<li class="nca-row-card flex flex-wrap items-center gap-3 rounded-2xl p-3">
 								<span class="w-16 shrink-0 text-center text-sm font-bold" x-text="clock(n.time).t + ' ' + clock(n.time).p"></span>
 								<span class="min-w-0 flex-1 basis-[12rem] break-words text-sm font-medium leading-snug text-slate-600" x-text="names(n)"></span>
 								<span class="<?php nca_class( 'pill' ); ?>" :class="n.nine === 'back' ? 'bg-fairway-50 text-fairway-700' : 'bg-brand-50 text-brand-700'" x-text="n.nine === 'back' ? 'Back 9' : 'Front 9'"></span>
 							</li>
 						</template>
-						<li x-show="!data.next.length" class="rounded-2xl bg-surface/70 p-4 text-center text-sm text-slate-500">No more bookings today.</li>
+						<li x-show="!data.next.length" class="nca-row-card rounded-2xl p-4 text-center text-sm text-slate-500">No more bookings today.</li>
 					</ul>
 				</section>
 				<?php endif; ?>

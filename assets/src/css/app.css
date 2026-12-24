@@ -263,19 +263,19 @@
 
   /* Form fields and soft buttons: glass that keeps its contrast in both themes. */
   .nca-field {
-    background: rgba(255, 255, 255, 0.74);
-    border: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 10px 24px -20px rgba(8, 58, 42, 0.6);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(15, 97, 69, 0.3);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.98), 0 4px 12px -10px rgba(8, 58, 42, 0.38);
     color: var(--color-ink);
     -webkit-backdrop-filter: blur(16px) saturate(150%);
     backdrop-filter: blur(16px) saturate(150%);
   }
-  .nca-field::placeholder { color: #5c7266; }
+  .nca-field::placeholder { color: #4d6356; }
   .nca-field:focus {
-    background: rgba(255, 255, 255, 0.95);
-    border-color: var(--color-brand-400);
+    background: #ffffff;
+    border-color: var(--color-brand-600);
     outline: none;
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-brand-400) 22%, transparent), inset 0 1px 0 #fff;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-500) 28%, transparent), inset 0 1px 0 #fff;
   }
   .dark .nca-field {
     background: rgba(8, 24, 18, 0.78);
@@ -287,14 +287,14 @@
   .dark .nca-field:focus { background: rgba(8, 24, 18, 0.92); border-color: var(--color-brand-400); }
 
   .nca-soft {
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 26px -24px rgba(8, 58, 42, 0.7);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(15, 97, 69, 0.28);
+    box-shadow: inset 0 1px 0 #ffffff, 0 4px 14px -10px rgba(8, 58, 42, 0.45);
     color: var(--color-ink);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
     backdrop-filter: blur(18px) saturate(150%);
   }
-  .nca-soft:hover { background: rgba(255, 255, 255, 0.96); }
+  .nca-soft:hover { background: #ffffff; border-color: rgba(15, 97, 69, 0.46); }
   .dark .nca-soft {
     background: rgba(19, 45, 35, 0.92);
     border-color: rgba(255, 255, 255, 0.18);
@@ -303,30 +303,45 @@
   }
   .dark .nca-soft:hover { background: rgba(28, 62, 48, 0.96); }
 
+  /* A small card inside a glass panel: clear edge and fill in both themes. */
+  .nca-row-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 97, 69, 0.22);
+    box-shadow: 0 1px 3px rgba(8, 58, 42, 0.08), inset 0 1px 0 #ffffff;
+  }
+  .dark .nca-row-card {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+
   /* Segmented control, for tabs. */
   .nca-seg {
     display: grid;
     gap: 0.25rem;
     padding: 0.25rem;
     border-radius: 1rem;
-    background: rgba(255, 255, 255, 0.78);
-    border: 1px solid rgba(255, 255, 255, 0.72);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    background: #e3efe8;
+    border: 1px solid rgba(15, 97, 69, 0.24);
+    box-shadow: inset 0 1px 2px rgba(8, 58, 42, 0.08);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
   }
   .nca-seg > button {
     min-height: 2.75rem;
+    border: 1px solid transparent;
     border-radius: 0.75rem;
     font-size: 0.875rem;
     font-weight: 600;
-    color: #3d5547;
-    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    color: #234638;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
   }
+  .nca-seg > button:hover { background: rgba(255, 255, 255, 0.55); }
   .nca-seg > button[aria-selected="true"] {
-    background: #fff;
+    background: #ffffff;
+    border-color: rgba(15, 97, 69, 0.26);
     color: var(--color-brand-700);
-    box-shadow: 0 8px 18px -12px rgba(8, 58, 42, 0.8);
+    box-shadow: 0 4px 12px -8px rgba(8, 58, 42, 0.55);
   }
   .dark .nca-seg { background: rgba(8, 24, 18, 0.8); border-color: rgba(255, 255, 255, 0.16); }
   .dark .nca-seg > button { color: #b6cec0; }
@@ -343,9 +358,9 @@
     gap: 0.25rem;
     padding: 0.25rem;
     border-radius: 9999px;
-    background: rgba(255, 255, 255, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.82);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 26px -24px rgba(8, 58, 42, 0.7);
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(15, 97, 69, 0.26);
+    box-shadow: inset 0 1px 0 #ffffff, 0 4px 14px -10px rgba(8, 58, 42, 0.45);
     -webkit-backdrop-filter: blur(18px) saturate(150%);
     backdrop-filter: blur(18px) saturate(150%);
   }
@@ -408,6 +423,39 @@
     width: 3.5rem;
     border-radius: 9999px;
     background: linear-gradient(90deg, var(--color-gold-400), rgba(239, 212, 148, 0));
+  }
+
+  /* Bottom tab bar item, shared by the phone and tablet menu. */
+  .nca-tab {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    border-radius: 1rem;
+    padding: 0.5rem 0.25rem;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--color-slate-500);
+  }
+  .nca-tab > span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .nca-tab.is-on {
+    background: var(--color-brand-50);
+    color: var(--color-brand-600);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand-600) 24%, transparent);
+  }
+  [data-nav-bar][hidden],
+  [data-nav-more][hidden],
+  [data-nav-more-item][hidden] {
+    display: none !important;
   }
 }
 

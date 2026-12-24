@@ -3,7 +3,7 @@ import focus from '@alpinejs/focus';
 import { BOOT } from './lib/api.js';
 import { toasts } from './components/shell.js';
 import shell from './components/shell.js';
-import { profileModal, offlinePage } from './components/shell.js';
+import { profileModal, offlinePage, initBottomNav } from './components/shell.js';
 import { loginPage, verifyPage } from './components/login.js';
 import bookPage from './components/book.js';
 import teeSheet from './components/tee-sheet.js';
@@ -17,6 +17,7 @@ import { memberHome, myGuests } from './components/member.js';
 import { deskHome } from './components/desk.js';
 import { initDropdowns } from './dropdown.js';
 import { initPageLoader } from './page-loader.js';
+import { initPrefetch } from './prefetch.js';
 
 window.Alpine = Alpine;
 Alpine.plugin(focus);
@@ -64,6 +65,8 @@ Alpine.data('deskHome', deskHome);
 Alpine.start();
 
 initPageLoader();
+initPrefetch();
+initBottomNav();
 
 // Replace every native select with the themed dropdown (the select stays in the form).
 initDropdowns();

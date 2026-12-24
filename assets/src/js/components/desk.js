@@ -3,22 +3,22 @@ import { clock, clockText, longDay, initials, stampText } from '../lib/format.js
 
 /* Desk home: today's visitors and today's flights on one screen. */
 export function deskHome(canSheet = true) {
+  const boot = (BOOT.page_data && BOOT.page_data.desk) || null;
+  const useGolf = (BOOT.modules || {}).golf !== false && canSheet;
   return {
-    loading: true, error: '', date: BOOT.today, items: [], sheet: null, tab: 'arrivals',
+    loading: !boot, error: '', date: BOOT.today,
+    items: boot ? (boot.items || []) : [],
+    sheet: boot && useGolf ? (boot.sheet || null) : null,
+    tab: 'arrivals',
     punch: { open: false, row: null, id_number: '', error: '', saving: false },
-    init() { this.load(); },
+    init() { if (!boot) this.load(); },
     async load() {
       this.loading = true; this.error = '';
-      const mods = BOOT.modules || {};
       try {
-        const r = await api('desk/roster', { query: { date: BOOT.today } });
+        const r = await api('desk/home');
         this.items = r.items || [];
+        this.sheet = useGolf ? (r.sheet || null) : null;
       } catch (e) { this.error = e.message; }
-      this.sheet = (mods.golf === false || !canSheet) ? null : this.sheet;
-      if (mods.golf !== false && canSheet) {
-        try { this.sheet = await api('sheet', { query: { date: BOOT.today } }); }
-        catch { /* keep the last sheet */ }
-      }
       this.loading = false;
     },
     get counts() {

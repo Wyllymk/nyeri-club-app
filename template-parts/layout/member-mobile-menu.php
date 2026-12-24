@@ -1,41 +1,46 @@
 <?php
-/** Member phone menu: the first three links stay visible; the rest open under More. */
+/** Member phone and tablet menu: as many links as fit stay visible; the rest open under More. */
 defined( 'ABSPATH' ) || exit;
 $active = $args['active'] ?? '';
 $nav    = nca_member_nav();
-$tab    = static function ( bool $on ): string {
-	return $on ? 'flex flex-1 flex-col items-center gap-1 rounded-2xl bg-brand-50 py-2 text-[11px] font-semibold text-brand-600' : 'flex flex-1 flex-col items-center gap-1 rounded-2xl py-2 text-[11px] font-semibold text-slate-500';
-};
-$main        = array_slice( $nav, 0, 4 );
-$rest        = array_slice( $nav, 4 );
-$more_active = false;
-foreach ( $rest as $n ) {
+$total  = count( $nav );
+$base   = min( 4, $total );
+$active_index = -1;
+foreach ( $nav as $i => $n ) {
 	if ( $n['slug'] === $active ) {
-		$more_active = true;
+		$active_index = $i;
+		break;
 	}
 }
+$more_active = $active_index >= $base;
 ?>
-<nav class="<?php nca_class( 'glass' ); ?> fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-30 flex gap-1 rounded-[26px] p-1.5 lg:hidden print:hidden" aria-label="Main">
-	<?php foreach ( $main as $n ) : ?>
+<nav data-bottom-nav data-nav-count="<?php echo esc_attr( (string) $total ); ?>" data-nav-min="4" data-nav-active="<?php echo esc_attr( (string) $active_index ); ?>" data-nav-modal="nca-bottom-more" class="<?php nca_class( 'glass' ); ?> fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] z-30 grid gap-1 rounded-[26px] p-1.5 lg:hidden print:hidden" style="grid-template-columns:repeat(<?php echo esc_attr( (string) ( $base + ( $total > $base ? 1 : 0 ) ) ); ?>,minmax(0,1fr))" aria-label="Main">
+	<?php foreach ( $nav as $i => $n ) : ?>
+		<?php
+		$on     = $n['slug'] === $active;
+		$hidden = $i >= $base;
+		$label  = $n['short'] ?? $n['label'];
+		?>
 		<?php if ( 'profile' === $n['slug'] ) : ?>
-			<button type="button" class="<?php echo esc_attr( $tab( false ) ); ?>" @click="openProfile">
-				<?php nca_icon( $n['icon'] ); ?><?php echo esc_html( $n['label'] ); ?>
+			<button type="button" data-nav-bar class="nca-tab<?php echo $on ? ' is-on' : ''; ?>" <?php echo $hidden ? 'hidden' : ''; ?> @click="openProfile">
+				<?php nca_icon( $n['icon'] ); ?><span><?php echo esc_html( $label ); ?></span>
 			</button>
 		<?php else : ?>
-			<a href="<?php echo esc_url( home_url( $n['url'] ) ); ?>" class="<?php echo esc_attr( $tab( $n['slug'] === $active ) ); ?>" <?php echo $n['slug'] === $active ? 'aria-current="page"' : ''; ?>>
-				<?php nca_icon( $n['icon'] ); ?><?php echo esc_html( $n['label'] ); ?>
+			<a href="<?php echo esc_url( home_url( $n['url'] ) ); ?>" data-nav-bar class="nca-tab<?php echo $on ? ' is-on' : ''; ?>" <?php echo $hidden ? 'hidden' : ''; ?> <?php echo $on ? 'aria-current="page"' : ''; ?>>
+				<?php nca_icon( $n['icon'] ); ?><span><?php echo esc_html( $label ); ?></span>
 			</a>
 		<?php endif; ?>
 	<?php endforeach; ?>
-	<button type="button" class="<?php echo esc_attr( $tab( $more_active ) ); ?>" @click="more = true"><?php nca_icon( 'ellipsis' ); ?>More</button>
+	<button type="button" data-nav-more class="nca-tab<?php echo $more_active ? ' is-on' : ''; ?>" <?php echo $total <= $base ? 'hidden' : ''; ?> @click="more = true"><?php nca_icon( 'ellipsis' ); ?><span>More</span></button>
 </nav>
 
-<div x-show="more" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?> lg:hidden" @click.self="more = false" @keydown.escape.window="more = false">
+<div id="nca-bottom-more" x-show="more" x-cloak class="<?php nca_class( 'backdrop', 'cloak' ); ?> lg:hidden" @click.self="more = false" @keydown.escape.window="more = false">
 	<div class="<?php nca_class( 'sheet' ); ?>" role="dialog" x-trap.noscroll.inert="more" aria-label="More">
 		<div class="mb-3 flex items-center justify-between"><h2 class="text-lg font-bold">More</h2><button type="button" class="<?php nca_class( 'icon_btn' ); ?>" @click="more = false" aria-label="Close"><?php nca_icon( 'x' ); ?></button></div>
 		<div class="grid gap-1.5">
-			<?php foreach ( $rest as $n ) : ?>
-				<a href="<?php echo esc_url( home_url( $n['url'] ) ); ?>" class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3.5 text-[15px] font-semibold <?php echo $n['slug'] === $active ? 'text-brand-600' : 'text-ink'; ?>" <?php echo $n['slug'] === $active ? 'aria-current="page"' : ''; ?>>
+			<?php foreach ( $nav as $i => $n ) : ?>
+				<?php $hidden = $i < $base; ?>
+				<a href="<?php echo esc_url( home_url( $n['url'] ) ); ?>" data-nav-more-item <?php echo $hidden ? 'hidden' : ''; ?> class="flex items-center gap-3 rounded-2xl border border-slate-200 bg-surface/80 px-4 py-3.5 text-[15px] font-semibold <?php echo $n['slug'] === $active ? 'text-brand-600' : 'text-ink'; ?>" <?php echo $n['slug'] === $active ? 'aria-current="page"' : ''; ?>>
 					<?php nca_icon( $n['icon'] ); ?><?php echo esc_html( $n['label'] ); ?>
 				</a>
 			<?php endforeach; ?>

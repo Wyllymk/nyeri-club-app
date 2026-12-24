@@ -2,8 +2,12 @@ import { api, BOOT, toast, pdf } from '../lib/api.js';
 import { addDays, longDay, clock, clockText, toMin, fromMin } from '../lib/format.js';
 
 export default function teeSheet() {
+  const p = new URLSearchParams(location.search).get('date');
+  const initialDate = p && /^\d{4}-\d{2}-\d{2}$/.test(p) ? p : BOOT.today;
+  const boot = (BOOT.page_data && BOOT.page_data.sheet) || null;
+  const useBoot = !!(boot && boot.date === initialDate);
   return {
-    date: BOOT.today, today: BOOT.today, sheet: null, loading: true, stale: false, error: '', seq: 0,
+    date: initialDate, today: BOOT.today, sheet: useBoot ? boot : null, loading: !useBoot, stale: false, error: '', seq: 0,
     slot: null, mode: 'overview', saving: false, formError: '',
     players: [], editing: null, kind: 'member', q: '', results: [], searching: false, closed: false, wholeFlight: false, skipBack: false, backTime: '', conflict: null, room: 4,
     note: '', limit: '', override: false,
@@ -11,9 +15,7 @@ export default function teeSheet() {
     range: { label: '' },
 
     init() {
-      const p = new URLSearchParams(location.search).get('date');
-      if (p && /^\d{4}-\d{2}-\d{2}$/.test(p)) this.date = p;
-      this.load(true);
+      if (!useBoot) this.load(true);
       setInterval(() => { if (!document.hidden && !this.slot) this.load(false); }, 60000);
     },
     clock(t) { return clock(t); },

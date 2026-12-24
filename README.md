@@ -8,7 +8,7 @@ accommodation, reports, audit log and settings.
 
 The plugin holds the rules and the data: [nyeri-club-plugin](https://github.com/Wyllymk/nyeri-club-plugin).
 
-- **Version:** 2.9.25
+- **Version:** 2.9.33
 - **Requires:** WordPress 6.4+, PHP 8.0+
 - **Repo:** https://github.com/Wyllymk/nyeri-club-app
 
@@ -110,6 +110,46 @@ Member, Reception, Gate, Golf admin, Club admin, Chairman, General manager, Admi
 
 ## Changelog
 
+### 2.9.33 — 24 December 2026
+
+- Settings, Visitors now has Check accommodation guests out after, in days. The default is 7 and the range is 1 to 365. The plugin checks out open stays after that many days.
+
+### 2.9.32 — 23 December 2026
+
+- Accommodation now loads only the tab that is open. The Guests tab or the Stays tab makes one API request instead of two, so the page opens faster.
+
+### 2.9.31 — 23 December 2026
+
+- Version aligned with plugin 2.9.31 for the API security header update.
+
+### 2.9.30 — 23 December 2026
+
+- Turnstile now uses a Managed widget with `interaction-only`, like the App for Cloudflare plugin. It stays hidden until Cloudflare needs a click, and Cloudflare handles retries.
+- Sign in waits for the running Turnstile challenge and no longer resets it in a loop, so the security check no longer fails or repeats.
+
+### 2.9.29 — 22 December 2026
+
+- Accommodation now opens on the Guests tab, with Stays second, matching the Guests and Guest visits order.
+- The Who is coming today and Next tee times rows on the dashboard are clear cards with a border and fill in both light and dark mode.
+
+### 2.9.28 — 22 December 2026
+
+- The sign in card is centred in the space above the footer and stays compact on tablets.
+- Light mode fields, soft buttons, tabs and steppers have clear borders so they are easy to see.
+- The bottom menu uses a short label for Accommodation so labels do not overlap.
+
+### 2.9.27 — 22 December 2026
+
+- The privacy page now references the Cloudflare Turnstile Privacy Addendum for invisible security checks.
+
+### 2.9.26 — 22 December 2026
+
+- The bottom menu shows as many items as fit on phones and tablets; the rest stay under More. Items are evenly spaced.
+- Cloudflare Turnstile now resets and retries on its own, stays hidden, and does not send the same token twice.
+- Dashboard, desk, tee sheet, book, member home, front desk and settings use the first-screen data in the HTML boot block instead of a second API call.
+- Desk home loads today's visitors and tee sheet in one request.
+- Links now prefetch the next page HTML on hover, focus and touch; API data is prefetched for screens that still load by API and kept private for 15 seconds.
+
 ### 2.9.25 — 21 December 2026
 
 - Reciprocal Members now loads its list and the club picker in one API call, and Clubs loads its clubs and visits in one API call.
@@ -134,7 +174,7 @@ Member, Reception, Gate, Golf admin, Club admin, Chairman, General manager, Admi
 
 - Sign in button shows Checking browser while Cloudflare runs.
 - Disabled buttons stay visible with a muted background.
-- Cloudflare card: set the Turnstile widget to Invisible in the Cloudflare dashboard to hide the card. The code already uses interaction-only.
+- Cloudflare card: use a Managed Turnstile widget in the Cloudflare dashboard. The code uses `interaction-only`, so it stays hidden until Cloudflare needs a click.
 
 ### 2.9.12 — 15 December 2026
 

@@ -4,16 +4,16 @@ import { addDays, dayParts, longDay, clock, clockText, hourLabel, toMin, fromMin
 export default function bookPage() {
   const me = BOOT.user || { id: 0, name: '' };
   const adv = (BOOT.settings && BOOT.settings.advance_days) || 7;
+  const boot = (BOOT.page_data && BOOT.page_data.book) || null;
   return {
-    date: BOOT.today, sheet: null, loading: true, stale: false, error: '', tab: 'sheet',
-    mine: [], mineLoading: true,
+    date: BOOT.today, sheet: boot ? boot.sheet : null, loading: !boot, stale: false, error: '', tab: 'sheet',
+    mine: boot ? (boot.mine || []) : [], mineLoading: !boot,
     picked: null, players: [], q: '', results: [], skipBack: false, backTime: '', conflict: null, formError: '', saving: false,
     moving: null, cancelling: null, days: [], timer: null, seq: 0,
 
     init() {
       this.days = Array.from({ length: adv + 1 }, (_, i) => dayParts(addDays(BOOT.today, i), BOOT.today));
-      this.load(true);
-      this.loadMine();
+      if (!boot) { this.load(true); this.loadMine(); }
       this.timer = setInterval(() => { if (!document.hidden && !this.picked) this.load(false); }, 60000);
       document.addEventListener('visibilitychange', () => { if (!document.hidden && !this.picked) { this.load(false); this.loadMine(); } });
     },

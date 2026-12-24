@@ -17,6 +17,49 @@ export default function shell() {
   };
 }
 
+/**
+ * Fill the bottom menu with as many items as fit. The rest stay under More.
+ * Phone keeps at least four items; a tablet shows more when there is room.
+ */
+export function initBottomNav() {
+  const setup = (nav) => {
+    const total = Number(nav.dataset.navCount || 0);
+    if (!total) return;
+    const minVisible = Math.min(total, Number(nav.dataset.navMin || 4));
+    const gap = 4;
+    const minSlot = 64;
+    const active = Number(nav.dataset.navActive ?? -1);
+    const barItems = [...nav.querySelectorAll('[data-nav-bar]')];
+    const moreBtn = nav.querySelector('[data-nav-more]');
+    const modal = nav.dataset.navModal ? document.getElementById(nav.dataset.navModal) : null;
+    const moreItems = modal ? [...modal.querySelectorAll('[data-nav-more-item]')] : [];
+    const apply = () => {
+      const width = nav.clientWidth;
+      if (!width) return;
+      const style = getComputedStyle(nav);
+      const pad = (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+      const slots = Math.max(1, Math.floor((width - pad + gap) / (minSlot + gap)));
+      let visible = total <= slots ? total : Math.max(minVisible, slots - 1);
+      visible = Math.max(1, Math.min(visible, total));
+      const hasMore = visible < total;
+      barItems.forEach((el, i) => { el.hidden = i >= visible; });
+      if (moreBtn) {
+        moreBtn.hidden = !hasMore;
+        moreBtn.classList.toggle('is-on', hasMore && active >= visible);
+      }
+      moreItems.forEach((el, i) => { el.hidden = i < visible; });
+      nav.style.gridTemplateColumns = `repeat(${visible + (hasMore ? 1 : 0)}, minmax(0, 1fr))`;
+    };
+    apply();
+    if (window.ResizeObserver) {
+      new ResizeObserver(apply).observe(nav);
+    } else {
+      window.addEventListener('resize', apply);
+    }
+  };
+  document.querySelectorAll('[data-bottom-nav]').forEach(setup);
+}
+
 export function offlinePage() {
   return { reload() { location.reload(); } };
 }

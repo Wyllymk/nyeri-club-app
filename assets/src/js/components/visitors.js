@@ -5,14 +5,16 @@ import { stampText, shortDay, initials, clockText } from '../lib/format.js';
  * Desk: everyone expected, inside and gone for a day.
  * ------------------------------------------------------------------ */
 export function visitorDesk() {
+  const boot = (BOOT.page_data && BOOT.page_data.visitors) || null;
+  const useBoot = !!(boot && boot.date === BOOT.today);
   return {
     date: BOOT.today,
-    items: [], loading: true, error: '', tab: 'all', q: '', busy: 0,
+    items: useBoot ? (boot.items || []) : [], loading: !useBoot, error: '', tab: 'all', q: '', busy: 0,
     reg: { open: false, step: 'search', q: '', results: [], searching: false, guest: null, date: BOOT.today, host: '', host_id: null, hostMode: 'member', courtesy: '', hosts: [], notes: '', form: {}, errors: {}, saving: false, lookup: [], lookupBusy: false, lookupHidden: false, lookupFor: '' },
     get canCourtesy() { return !!(BOOT.user && BOOT.user.courtesy); },
     get hasContacts() { return typeof navigator !== 'undefined' && !!navigator.contacts; },
     punch: { open: false, row: null, id_number: '', error: '', saving: false, action: 'in' },
-    init() { this.load(); },
+    init() { if (!useBoot) this.load(); },
     get today() { return this.date === BOOT.today; },
     get rows() {
       const q = this.q.trim().toLowerCase();
@@ -830,10 +832,10 @@ export function clubBook() {
  * ------------------------------------------------------------------ */
 export function accommodationPage() {
   return {
-    tab: 'stays',
+    tab: 'guests',
     init() {
       try {
-        if (localStorage.getItem('nca_accommodation_tab') === 'guests') this.tab = 'guests';
+        if (localStorage.getItem('nca_accommodation_tab') === 'stays') this.tab = 'stays';
       } catch { /* storage not available */ }
     },
     setTab(t) {

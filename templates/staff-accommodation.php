@@ -6,11 +6,30 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 ?>
 <div x-data="accommodationPage" class="grid gap-4">
 	<div class="<?php nca_class( 'card' ); ?> flex flex-wrap items-center gap-1.5 p-2.5" role="tablist" aria-label="Accommodation views">
-		<button type="button" role="tab" :aria-selected="tab === 'stays'" :tabindex="tab === 'stays' ? 0 : -1" @click="setTab('stays')" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition sm:flex-none" :class="tab === 'stays' ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-slate-600 border border-slate-200'"><?php nca_icon( 'bed', 'size-4' ); ?>Stays</button>
 		<button type="button" role="tab" :aria-selected="tab === 'guests'" :tabindex="tab === 'guests' ? 0 : -1" @click="setTab('guests')" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition sm:flex-none" :class="tab === 'guests' ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-slate-600 border border-slate-200'"><?php nca_icon( 'users', 'size-4' ); ?>Guests</button>
+		<button type="button" role="tab" :aria-selected="tab === 'stays'" :tabindex="tab === 'stays' ? 0 : -1" @click="setTab('stays')" class="inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold transition sm:flex-none" :class="tab === 'stays' ? 'nca-strong shadow-[0_8px_20px_-8px_rgba(15,107,74,0.55)]' : 'bg-surface/80 text-slate-600 border border-slate-200'"><?php nca_icon( 'bed', 'size-4' ); ?>Stays</button>
 	</div>
 
-<div x-data="stayBook" x-show="tab === 'stays'" class="grid gap-5">
+<template x-if="tab === 'guests'">
+<div x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
+	<h2 class="text-xl font-bold tracking-tight">Guest register</h2>
+	<?php
+	get_template_part(
+		'template-parts/visitor-directory',
+		null,
+		array(
+			'type'       => 'accom-guests',
+			'add'        => 'Add overnight guest',
+			'can_add'    => $can_manage,
+			'can_delete' => false,
+		)
+	);
+	?>
+</div>
+</template>
+
+<template x-if="tab === 'stays'">
+<div x-data="stayBook" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-5">
 	<div class="flex flex-wrap items-center gap-2">
 		<label class="relative w-full min-w-0 sm:min-w-[12rem] sm:flex-1">
 			<span class="sr-only">Search stays</span>
@@ -124,22 +143,7 @@ get_template_part( 'template-parts/layout/staff-open', null, array( 'active' => 
 		</div>
 	</div>
 </div>
-
-<div x-show="tab === 'guests'" x-cloak class="<?php nca_class( 'cloak' ); ?> grid gap-3">
-	<h2 class="text-xl font-bold tracking-tight">Guest register</h2>
-	<?php
-	get_template_part(
-		'template-parts/visitor-directory',
-		null,
-		array(
-			'type'       => 'accom-guests',
-			'add'        => 'Add overnight guest',
-			'can_add'    => $can_manage,
-			'can_delete' => false,
-		)
-	);
-	?>
-</div>
+</template>
 </div>
 <?php
 get_template_part( 'template-parts/layout/staff-close', null, array( 'active' => 'staff-accommodation' ) );

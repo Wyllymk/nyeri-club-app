@@ -6,8 +6,9 @@ $phone = $s['support_phone'] ?: ( $s['club_phone'] ?? '' );
 $email = $s['club_email'] ?? '';
 $site  = $s['club_website'] ?? '';
 ?>
-<main x-data="loginPage" class="mx-auto flex min-h-dvh w-full max-w-6xl flex-col items-center justify-center gap-2 px-4 pb-8 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
-	<div class="grid w-full max-w-4xl items-stretch gap-5 lg:grid-cols-[1.05fr_1fr]">
+<main x-data="loginPage" class="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 pb-8 pt-[calc(env(safe-area-inset-top)+1.5rem)]">
+	<div class="flex w-full flex-1 items-center justify-center py-4">
+	<div class="grid w-full max-w-md items-stretch gap-5 lg:max-w-4xl lg:grid-cols-[1.05fr_1fr]">
 
 		<section class="nca-glass-deep relative hidden overflow-hidden rounded-[30px] p-8 text-white lg:flex lg:flex-col lg:justify-between">
 			<div class="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-gold-300/25 blur-3xl" aria-hidden="true"></div>
@@ -99,6 +100,7 @@ $site  = $s['club_website'] ?? '';
 
 		</section>
 	</div>
-	<div class="mt-auto w-full lg:mt-0"><?php get_template_part( 'template-parts/site-footer' ); ?></div>
+	</div>
+	<div class="w-full shrink-0"><?php get_template_part( 'template-parts/site-footer' ); ?></div>
 </main>
 <?php get_footer(); ?>

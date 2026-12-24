@@ -2,11 +2,12 @@ import { api, BOOT } from '../lib/api.js';
 import { clock, longDay } from '../lib/format.js';
 
 export default function dashboardPage() {
+  const boot = (BOOT.page_data && BOOT.page_data.dashboard) || null;
   return {
-    loading: true,
-    data: { next: [], roster: [], visitors: {}, flights: 0, players: 0, open_spots: 0, members: 0, sms_failed: 0, closed: false },
+    loading: !boot,
+    data: boot || { next: [], roster: [], visitors: {}, flights: 0, players: 0, open_spots: 0, members: 0, sms_failed: 0, closed: false },
     init() {
-      this.load();
+      if (!boot) this.load();
       setInterval(() => { if (!document.hidden) this.load(); }, 60000);
     },
     clock(t) { return clock(t); },

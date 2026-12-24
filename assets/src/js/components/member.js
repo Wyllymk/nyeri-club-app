@@ -3,9 +3,10 @@ import { longDay, shortDay, clock, clockText, stampText } from '../lib/format.js
 
 /* Member home: the next tee time, then guests. */
 export function memberHome() {
+  const boot = (BOOT.page_data && BOOT.page_data.home) || null;
   return {
-    loading: true, error: '', mine: [], visits: [],
-    init() { this.load(); },
+    loading: !boot, error: '', mine: boot ? (boot.mine || []) : [], visits: boot ? (boot.visits || []) : [],
+    init() { if (!boot) this.load(); },
     async load() {
       this.error = '';
       const mods = BOOT.modules || {};

@@ -35,6 +35,7 @@ get_template_part(
 				'open'  => true,
 				'items' => array(
 					array( 'Security', array( 'Access depends on your role. Sign in attempts are limited. Connections use HTTPS. Provider keys are stored encrypted. Logs record who did what.' ) ),
+					array( 'Security checks', array( 'We use Cloudflare Turnstile to check that sign in attempts come from people and not automated tools. It runs in the background without a visible challenge. Cloudflare processes browser signals under the Cloudflare Turnstile Privacy Addendum: https://www.cloudflare.com/turnstile-privacy-policy/' ) ),
 					array( 'How long we keep it', array( 'Member records stay while you are a member. Logs are kept for the period the club sets in Settings, or until the administrator deletes them.' ) ),
 					array( 'Contact', array( 'Ask the club office' . ( $tel ? ' on ' . $tel : '' ) . ' about your data. You also have rights under the Kenya Data Protection Act, 2019, including the right to complain to the Office of the Data Protection Commissioner.' ) ),
 				),

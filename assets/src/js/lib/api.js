@@ -2,14 +2,88 @@ export const BOOT = (() => {
   try { return JSON.parse(document.getElementById('nca-boot').textContent); } catch { return { rest: '/wp-json/nyeri-club/v1/', nonce: '', settings: {}, user: null, today: '' }; }
 })();
 
-/** Fetch wrapper. Throws an Error with message, code, status, fields and data. */
-export async function api(path, { method = 'GET', body, query } = {}) {
+const PF_PREFIX = 'nca_pf:';
+const PF_MAX_AGE = 15000;
+const PF_MAX_ENTRIES = 12;
+
+function clearPrefetch() {
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith(PF_PREFIX)) sessionStorage.removeItem(k);
+    }
+  } catch { /* storage not available */ }
+}
+
+function readPrefetch(url) {
+  try {
+    const key = PF_PREFIX + url;
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return undefined;
+    sessionStorage.removeItem(key);
+    const item = JSON.parse(raw);
+    if (!item || !item.t || Date.now() - item.t > PF_MAX_AGE || item.data === undefined) return undefined;
+    return item.data;
+  } catch { return undefined; }
+}
+
+function storePrefetch(url, data) {
+  try {
+    const key = PF_PREFIX + url;
+    const keys = [];
+    for (let i = 0; i < sessionStorage.length; i++) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith(PF_PREFIX)) keys.push(k);
+    }
+    if (keys.length >= PF_MAX_ENTRIES) {
+      let oldest = null, oldestT = Infinity;
+      for (const k of keys) {
+        try {
+          const t = JSON.parse(sessionStorage.getItem(k) || '{}').t || 0;
+          if (t < oldestT) { oldestT = t; oldest = k; }
+        } catch { oldest = k; }
+      }
+      if (oldest) sessionStorage.removeItem(oldest);
+    }
+    sessionStorage.setItem(key, JSON.stringify({ t: Date.now(), data }));
+  } catch { /* storage not available or full */ }
+}
+
+/** Build the REST URL the same way for normal calls and prefetch calls. */
+export function apiUrl(path, { query } = {}) {
   let url = BOOT.rest + path.replace(/^\//, '');
   if (query) {
     const q = new URLSearchParams();
     for (const [k, v] of Object.entries(query)) if (v !== '' && v != null) q.set(k, v);
     const s = q.toString();
     if (s) url += (url.includes('?') ? '&' : '?') + s;
+  }
+  return url;
+}
+
+/** Warm the API response for the next screen. The next GET to the same URL uses it once. */
+export async function prefetchApi(path, { query } = {}) {
+  const url = apiUrl(path, { query });
+  try {
+    const res = await fetch(url, {
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json', 'X-WP-Nonce': BOOT.nonce },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data != null) storePrefetch(url, data);
+  } catch { /* prefetch is best effort */ }
+}
+
+/** Fetch wrapper. Throws an Error with message, code, status, fields and data. */
+export async function api(path, { method = 'GET', body, query } = {}) {
+  const url = apiUrl(path, { query });
+  if (method === 'GET') {
+    const hit = readPrefetch(url);
+    if (hit !== undefined) return hit;
+  } else {
+    // Any write can change what was prefetched. Drop the short prefetch cache.
+    clearPrefetch();
   }
   let res;
   try {
